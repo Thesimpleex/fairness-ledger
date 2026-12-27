@@ -10,10 +10,10 @@ discount_rate|12.18|12.18|Sandler O'Neill|ddm|A|-|-|a discount rate of 12.18%
 fee_opinion|0.5|0.5|Sandler O'Neill|-|-|-|-|a fee of $500,000 from NewBridge as a result of rendering its opinion
 discount_rate|9.0|13.0|KBW|dcf|T|-|-|KBW assumed discount rates ranging from 9.0% to 13.0%
 exit_multiple|12.0|16.0|KBW|dcf|T|P/E|-|a range of 12.0x to 16.0x estimated 2021 net income
-value_per_share|13.31|19.42|KBW|dcf|T|-|-|$13.31 per share to $19.42 per share
 fee_total|2.5|2.5|KBW|-|-|-|-|a non-refundable cash fee equal to $2,500,000
 fee_opinion|0.3|0.3|KBW|-|-|-|-|$300,000 of which became payable concurrently with the rendering of KBW's opinion
 value_per_share|7.61|11.61|Sandler O'Neill|ddm|T|-|-|$7.61 to $11.61
 value_per_share|5.38|11.95|Sandler O'Neill|ddm|T|-|-|$5.38 to $11.95
 value_per_share|18.24|32.61|Sandler O'Neill|ddm|A|-|-|$18.24 to $32.61
 value_per_share|16.96|34.59|Sandler O'Neill|ddm|A|-|-|$16.96 to $34.59
+value_per_share|13.31|19.42|KBW|dcf|T|-|-|$13.31 per share to $19.42

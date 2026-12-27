@@ -1,20 +1,17 @@
 # field|low|high|advisor|analysis|subject|metric|valuation_date|quote[#k]
 terminal_growth|3.0|4.0|J.P. Morgan|dcf|U|-|-|a perpetual growth rate ranging from 3.0% to 4.0%
 discount_rate|9.0|10.0|J.P. Morgan|dcf|U|-|-|a discount rate range of 9.0% to 10.0%
-value_per_share|21.00|31.00|J.P. Morgan|dcf|T|-|-|$21.00 and $31.00
-value_per_share|22.25|31.50|J.P. Morgan|dcf|A|-|-|$22.25 and $31.50
 discount_rate|9.0|10.0|J.P. Morgan|dcf|P|-|-|a range of discount rates from 9.0% to 10.0%#1
 terminal_growth|3.0|4.0|J.P. Morgan|dcf|P|-|-|a range of perpetual growth rates from 3.0% to 4.0%
-value_per_share|28.50|40.25|J.P. Morgan|dcf|A|-|-|$28.50 and $40.25
 terminal_growth|3.5|3.5|J.P. Morgan|dcf|U|-|-|a perpetual growth rate of 3.5%
 discount_rate|9.5|9.5|J.P. Morgan|dcf|U|-|-|a discount rate of 9.5%
 fee_total|9|9|J.P. Morgan|-|-|-|-|a total of $9 million
 fee_contingent|8|8|J.P. Morgan|-|-|-|-|$8 million of which will become payable only if the proposed merger is consummated
-discount_rate|9.0|10.0|Perella Weinberg|dcf|A|-|-|discount rates ranging from 9.0% to 10.0%#1
+discount_rate|9.0|10.0|Perella Weinberg|dcf|A|-|2014-10-24|discount rates ranging from 9.0% to 10.0%#1
 terminal_growth|3.0|4.0|Perella Weinberg|dcf|A|-|-|perpetuity growth rates ranging from 3.0% to 4.0%#1
 discount_rate|9.0|10.0|Perella Weinberg|dcf|A|-|-|discounted using rates ranging from 9.0% to 10.0%#1
 discount_rate|9.0|10.0|Perella Weinberg|dcf|A|-|-|a range of discount rates from 9.0% to 10.0%#2
-discount_rate|9.0|10.0|Perella Weinberg|dcf|T|-|-|discount rates ranging from 9.0% to 10.0%#2
+discount_rate|9.0|10.0|Perella Weinberg|dcf|T|-|2014-10-24|discount rates ranging from 9.0% to 10.0%#2
 terminal_growth|3.0|4.0|Perella Weinberg|dcf|T|-|-|perpetuity growth rates ranging from 3.0% to 4.0%#2
 discount_rate|9.0|10.0|Perella Weinberg|dcf|T|-|-|discounted using rates ranging from 9.0% to 10.0%#2
 discount_rate|9.0|10.0|Perella Weinberg|dcf|T|-|-|a range of discount rates from 9.0% to 10.0%#3
@@ -25,3 +22,29 @@ exit_multiple|3.50|4.00|BofA Securities|dcf|T|revenue|-|terminal last twelve mon
 discount_rate|7.00|9.00|BofA Securities|dcf|T|-|2014-12-31|discount rates ranging from 7.00% to 9.00%
 discount_rate|8.00|8.00|BofA Securities|dcf|T|-|-|a weighted average cost of capital of 8.00%
 fee_total|12.2|12.2|BofA Securities|-|-|-|-|an aggregate fee currently estimated to be approximately $12.2 million
+value_per_share|21.75|35.5|J.P. Morgan|comps|T|-|-|$ | 21.75 – $35.50
+value_per_share|23.5|34.25|J.P. Morgan|comps|T|-|-|$ | 23.50 – $34.25
+value_per_share|25|40.5|J.P. Morgan|comps|A|-|-|$ | 25.00 – $40.50
+value_per_share|25.75|37|J.P. Morgan|comps|A|-|-|$ | 25.75 – $37.00
+value_per_share|21|31|J.P. Morgan|dcf|T|-|-|$21.00 and $31.00
+value_per_share|22.25|31.5|J.P. Morgan|dcf|A|-|-|$22.25 and $31.50
+value_per_share|28.5|40.25|J.P. Morgan|dcf|A|-|-|$28.50 and $40.25
+value_per_share|19.5|32.5|Perella Weinberg|comps|T|-|-|$ | 19.50 – $32.50
+value_per_share|19.25|31.25|Perella Weinberg|comps|T|-|-|$ | 19.25 – $31.25
+value_per_share|22|36.75|Perella Weinberg|comps|A|-|-|$ | 22.00 – $36.75
+value_per_share|20.75|33.25|Perella Weinberg|comps|A|-|-|$ | 20.75 – $33.25
+value_per_share|26.25|39.5|Perella Weinberg|precedents|A|-|-|$ | 26.25 – $39.50
+value_per_share|22.25|31.5|Perella Weinberg|dcf|A|-|-|$22.25 – $31.50
+value_per_share|28.5|40.25|Perella Weinberg|dcf|A|-|-|$28.50 – $40.25
+value_per_share|21|31|Perella Weinberg|dcf|T|-|-|$ | 21.00 – $31.00
+value_per_share|20.05|29.9|BofA Securities|comps|A|-|-|$20.05 – $29.90
+value_per_share|18.55|29.65|BofA Securities|comps|A|-|-|$18.55 – $29.65
+value_per_share|27.8|33.3|BofA Securities|precedents|A|-|-|$27.80 – $33.30
+value_per_share|22.8|28.85|BofA Securities|dcf|A|-|-|$22.80 – $28.85
+value_per_share|23.3|29.35|BofA Securities|dcf|A|-|-|$23.30 – $29.35
+value_per_share|22.75|31.95|BofA Securities|comps|T|-|-|$22.75 – $31.95
+value_per_share|24.4|32.2|BofA Securities|comps|T|-|-|$24.40 –$32.20
+value_per_share|22.8|29.35|BofA Securities|dcf|T|-|-|$22.80 – $29.35
+value_per_share|24.45|31.05|BofA Securities|dcf|T|-|-|$24.45 – $31.05
+fee_opinion|1|1|Perella Weinberg|-|-|-|-|$1 million upon the delivery of Perella Weinberg's opinion
+fee_contingent|8|8|Perella Weinberg|-|-|-|-|an additional $8 million upon the closing of the merger

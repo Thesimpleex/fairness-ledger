@@ -1,14 +1,21 @@
-"""Select the gold-set filings: stratified by era and dominant advisor, seeded.
+"""Draw the filings of a gold split: stratified by era and dominant advisor, seeded.
 
-Dev filings come from the development pool listed in ``gold/dev_pool.txt`` (the filings
-used while the grammar was written); holdout filings are drawn from all other filings and
-were never opened during development. The result is ``gold/manifest.json``.
+    python scripts/select_gold.py holdout2 --per-era 6 --seed 1
+
+Dev filings come from the development pool listed in ``gold/dev_pool.txt`` (the filings used
+while the extractor was written). Holdout filings are drawn from all other filings, without
+the deals that have a filing in the pool. The drawn filings are added to
+``gold/manifest.json``; a split that is there already is not drawn again. The splits ``dev``
+and ``dev2`` were drawn with version 0.1.0 of this script (5 and 6 filings per era, seed
+20261004).
 """
 
 from __future__ import annotations
 
+import argparse
 import json
 import random
+import sys
 from collections import Counter, defaultdict
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
@@ -16,11 +23,10 @@ from pathlib import Path
 from fairness_ledger.advisors import find_mentions
 from fairness_ledger.catalog import read_catalog
 from fairness_ledger.edgar import read_cached_filing
+from fairness_ledger.evaluation import SPLITS
 
 ROOT = Path(__file__).resolve().parents[1]
 ERAS = [(2012, 2014), (2015, 2017), (2018, 2020), (2021, 2022), (2023, 2025)]
-PER_ERA = {"dev": 5, "holdout": 6}
-SEED = 20261004
 
 
 def dominant_advisor(args: tuple[str, str]) -> tuple[str, str]:
@@ -46,35 +52,50 @@ def pick(candidates: list[dict], quota: int, rng: random.Random) -> list[dict]:
     return chosen
 
 
-def main() -> None:
+def main() -> int:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("split", choices=SPLITS)
+    parser.add_argument("--per-era", type=int, default=6)
+    parser.add_argument("--seed", type=int, required=True)
+    parser.add_argument("--workers", type=int)
+    args = parser.parse_args()
+    target = ROOT / "gold" / "manifest.json"
+    manifest = json.loads(target.read_text())
+    if any(m["split"] == args.split for m in manifest):
+        print(f"{args.split} is in the manifest already", file=sys.stderr)
+        return 1
     deals = read_catalog(ROOT / "data" / "release" / "filings.csv")
-    filings = [f for d in deals for f in d.filings]
     pool = set((ROOT / "gold" / "dev_pool.txt").read_text().split())
-    with ProcessPoolExecutor() as ex:
+    labelled = {m["accession"] for m in manifest}
+    if args.split.startswith("dev"):
+        filings = [f for d in deals for f in d.filings if f.accession in pool - labelled]
+    else:
+        filings = [f for d in deals if not pool & set(d.accessions) for f in d.filings]
+    with ProcessPoolExecutor(args.workers) as ex:
         dom = dict(
             ex.map(dominant_advisor, [(f.accession, f.filename) for f in filings], chunksize=16)
         )
-    rng = random.Random(SEED)
-    manifest = []
-    for split in ("dev", "holdout"):
-        for lo, hi in ERAS:
-            cands = [
-                {
-                    "accession": f.accession,
-                    "company": f.company,
-                    "file_date": f.file_date,
-                    "era": f"{lo}-{hi}",
-                    "dominant_advisor": dom[f.accession],
-                    "split": split,
-                }
-                for f in filings
-                if lo <= f.year <= hi and ((f.accession in pool) == (split == "dev"))
-            ]
-            manifest += pick(sorted(cands, key=lambda c: c["accession"]), PER_ERA[split], rng)
-    (ROOT / "gold" / "manifest.json").write_text(json.dumps(manifest, indent=1) + "\n")
-    print(len(manifest), Counter(m["split"] for m in manifest))
-    print(Counter(m["dominant_advisor"] for m in manifest).most_common())
+    rng = random.Random(args.seed)
+    drawn = []
+    for lo, hi in ERAS:
+        cands = [
+            {
+                "accession": f.accession,
+                "company": f.company,
+                "file_date": f.file_date,
+                "era": f"{lo}-{hi}",
+                "dominant_advisor": dom[f.accession],
+                "split": args.split,
+            }
+            for f in filings
+            if lo <= f.year <= hi
+        ]
+        drawn += pick(sorted(cands, key=lambda c: c["accession"]), args.per_era, rng)
+    target.write_text(json.dumps(manifest + drawn, indent=1) + "\n")
+    print(len(drawn), Counter(m["era"] for m in drawn))
+    print(Counter(m["dominant_advisor"] for m in drawn).most_common())
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

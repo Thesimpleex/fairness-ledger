@@ -12,3 +12,19 @@ discount_rate|9.00|10.00|Lazard|ddm|T|-|-|an equity discount rate range of 9.00%
 terminal_growth|1.50|3.00|Lazard|ddm|T|-|-|a dividend growth rate range of 1.50% to 3.00%
 exit_multiple|8.0|9.0|Lazard|other|T|EBITDA|-|exit EBITDA multiples ranging from 8.0x to 9.0x
 fee_total|6.185|6.185|Lazard|-|-|-|-|a fee equal to $6,185,000
+value_per_share|49.25|57|Lazard|comps|T|-|-|$49.25 – $57.00
+value_per_share|46.25|55.5|Lazard|comps|T|-|-|$46.25 – $55.50
+value_per_share|51.75|57|Lazard|comps|T|-|-|$51.75 – $57.00
+value_per_share|50.75|56|Lazard|comps|T|-|-|$50.75 – $56.00
+value_per_share|49.5|57|Lazard|comps|T|-|-|$49.50 – $57.00
+value_per_share|48.25|56|Lazard|sotp|T|-|-|$48.25 – $56.00
+value_per_share|50.75|58|Lazard|dcf|T|-|-|$50.75 – $58.00
+value_per_share|47.75|55.75|Lazard|dcf|T|-|-|$47.75 – $55.75
+value_per_share|51|66.5|Lazard|precedents|T|-|-|$ | 51.00 – $66.50
+value_per_share|50.5|60.5|Lazard|precedents|T|-|-|$ | 50.50 – $60.50
+value_per_share|54.5|62.5|Lazard|precedents|T|-|-|$ | 54.50 – $62.50
+value_per_share|53.25|61.5|Lazard|precedents|T|-|-|$ | 53.25 – $61.50
+value_per_share|52.25|62.75|Lazard|precedents|T|-|-|$52.25 – $62.75
+value_per_share|27.25|37.25|Lazard|ddm|T|-|-|$27.25 – $37.25
+value_per_share|64.25|71.5|Lazard|premiums|T|-|-|$64.25 – $71.50
+value_per_share|50.75|64.5|Lazard|other|T|-|-|$50.75 – $64.50

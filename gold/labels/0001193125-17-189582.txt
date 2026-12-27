@@ -1,7 +1,21 @@
 # field|low|high|advisor|analysis|subject|metric|valuation_date|quote[#k]
 offer_price|315.00|315.00|-|-|-|-|-|entitled to receive $315.00 in cash#1
-discount_rate|7.0|7.0|Morgan Stanley|pvfp|T|-|-|a cost of equity of 7.0%
-discount_rate|7.0|7.0|Morgan Stanley|pvfp|T|-|2017-03-31|assumed cost of equity of 7.0%
+discount_rate|7.0|7.0|Morgan Stanley|other|T|-|-|a cost of equity of 7.0%
+discount_rate|7.0|7.0|Morgan Stanley|other|T|-|2017-03-31|assumed cost of equity of 7.0%
 exit_multiple|10.6|13.7|Morgan Stanley|dcf|T|EBITDA|-|terminal LTM EBITDA exit multiple ranging from 10.6x to 13.7x
 discount_rate|5.7|7.5|Morgan Stanley|dcf|T|-|-|a range of discount rates of 5.7% to 7.5%
 fee_total|42|42|Morgan Stanley|-|-|-|-|a total fee of approximately $42 million
+value_per_share|228.75|287.08|Morgan Stanley|comps|T|-|-|$ | 228.75 – $287.08
+value_per_share|222.6|287.2|Morgan Stanley|comps|T|-|-|$ | 222.60 – $287.20
+value_per_share|210.38|267.75|Morgan Stanley|comps|T|-|-|$ | 210.38 – $267.75
+value_per_share|202.61|270.15|Morgan Stanley|comps|T|-|-|$ | 202.61 – $270.15
+value_per_share|236.71|296.94|Morgan Stanley|comps|T|-|-|$ | 236.71 – $296.94
+value_per_share|242.86|312.99|Morgan Stanley|comps|T|-|-|$ | 242.86 – $312.99
+value_per_share|214.61|273.14|Morgan Stanley|comps|T|-|-|$ | 214.61 – $273.14
+value_per_share|220.82|294.43|Morgan Stanley|comps|T|-|-|$ | 220.82 – $294.43
+value_per_share|217.8|288.82|Morgan Stanley|pvfp|T|-|-|$ | 217.80 – $288.82
+value_per_share|245.32|325.31|Morgan Stanley|pvfp|T|-|-|$ | 245.32 – $325.31
+value_per_share|247.13|319.24|Morgan Stanley|precedents|T|-|-|$247.13 to $319.24
+value_per_share|290.43|350.94|Morgan Stanley|precedents|T|-|-|$290.43 to $350.94
+value_per_share|231.33|317.69|Morgan Stanley|dcf|T|-|-|$ | 231.33 – $317.69
+value_per_share|299.81|410.04|Morgan Stanley|dcf|T|-|-|$ | 299.81 – $410.04

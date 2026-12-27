@@ -8,19 +8,17 @@ from pathlib import Path
 
 import pytest
 
-from fairness_ledger.evaluation import load_manifest, verify_frozen
-from fairness_ledger.gold import ANALYSIS_CODES, FIELDS, SUBJECT_CODES
+from fairness_ledger.evaluation import FROZEN, SPLITS, label_paths, run_split, verify_frozen
+from fairness_ledger.gold import ANALYSIS_CODES, FIELDS, SUBJECT_CODES, labels_digest
 
 ROOT = Path(__file__).resolve().parents[1]
 MANIFEST = json.loads((ROOT / "gold" / "manifest.json").read_text())
 
 
 def test_manifest_size_and_split_are_as_documented():
-    assert 50 <= len(MANIFEST) <= 60
-    splits = {m["split"] for m in MANIFEST}
-    assert splits == {"dev", "holdout"}
-    holdout = [m for m in MANIFEST if m["split"] == "holdout"]
-    assert len(holdout) == 30
+    sizes = {split: len(label_paths(ROOT, split)) for split in SPLITS}
+    assert sizes["dev"] == 25 and sizes["dev2"] == 30
+    assert sum(sizes.values()) == len(MANIFEST)
     assert len({m["accession"] for m in MANIFEST}) == len(MANIFEST)
 
 
@@ -29,9 +27,40 @@ def test_every_manifest_entry_has_a_label_file_and_vice_versa():
     assert files == {m["accession"] for m in MANIFEST}
 
 
-def test_holdout_labels_match_the_frozen_digest():
-    assert verify_frozen(ROOT)
-    assert len(load_manifest(ROOT, "holdout")) == 30
+def test_published_labels_of_the_first_holdout_are_kept_unchanged():
+    folder = ROOT / "gold" / "holdout_v1"
+    paths = sorted((folder / "labels").glob("*.txt"))
+    assert len(paths) == 30
+    assert labels_digest(paths) == (folder / "holdout.sha256").read_text().split()[0]
+    assert {p.stem for p in paths} == {p.stem for p in label_paths(ROOT, "dev2")}
+
+
+@pytest.mark.parametrize("split", sorted(FROZEN))
+def test_frozen_splits_match_their_digest(split):
+    if not (ROOT / "gold" / FROZEN[split]).exists():
+        pytest.skip(f"{split} is not part of the repository yet")
+    assert verify_frozen(ROOT, split)
+
+
+def frozen_copy(tmp_path):
+    (tmp_path / "gold" / "labels").mkdir(parents=True)
+    (tmp_path / "gold" / "labels" / "a.txt").write_text("one")
+    entry = {"accession": "a", "split": "holdout2"}
+    (tmp_path / "gold" / "manifest.json").write_text(json.dumps([entry]))
+    return tmp_path / "gold" / "labels" / "a.txt"
+
+
+def test_a_frozen_split_is_not_scored_without_or_against_its_digest(tmp_path):
+    path = frozen_copy(tmp_path)
+    assert not verify_frozen(tmp_path)
+    (tmp_path / "gold" / FROZEN["holdout2"]).write_text(labels_digest([path]) + "  labels")
+    assert verify_frozen(tmp_path)
+    path.write_text("two")
+    assert not verify_frozen(tmp_path)
+    with pytest.raises(RuntimeError, match="do not match"):
+        run_split(tmp_path, "holdout2")
+    with pytest.raises(ValueError, match="unknown split"):
+        run_split(tmp_path, "holdout")
 
 
 def test_label_lines_are_well_formed():
@@ -51,15 +80,16 @@ def test_label_lines_are_well_formed():
             assert vdate == "-" or re.fullmatch(r"\d{4}-\d{2}-\d{2}", vdate)
             assert quote.strip()
             n += 1
-    assert n > 300
+    assert n > 1000
 
 
 def test_dev_pool_excludes_holdout():
     pool = set((ROOT / "gold" / "dev_pool.txt").read_text().split())
-    holdout = {m["accession"] for m in MANIFEST if m["split"] == "holdout"}
-    assert pool and not pool & holdout
+    frozen = {m["accession"] for m in MANIFEST if m["split"] in FROZEN}
+    seen = {m["accession"] for m in MANIFEST if m["split"] not in FROZEN}
+    assert seen <= pool and not pool & frozen
 
 
-@pytest.mark.parametrize("name", ["manifest.json", "holdout.sha256"])
+@pytest.mark.parametrize("name", ["manifest.json", "holdout_v1/audit.md"])
 def test_gold_files_exist(name):
     assert (ROOT / "gold" / name).exists()

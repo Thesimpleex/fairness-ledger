@@ -8,3 +8,7 @@ discount_rate|8.50|10.50|BofA Securities|dcf|A|-|2021-03-05|discount rates rangi
 fee_total|35|35|BofA Securities|-|-|-|-|an aggregate fee of up to $35 million
 fee_opinion|1.5|1.5|BofA Securities|-|-|-|-|$1.5 million was payable in connection with its opinion
 fee_contingent|31.0|31.0|BofA Securities|-|-|-|-|$31.0 million base fee
+value_per_share|28|38.5|BofA Securities|comps|A|-|-|$28.00 - $38.50
+value_per_share|29.25|40|BofA Securities|comps|A|-|-|$29.25 - $40.00
+value_per_share|35.75|50.75|BofA Securities|dcf|A|-|-|$35.75 - $50.75
+fee_contingent|2.5|2.5|BofA Securities|-|-|-|-|up to $2.5 million discretionary fee

@@ -1,16 +1,21 @@
 from __future__ import annotations
 
 import math
+import random
 
 import pytest
 
 from fairness_ledger.gold import (
     PredictedFact,
+    agreement,
     bootstrap_precision,
+    bootstrap_scores,
     evaluate,
+    filing_counts,
     labels_digest,
     locate_quote,
     match_facts,
+    match_statements,
     parse_labels,
     wilson_interval,
 )
@@ -121,3 +126,71 @@ def test_labels_digest_depends_on_content_and_name(tmp_path):
     assert d1 == labels_digest([b, a])
     b.write_text("three")
     assert d1 != labels_digest([a, b])
+
+
+def test_a_restated_fact_counts_once_and_is_no_error():
+    gold = parse_labels("x", TEXT, LABELS)
+    first = TEXT.index("discount rates ranging")
+    again = TEXT.rindex("discount rates ranging")
+    pred = [
+        predicted("discount_rate", 8.0, 10.0, first, first + 40),
+        predicted("discount_rate", 8.0, 10.0, again, again + 40),
+        predicted("discount_rate", 8.0, 11.0, again, again + 40),
+    ]
+    matching = match_statements(gold, pred)
+    assert [p.span_start for _, p in matching.pairs] == [first]
+    assert matching.restated == [pred[1]]
+    assert matching.extra == [pred[2]]
+    assert [g.field for g in matching.missed] == ["exit_multiple"]
+    strict = evaluate(gold, pred, strict=True)["by_field"]["discount_rate"]
+    assert (strict["tp"], strict["fp"]) == (1, 2)
+
+
+def test_the_same_values_of_another_advisor_are_an_error():
+    gold = parse_labels("x", TEXT, LABELS)
+    first = TEXT.index("discount rates ranging")
+    pred = [
+        PredictedFact(
+            "x", "discount_rate", 8.0, 10.0, "Lazard", "dcf", "target", "", "", first, first + 9
+        )
+    ]
+    matching = match_statements(gold, pred)
+    assert matching.pairs == [] and matching.extra == pred
+
+
+def test_agreement_of_two_label_sets():
+    a = parse_labels("x", TEXT, LABELS)
+    other = LABELS.replace("|dcf|T|EBITDA", "|dcf|A|EBITDA").replace("10.0|Perella", "10.5|Perella")
+    b = parse_labels("x", TEXT, other)
+    result = agreement(a, b)
+    assert result["by_field"]["exit_multiple"]["share"] == 1.0
+    assert result["by_field"]["discount_rate"]["share"] == 0.0
+    # three different facts, one of them in both sets
+    assert result["overall"]["share"] == pytest.approx(1 / 3)
+    assert result["attributes"]["subject"] == {"n": 1, "equal": 0, "share": 0.0}
+    assert result["attributes"]["advisor"]["share"] == 1.0
+    assert [g.high for g in result["only_first"]] == [10.0]
+    assert [g.high for g in result["only_second"]] == [10.5]
+
+
+def test_bootstrap_scores_against_a_plain_resampling_loop():
+    counts = {"a": (5, 1, 0), "b": (2, 0, 2), "c": (9, 3, 1), "d": (4, 0, 0)}
+    got = bootstrap_scores(counts, draws=4000, seed=3)
+    rng = random.Random(1)
+    rows = list(counts.values())
+    draws = [[rng.choice(rows) for _ in rows] for _ in range(4000)]
+    precision = sorted(
+        sum(r[0] for r in d) / (sum(r[0] for r in d) + sum(r[1] for r in d)) for d in draws
+    )
+    recall = sorted(
+        sum(r[0] for r in d) / (sum(r[0] for r in d) + sum(r[2] for r in d)) for d in draws
+    )
+    for name, values in (("precision", precision), ("recall", recall)):
+        assert got[name][0] == pytest.approx(values[100], abs=0.02)
+        assert got[name][1] == pytest.approx(values[3899], abs=0.02)
+
+
+def test_filing_counts_include_filings_without_facts():
+    gold = parse_labels("x", TEXT, LABELS)
+    counts = filing_counts(match_statements(gold, []), ["x", "empty"], ["discount_rate"])
+    assert counts == {"x": (0, 0, 1), "empty": (0, 0, 0)}

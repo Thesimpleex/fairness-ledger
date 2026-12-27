@@ -18,7 +18,8 @@ fee_total|1.3|1.3|Piper Sandler|-|-|-|-|an amount equal to $1,300,000
 fee_opinion|0.25|0.25|Piper Sandler|-|-|-|-|a $250,000 fee from Bay Banks upon rendering its opinion
 discount_rate|14.0|14.0|Raymond James|dcf|U|-|-|discount rates at approximately 14.0%
 discount_rate|14.0|14.0|Raymond James|dcf|P|-|-|discount rate at approximately 14.0%
+value_per_share|23.31|29.98|Raymond James|dcf|P|-|-|$23.31 to $29.98
 value_per_share|4.43|9.27|Piper Sandler|ddm|T|-|-|$4.43 to $9.27
 value_per_share|4.52|9.17|Piper Sandler|ddm|T|-|-|$4.52 to $9.17
-value_per_share|13.71|26.90|Piper Sandler|ddm|A|-|-|$13.71 to $26.90
-value_per_share|9.50|17.56|Piper Sandler|ddm|A|-|-|$9.50 to $17.56
+value_per_share|13.71|26.9|Piper Sandler|ddm|A|-|-|$13.71 to $26.90
+value_per_share|9.5|17.56|Piper Sandler|ddm|A|-|-|$9.50 to $17.56

@@ -1,4 +1,8 @@
-# Holdout audit
+# Holdout audit of version 0.1.0
+
+This is the audit published with version 0.1.0. Its 30 holdout filings are the split `dev2`
+since version 0.2.0, which was developed with this audit; `labels/` holds the labels as they were
+scored and `holdout.sha256` their digest.
 
 The extractor was frozen before the holdout was scored, and the holdout was scored once
 (`python scripts/evaluate_gold.py holdout`). The scores in the README are those first-run

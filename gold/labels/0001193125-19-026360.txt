@@ -5,3 +5,10 @@ discount_rate|10.5|10.5|Evercore|pvfp|T|-|2018-09-30|a discount rate of 10.50%
 discount_rate|10.5|10.5|Evercore|pvfp|T|-|-|the same discount rate of 10.5%
 fee_opinion|1.5|1.5|Evercore|-|-|-|-|a fee of $1.5 million was payable to Evercore upon the delivery of its opinion
 fee_contingent|16.4|16.4|Evercore|-|-|-|-|approximately $16.4 million, following the consummation of the Merger
+value_per_share|37.06|49.02|Evercore|comps|T|-|-|$37.06 to $49.02
+value_per_share|36.7|48.93|Evercore|comps|T|-|-|$36.70 to $48.93
+value_per_share|41.76|48.78|Evercore|precedents|T|-|-|$41.76 to $48.78
+value_per_share|37.64|49.08|Evercore|dcf|T|-|-|$37.64 to $49.08
+value_per_share|38.23|48.96|Evercore|pvfp|T|-|-|$38.23 to $48.96
+value_per_share|42.75|47.88|Evercore|premiums|T|-|-|$42.75 to $47.88
+value_per_share|33.8|41.33|Evercore|lbo|T|-|-|$33.80 to $41.33

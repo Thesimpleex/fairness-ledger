@@ -2,7 +2,6 @@
 offer_price|56.00|56.00|-|-|-|-|-|an amount in cash equal to $56.00
 terminal_growth|2.5|3.5|Evercore|dcf|T|-|-|perpetuity growth rates of 2.5% to 3.5%
 discount_rate|12.0|14.0|Evercore|dcf|T|-|2023-04-02|discount rates ranging from 12.0% to 14.0%
-value_per_share|36.25|56.25|Evercore|dcf|T|-|-|$36.25 to $56.25
 fee_total|23.3|23.3|Evercore|-|-|-|-|a fee for its services in the amount of approximately $23.3 million
 fee_opinion|2.0|2.0|Evercore|-|-|-|-|$2.0 million came due upon delivery of Evercore's opinion
 fee_opinion|0.5|0.5|Evercore|-|-|-|-|$0.5 million came due upon delivery of Evercore's second opinion
@@ -12,4 +11,11 @@ discount_rate|11.0|13.0|J.P. Morgan|dcf|T|-|-|discount range of 11.0% to 13.0%
 fee_opinion|2.0|2.0|J.P. Morgan|-|-|-|-|a fee of $2.0 million for delivery of its opinion
 fee_opinion|0.5|0.5|J.P. Morgan|-|-|-|-|a fee of $0.5 million for delivery of its opinion
 fee_total|23.0|23.0|J.P. Morgan|-|-|-|-|a transaction fee of approximately $23.0 million upon the closing of the Merger
-value_per_share|42.80|68.60|J.P. Morgan|dcf|T|-|-|$42.80 to $68.60
+value_per_share|36.25|56.25|Evercore|dcf|T|-|-|$36.25 to $56.25
+value_per_share|29.25|55.25|Evercore|comps|T|-|-|$29.25 to $55.25
+value_per_share|31.5|52.5|Evercore|precedents|T|-|-|$31.50 to $52.50
+value_per_share|36.5|49|Evercore|premiums|T|-|-|$36.50 to $49.00
+value_per_share|32.6|71.4|J.P. Morgan|comps|T|-|-|$32.60 to $71.40
+value_per_share|34.9|80.7|J.P. Morgan|comps|T|-|-|$34.90 to $80.70
+value_per_share|43.7|61.7|J.P. Morgan|precedents|T|-|-|$43.70 to $61.70
+value_per_share|42.8|68.6|J.P. Morgan|dcf|T|-|-|$42.80 to $68.60

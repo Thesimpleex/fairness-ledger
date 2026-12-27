@@ -5,7 +5,10 @@ together with a number. It uses only the text conversion and generic regular
 expressions, never the extractor, so labels written from it stay independent of the
 extractor's output.
 
-    python scripts/annotation_pack.py <accession> [--all-sentences]
+    python scripts/annotation_pack.py <accession> [--money] [--window START END]
+
+``--money`` lists dollar ranges per share and advisor fees. Sentences that a label file in
+``--labels`` covers already are marked LABELLED, all others NEW.
 """
 
 from __future__ import annotations
@@ -51,8 +54,8 @@ HOUSE = re.compile(
 )
 
 
-def print_money(text: str, accession: str) -> None:
-    label_path = ROOT / "gold" / "labels" / f"{accession}.txt"
+def print_money(text: str, accession: str, labels: Path) -> None:
+    label_path = labels / f"{accession}.txt"
     spans: list[tuple[int, int, str]] = []
     if label_path.exists():
         from fairness_ledger.gold import parse_labels
@@ -90,6 +93,7 @@ def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("accession")
     parser.add_argument("--max-sentence", type=int, default=2400)
+    parser.add_argument("--labels", type=Path, default=ROOT / "gold" / "labels")
     parser.add_argument(
         "--money", action="store_true", help="only per-share ranges and fee sentences"
     )
@@ -109,7 +113,7 @@ def main() -> None:
         print(text[args.window[0] : args.window[1]])
         return
     if args.money:
-        print_money(text, filing.accession)
+        print_money(text, filing.accession, args.labels)
         return
     items: list[tuple[int, str]] = []
     for line in doc.lines:

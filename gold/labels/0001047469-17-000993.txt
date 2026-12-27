@@ -9,14 +9,28 @@ discount_rate|6.0|7.0|Evercore|dcf|A|-|2016-12-31|a discount rate of 6.0% to 7.0
 discount_rate|10.0|10.0|Evercore|pvfp|T|-|2016-12-31|using a discount rate of 10.0%
 discount_rate|9.5|9.5|Evercore|pvfp|A|-|2016-12-31|using a discount rate of 9.5%
 fee_contingent|13.7|13.7|Evercore|-|-|-|-|an additional fee of $13.7 million following the consummation of the Merger
-discount_rate|9|9|Morgan Stanley|pvfp|T|-|-|discounted at 9% cost of equity#1
-discount_rate|9|9|Morgan Stanley|pvfp|A|-|-|discounted at 9% cost of equity#2
+discount_rate|9|9|Morgan Stanley|other|T|-|-|discounted at 9% cost of equity#1
+discount_rate|9|9|Morgan Stanley|other|A|-|-|discounted at 9% cost of equity#2
 exit_multiple|5.00|6.00|Morgan Stanley|dcf|T|EBITDA|-|terminal EBITDA multiples of 5.00x to 6.00x
 discount_rate|6.25|7.25|Morgan Stanley|dcf|T|-|2016-12-31|a range of discount rates from 6.25% to 7.25%
 discount_rate|6.75|6.75|Morgan Stanley|dcf|A|-|-|weighted average cost of capital of 6.75%
 exit_multiple|8.00|9.00|Morgan Stanley|dcf|A|EBITDA|-|terminal EBITDA multiples of 8.00x to 9.00x
 discount_rate|6.25|7.25|Morgan Stanley|dcf|A|-|2016-12-31|a range of discount rates of 6.25% to 7.25%
-value_per_share|8.99|22.60|Morgan Stanley|dcf|T|-|-|$8.99 to $22.60
-value_per_share|11.63|22.50|Morgan Stanley|dcf|T|-|-|$11.63 to $22.50
-value_per_share|16.71|22.90|Morgan Stanley|dcf|A|-|-|$16.71 to $22.90
 fee_total|13|13|Morgan Stanley|-|-|-|-|a transaction fee of $13 million
+value_per_share|12.86|29.88|Evercore|precedents|T|-|-|$12.86 to $29.88
+value_per_share|12.61|21.18|Evercore|comps|T|-|-|$12.61 to $21.18
+value_per_share|8.79|26.67|Evercore|comps|A|-|-|$8.79 to $26.67
+value_per_share|11.69|17.35|Evercore|comps|T|-|-|$11.69 to $17.35
+value_per_share|21.18|31.77|Evercore|comps|A|-|-|$21.18 to $31.77
+value_per_share|12.88|20.83|Evercore|dcf|T|-|-|$12.88 to $20.83
+value_per_share|9.22|19.83|Evercore|dcf|T|-|-|$9.22 to $19.83
+value_per_share|17.36|23.59|Evercore|dcf|A|-|-|$17.36 to $23.59
+value_per_share|11.16|28.82|Evercore|dcf|A|-|-|$11.16 to $28.82
+value_per_share|12.27|19.31|Evercore|pvfp|T|-|-|$12.27 to $19.31
+value_per_share|20.71|25.67|Evercore|pvfp|A|-|-|$20.71 to $25.67
+value_per_share|19.26|20.1|Evercore|premiums|T|-|-|$19.26 to $20.10
+value_per_share|12.51|19.16|Morgan Stanley|comps|T|-|-|$12.51 to $19.16
+value_per_share|11.64|21.3|Morgan Stanley|comps|T|-|-|$11.64 to $21.30
+value_per_share|8.99|22.6|Morgan Stanley|precedents|T|-|-|$8.99 to $22.60
+value_per_share|11.63|22.5|Morgan Stanley|precedents|T|-|-|$11.63 to $22.50
+value_per_share|16.71|22.9|Morgan Stanley|dcf|A|-|-|$16.71 to $22.90

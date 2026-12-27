@@ -1,6 +1,12 @@
 # field|low|high|advisor|analysis|subject|metric|valuation_date|quote[#k]
 exit_multiple|7.5|8.5|Citi|dcf|T|EBITDA|-|a selected range of Adjusted EBITDA multiples of 7.5x to 8.5x
 discount_rate|8.6|9.4|Citi|dcf|T|-|2025-03-31|a selected range of discount rates of 8.6% to 9.4%
-discount_rate|10.3|10.3|Citi|pvfp|T|-|-|a discount rate of 10.3%
+discount_rate|10.3|10.3|Citi|other|T|-|-|a discount rate of 10.3%
 fee_total|20.0|20.0|Citi|-|-|-|-|an aggregate fee of up to $20.0 million
 fee_contingent|18.0|18.0|Citi|-|-|-|-|up to $18.0 million is payable contingent upon consummation of the Mergers
+value_per_share|20|28.7|Citi|comps|T|-|-|$20.00 – $28.70
+value_per_share|20.6|27.6|Citi|comps|T|-|-|$20.60 – 27.60
+value_per_share|19.6|26.75|Citi|precedents|T|-|-|$19.60 – $26.75
+value_per_share|24.35|28.5|Citi|dcf|T|-|-|$24.35 – $28.50
+value_per_share|23.9|28|Citi|dcf|T|-|-|$23.90 – 28.00
+value_per_share|20.2|22.75|Citi|premiums|T|-|-|$20.20 per share to $22.75

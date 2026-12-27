@@ -6,3 +6,9 @@ terminal_growth|2.0|4.0|Goldman Sachs|dcf|T|-|-|perpetuity growth rates ranging 
 discount_rate|13.5|13.5|Goldman Sachs|dcf|T|-|2025-03-31|a discount rate of 13.5%
 discount_rate|13.5|13.5|Goldman Sachs|pvfp|T|-|2025-03-31|an illustrative discount rate of 13.5%
 fee_total|11|14|Goldman Sachs|-|-|-|-|approximately $11-14 million#2
+value_per_share|8.02|11.8|Goldman Sachs|dcf|T|-|-|$8.02 to $11.80
+value_per_share|7.34|13.84|Goldman Sachs|pvfp|T|-|-|$7.34 to $13.84
+value_per_share|6.09|8.46|Goldman Sachs|comps|T|-|-|$6.09 to $8.46
+value_per_share|6.63|10.71|Goldman Sachs|precedents|T|-|-|$6.63 to $10.71
+value_per_share|7.54|9.11|Goldman Sachs|premiums|T|-|-|$7.54 – $9.11
+value_per_share|6.64|9.08|Goldman Sachs|premiums|T|-|-|$6.64 – $9.08

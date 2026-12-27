@@ -52,28 +52,49 @@ def _run_one(args: tuple[str, str, str, str]) -> tuple[str, list[PredictedFact],
     return accession, predicted, doc.text, [r.__dict__ for r in result.rejections]
 
 
+SPLITS = ("dev", "dev2", "holdout2")
+FROZEN = {"holdout2": "holdout2.sha256"}
+
+
 def load_manifest(root: Path, split: str) -> list[dict[str, str]]:
     manifest = json.loads((root / "gold" / "manifest.json").read_text())
     return [m for m in manifest if m["split"] == split]
 
 
-def verify_frozen(root: Path) -> bool:
-    """Do the holdout label files still match the frozen digest?"""
-    frozen = (root / "gold" / "holdout.sha256").read_text().split()[0]
-    paths = [
-        root / "gold" / "labels" / f"{m['accession']}.txt" for m in load_manifest(root, "holdout")
-    ]
-    return labels_digest(paths) == frozen
+def label_paths(root: Path, split: str) -> list[Path]:
+    """Label files of a split in the order of the manifest."""
+    return [root / "gold" / "labels" / f"{m['accession']}.txt" for m in load_manifest(root, split)]
+
+
+def verify_frozen(root: Path, split: str = "holdout2") -> bool:
+    """Do the label files of a frozen split still match its digest?"""
+    digest_file = root / "gold" / FROZEN[split]
+    paths = label_paths(root, split)
+    if not digest_file.exists() or not paths or not all(p.exists() for p in paths):
+        return False
+    return labels_digest(paths) == digest_file.read_text().split()[0]
 
 
 def run_split(root: str | Path, split: str, workers: int | None = None) -> SplitRun:
     """Extract from every filing of ``split`` and score against ``gold/labels``.
 
-    Raises ``RuntimeError`` for the holdout split if its labels differ from the frozen hash.
+    ``result`` holds the scores of :func:`fairness_ledger.gold.evaluate`; the scores under
+    the stricter rule of version 0.1.0 are in ``result["strict"]``.
+
+    Raises
+    ------
+    ValueError
+        If ``split`` is not one of :data:`SPLITS`.
+    RuntimeError
+        If the split is a frozen holdout and its labels are missing or differ from the hash.
     """
     root = Path(root)
-    if split == "holdout" and not verify_frozen(root):
-        raise RuntimeError("holdout labels do not match gold/holdout.sha256")
+    if split not in SPLITS:
+        raise ValueError(f"unknown split {split!r}, expected one of {', '.join(SPLITS)}")
+    if split in FROZEN and not verify_frozen(root, split):
+        raise RuntimeError(
+            f"the labels of {split} are missing or do not match gold/{FROZEN[split]}"
+        )
     manifest = load_manifest(root, split)
     by_acc = {
         f.accession: f
@@ -96,10 +117,14 @@ def run_split(root: str | Path, split: str, workers: int | None = None) -> Split
         )
         gold += parse_labels(m["accession"], texts[m["accession"]], label_text)
     groups = {
-        "era": {m["accession"]: m["era"] for m in manifest},
-        "advisor": {m["accession"]: m["dominant_advisor"] for m in manifest},
+        "era": {m["accession"]: m.get("era", "") for m in manifest},
+        "advisor": {m["accession"]: m.get("dominant_advisor", "") for m in manifest},
     }
     result = evaluate(gold, predicted, groups)
+    strict = evaluate(gold, predicted, strict=True)
+    result["strict"] = {
+        k: strict[k] for k in ("n_gold", "by_field", "overall", "key_fields", "attributes")
+    }
     result["split"] = split
     result["n_filings"] = len(manifest)
     return SplitRun(

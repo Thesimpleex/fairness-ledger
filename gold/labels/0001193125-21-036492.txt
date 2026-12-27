@@ -8,3 +8,18 @@ exit_multiple|5.5|7.5|Evercore|dcf|A|EBITDA|-|multiples ranging from 5.5x to 7.5
 discount_rate|7.0|9.0|Evercore|dcf|A|-|2021-01-01|discount rates ranging from 7.0% to 9.0%
 fee_total|25|25|Evercore|-|-|-|-|a fee of up to $25 million
 fee_opinion|2.5|2.5|Evercore|-|-|-|-|a fee of $2.5 million that was paid upon delivery of Evercore's fairness opinion
+value_per_share|0.41|4.8|Evercore|nav|T|-|-|$ | 0.41 - $4.80
+value_per_share|0.68|2.91|Evercore|dcf|T|-|-|$ | 0.68 - $2.91
+value_per_share|2.09|4.59|Evercore|dcf|T|-|-|$ | 2.09 - $4.59
+value_per_share|3.74|6.65|Evercore|dcf|T|-|-|$ | 3.74 - $6.65
+value_per_share|1.24|4.43|Evercore|comps|T|-|-|$ | 1.24 - $4.43
+value_per_share|2.02|3.7|Evercore|comps|T|-|-|$ | 2.02 - $3.70
+value_per_share|0.7|4.43|Evercore|precedents|T|-|-|$ | 0.70 - $4.43
+value_per_share|2.02|4.32|Evercore|precedents|T|-|-|$ | 2.02 - $4.32
+value_per_share|2.19|2.66|Evercore|premiums|T|-|-|$2.19 to $2.66
+value_per_share|4.8|35.33|Evercore|dcf|A|-|-|$ | 4.80 - $35.33
+value_per_share|38.14|93.32|Evercore|dcf|A|-|-|$ | 38.14 - $93.32
+value_per_share|36.96|68.11|Evercore|dcf|A|-|-|$ | 36.96 - $68.11
+value_per_share|56.24|93.74|Evercore|dcf|A|-|-|$ | 56.24 - $93.74
+value_per_share|35.05|69.05|Evercore|comps|A|-|-|$ | 35.05 - $69.05
+value_per_share|43.63|68.21|Evercore|comps|A|-|-|$ | 43.63 - $68.21

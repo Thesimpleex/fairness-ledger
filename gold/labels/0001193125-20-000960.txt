@@ -7,4 +7,9 @@ fee_opinion|4.5|4.5|Centerview|-|-|-|-|$4.5 million of which was payable in conn
 fee_contingent|17.3|17.3|Centerview|-|-|-|-|$17.3 million of which is payable contingent upon consummation of the merger
 terminal_growth|1.50|2.50|Wells Fargo|dcf|T|-|-|perpetuity growth rates ranging from 1.50% to 2.50%
 discount_rate|9.50|11.50|Wells Fargo|dcf|T|-|-|discount rates ranging from 9.50% to 11.50%
-value_per_share|80.50|124.75|Centerview|dcf|T|-|-|$80.50 to $124.75
+value_per_share|70.27|84.33|Centerview|comps|T|-|-|$70.27 to $84.33
+value_per_share|67.3|99.11|Centerview|precedents|T|-|-|$67.30 to $99.11
+value_per_share|80.5|124.75|Centerview|dcf|T|-|-|$80.50 to $124.75
+value_per_share|72.86|99.42|Wells Fargo|comps|T|-|-|$ | 72.86 | | | $ | 99.42
+value_per_share|72.56|104.02|Wells Fargo|precedents|T|-|-|$ | 72.56 | | | $ | 104.02
+value_per_share|79.44|118.57|Wells Fargo|dcf|T|-|-|$ | 79.44 | | | $ | 118.57

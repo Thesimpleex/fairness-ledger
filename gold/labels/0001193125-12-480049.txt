@@ -4,3 +4,8 @@ exit_multiple|5.5|6.5|Barclays|dcf|T|EBITDA|-|multiples for Metropolitan of 5.5x
 discount_rate|10.5|12.0|Barclays|dcf|T|-|-|after-tax discount rates of 10.5% to 12.0%
 fee_total|8.45|8.45|Barclays|-|-|-|-|fees for its services of approximately $8.45 million
 fee_opinion|2.25|2.25|Barclays|-|-|-|-|$2.25 million became due and payable upon delivery of its opinion
+value_per_share|6.56|10.35|Barclays|comps|T|-|-|$ | 6.56 – 10.35
+value_per_share|7.68|11.92|Barclays|comps|T|-|-|$ | 7.68 – 11.92
+value_per_share|9.53|11.84|Barclays|precedents|T|-|-|$9.53 – 11.84
+value_per_share|10.79|13.78|Barclays|dcf|T|-|-|$ | 10.79 – 13.78
+value_per_share|9.66|12.43|Barclays|dcf|T|-|-|$ | 9.66 - 12.43

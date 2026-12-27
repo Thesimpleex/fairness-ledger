@@ -5,8 +5,6 @@ discount_rate|9.0|11.0|TAP Advisors|dcf|T|-|-|9.0%-11.0% for its distributed ant
 discount_rate|10.5|12.5|TAP Advisors|dcf|T|-|-|10.5%-12.5% for its Military segment
 discount_rate|12.5|14.5|TAP Advisors|dcf|T|-|-|12.5%-14.5% for all other segments
 terminal_growth|2.0|3.0|TAP Advisors|dcf|T|-|-|perpetual growth rates of Boingo's terminal year ("TGR") of 2.0%-3.0%
-value_per_share|9.43|12.78|TAP Advisors|dcf|T|-|-|$9.43-$12.78
-value_per_share|8.11|13.68|TAP Advisors|dcf|T|-|-|$8.11-$13.68
 discount_rate|10.0|12.0|TAP Advisors|dcf|T|-|-|a 10.0%-12.0% WACC for the consolidated company
 discount_rate|9.0|11.0|TAP Advisors|dcf|T|-|-|9.0%-11.0% WACC for the DAS segment
 discount_rate|10.5|12.5|TAP Advisors|dcf|T|-|-|10.5%-12.5% WACC for the Military segment
@@ -14,3 +12,24 @@ discount_rate|12.5|14.5|TAP Advisors|dcf|T|-|-|12.5%-14.5% WACC for each of the 
 terminal_growth|2.0|3.0|TAP Advisors|dcf|T|-|-|a 2.0%-3.0% TGR
 fee_total|16.5|16.5|TAP Advisors|-|-|-|-|a cash transaction fee of $16,500,000
 fee_opinion|1.0|1.0|TAP Advisors|-|-|-|-|a fee of $1,000,000 that became payable upon delivery of TAP Advisors' opinion
+value_per_share|12.03|15.4|TAP Advisors|premiums|T|-|-|$ | 12.03 | | | | | $ | 15.40
+value_per_share|11.77|13.92|TAP Advisors|premiums|T|-|-|11.77 | | | | | | 13.92
+value_per_share|10.6|13.23|TAP Advisors|premiums|T|-|-|10.60 | | | | | | 13.23
+value_per_share|12.22|16.03|TAP Advisors|premiums|T|-|-|12.22 | | | | | | 16.03
+value_per_share|11.8|14.46|TAP Advisors|premiums|T|-|-|11.80 | | | | | | 14.46
+value_per_share|10.64|13.74|TAP Advisors|premiums|T|-|-|10.64 | | | | | | 13.74
+value_per_share|14.93|19.79|TAP Advisors|premiums|T|-|-|14.93 | | | | | | 19.79
+value_per_share|14.79|18.1|TAP Advisors|premiums|T|-|-|14.79 | | | | | | 18.10
+value_per_share|12.53|14.85|TAP Advisors|premiums|T|-|-|12.53 | | | | | | 14.85
+value_per_share|9.43|12.78|TAP Advisors|dcf|T|-|-|$9.43-$12.78
+value_per_share|8.11|13.68|TAP Advisors|dcf|T|-|-|$8.11-$13.68
+value_per_share|4.91|10.04|TAP Advisors|lbo|T|-|-|$4.91-$10.04
+value_per_share|6.98|11.51|TAP Advisors|lbo|T|-|-|$6.98-$11.51
+value_per_share|3.45|8.58|TAP Advisors|precedents|T|-|-|$3.45-$8.58
+value_per_share|6.64|12.25|TAP Advisors|precedents|T|-|-|$6.64-$12.25
+value_per_share|3.45|7.3|TAP Advisors|comps|T|-|-|$3.45-$7.30
+value_per_share|6.91|12.49|TAP Advisors|comps|T|-|-|$6.91-$12.49
+value_per_share|0|2.6|TAP Advisors|comps|T|-|-|$0.00-$2.60
+value_per_share|6.66|10.3|TAP Advisors|comps|T|-|-|$6.66-$10.30
+value_per_share|0|0.19|TAP Advisors|comps|T|-|-|$0.00-$0.19
+value_per_share|7.72|12.06|TAP Advisors|comps|T|-|-|$7.72-$12.06

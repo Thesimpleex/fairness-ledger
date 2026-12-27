@@ -2,13 +2,11 @@
 discount_rate|6.0|7.0|Goldman Sachs|dcf|T|-|2016-03-31|discount rates ranging from 6.0% to 7.0%#1
 terminal_growth|2.0|3.0|Goldman Sachs|dcf|T|-|-|perpetuity growth rates ranging from 2.0% to 3.0%#1
 implied_multiple|12.0|20.0|Goldman Sachs|dcf|T|EBITDA|-|implied exit terminal year EBITDA multiples ranging from 12.0x to 20.0x
-value_per_share|27.83|52.41|Goldman Sachs|dcf|T|-|-|ranging from $27.83 to $52.41
 discount_rate|6.0|7.0|Goldman Sachs|dcf|P|-|2016-03-31|discount rates ranging from 6.0% to 7.0%#2
 terminal_growth|2.0|3.0|Goldman Sachs|dcf|P|-|-|perpetuity growth rates ranging from 2.0% to 3.0%#2
 implied_multiple|11.5|19.3|Goldman Sachs|dcf|P|EBITDA|-|implied exit terminal year EBITDA multiples ranging from 11.5x to 19.3x
-value_per_share|37.94|66.88|Goldman Sachs|dcf|P|-|-|from $37.94 to $66.88
-discount_rate|7.7|7.7|Goldman Sachs|pvfp|T|-|-|using a discount rate of 7.7%
-discount_rate|7.3|7.3|Goldman Sachs|pvfp|P|-|-|using a discount rate of 7.3%
+discount_rate|7.7|7.7|Goldman Sachs|pvfp|T|-|2016-03-31|using a discount rate of 7.7%
+discount_rate|7.3|7.3|Goldman Sachs|pvfp|P|-|2016-03-31|using a discount rate of 7.3%
 fee_total|5|5|Goldman Sachs|-|-|-|-|a transaction fee of $5 million
 exit_multiple|10.0|12.0|Barclays|dcf|A|EBITDA|-|10.0x to 12.0x
 discount_rate|7.75|8.25|Barclays|dcf|A|-|-|after-tax discount rates of 7.75% to 8.25%#1
@@ -16,3 +14,25 @@ exit_multiple|13.0|15.0|Barclays|dcf|T|EBITDA|-|13.0x to 15.0x
 discount_rate|7.75|8.25|Barclays|dcf|T|-|-|after-tax discount rates of 7.75% to 8.25%#2
 fee_opinion|5|5|Barclays|-|-|-|-|Quintiles paid Barclays $5 million upon the delivery of Barclays' opinion
 fee_contingent|15|15|Barclays|-|-|-|-|Additional compensation of $15 million will be payable on completion of the merger
+value_per_share|27.83|52.41|Goldman Sachs|dcf|T|-|-|$27.83 to $52.41
+value_per_share|37.94|66.88|Goldman Sachs|dcf|P|-|-|$37.94 to $66.88
+value_per_share|21.55|27.42|Goldman Sachs|pvfp|T|-|-|$ | 21.55 – $27.42
+value_per_share|24.8|31.41|Goldman Sachs|pvfp|T|-|-|$ | 24.80 – $31.41
+value_per_share|22.87|28.74|Goldman Sachs|pvfp|T|-|-|$ | 22.87 – $28.74
+value_per_share|25.46|32.26|Goldman Sachs|pvfp|T|-|-|$ | 25.46 – $32.26
+value_per_share|24.34|30.24|Goldman Sachs|pvfp|T|-|-|$ | 24.34 – $30.24
+value_per_share|26.14|33.12|Goldman Sachs|pvfp|T|-|-|$ | 26.14 – $33.12
+value_per_share|25.82|31.76|Goldman Sachs|pvfp|T|-|-|$ | 25.82 – $31.76
+value_per_share|26.71|33.83|Goldman Sachs|pvfp|T|-|-|$ | 26.71 – $33.83
+value_per_share|27.31|33.29|Goldman Sachs|pvfp|T|-|-|$ | 27.31 – $33.29
+value_per_share|27.98|35.45|Goldman Sachs|pvfp|T|-|-|$ | 27.98 – $35.45
+value_per_share|25.44|31.53|Goldman Sachs|pvfp|P|-|-|$ | 25.44 – $31.53
+value_per_share|26.21|33.19|Goldman Sachs|pvfp|P|-|-|$ | 26.21 – $33.19
+value_per_share|28.32|34.69|Goldman Sachs|pvfp|P|-|-|$ | 28.32 – $34.69
+value_per_share|28.31|35.86|Goldman Sachs|pvfp|P|-|-|$ | 28.31 – $35.86
+value_per_share|31.92|38.68|Goldman Sachs|pvfp|P|-|-|$ | 31.92 – $38.68
+value_per_share|31.06|39.34|Goldman Sachs|pvfp|P|-|-|$ | 31.06 – $39.34
+value_per_share|34.97|41.99|Goldman Sachs|pvfp|P|-|-|$ | 34.97 – $41.99
+value_per_share|31.33|39.68|Goldman Sachs|pvfp|P|-|-|$ | 31.33 – $39.68
+value_per_share|37.98|45.28|Goldman Sachs|pvfp|P|-|-|$ | 37.98 – $45.28
+value_per_share|32.38|41.01|Goldman Sachs|pvfp|P|-|-|$ | 32.38 – $41.01

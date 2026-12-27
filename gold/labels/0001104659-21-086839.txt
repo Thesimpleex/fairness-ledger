@@ -3,8 +3,6 @@ discount_rate|6.25|8.75|Moelis|ddm|A|-|2021-06-30|a range of discount rates (bas
 exit_multiple|16.50|21.00|Moelis|ddm|A|FFO|-|a range of multiples of 16.50x to 21.00x
 discount_rate|7.00|10.00|Moelis|ddm|T|-|2021-06-30|a range of discount rates (based on an estimated range of the cost of equity for VEREIT) of 7.00% to 10.00%
 exit_multiple|12.50|15.50|Moelis|ddm|T|FFO|-|a range of multiples of 12.50x to 15.50x
-value_per_share|40.37|52.31|Moelis|ddm|T|-|-|$40.37 to $52.31
-value_per_share|59.57|78.28|Moelis|ddm|A|-|-|$59.57 to $78.28
 fee_total|19.0|19.0|Moelis|-|-|-|-|a transaction fee of $19.0 million
 terminal_growth|0.25|0.75|J.P. Morgan|dcf|T|-|-|perpetual growth rates ranging from 0.25% to 0.75%
 terminal_growth|0.75|1.25|J.P. Morgan|dcf|A|-|-|perpetual growth rates ranging from 0.25% to 0.75%, in the case of VEREIT, and 0.75% to 1.25%
@@ -12,3 +10,27 @@ discount_rate|6.5|7.0|J.P. Morgan|dcf|T|-|2020-12-31|discount rates ranging from
 discount_rate|5.875|6.375|J.P. Morgan|dcf|A|-|2020-12-31|discount rates ranging from 6.5% to 7.0% for VEREIT, and 5.875% to 6.375%
 fee_total|38.0|38.0|J.P. Morgan|-|-|-|-|a fee of up to $38.0 million
 fee_opinion|5.0|5.0|J.P. Morgan|-|-|-|-|$5.0 million of which became payable to J.P. Morgan at the time J.P. Morgan delivered its opinion
+value_per_share|40.37|52.31|Moelis|ddm|T|-|-|$40.37 to $52.31
+value_per_share|59.57|78.28|Moelis|ddm|A|-|-|$59.57 to $78.28
+value_per_share|62.81|71.49|Moelis|comps|A|-|-|$62.81 – $71.49
+value_per_share|57.53|69.59|Moelis|comps|A|-|-|$57.53 – $69.59
+value_per_share|59.19|69.05|Moelis|comps|A|-|-|$59.19 – $69.05
+value_per_share|59.89|68.69|Moelis|comps|A|-|-|$59.89 – $68.69
+value_per_share|56.93|72.45|Moelis|comps|A|-|-|$56.93 – $72.45
+value_per_share|56.77|70.96|Moelis|comps|A|-|-|$56.77 – $70.96
+value_per_share|57.44|75.72|Moelis|comps|A|-|-|$57.44 – $75.72
+value_per_share|39.5|56.95|Moelis|comps|T|-|-|$39.50 – $56.95
+value_per_share|34.36|52.25|Moelis|comps|T|-|-|$34.36 – $52.25
+value_per_share|40.51|53.48|Moelis|comps|T|-|-|$40.51 – $53.48
+value_per_share|40.34|53.78|Moelis|comps|T|-|-|$40.34 – $53.78
+value_per_share|40.75|50.53|Moelis|comps|T|-|-|$40.75 – $50.53
+value_per_share|40.66|50.82|Moelis|comps|T|-|-|$40.66 – $50.82
+value_per_share|38.67|46.81|Moelis|comps|T|-|-|$38.67 – $46.81
+value_per_share|42.5|49|J.P. Morgan|comps|T|-|-|$ | 42.50 | | | | | $ | 49.00
+value_per_share|41.5|50|J.P. Morgan|comps|T|-|-|$ | 41.50 | | | | | $ | 50.00
+value_per_share|44.25|52.75|J.P. Morgan|comps|T|-|-|$ | 44.25 | | | | | $ | 52.75
+value_per_share|51.75|71.5|J.P. Morgan|comps|A|-|-|$ | 51.75 | | | | | $ | 71.50
+value_per_share|51.5|69.25|J.P. Morgan|comps|A|-|-|$ | 51.50 | | | | | $ | 69.25
+value_per_share|59.25|71.75|J.P. Morgan|comps|A|-|-|$ | 59.25 | | | | | $ | 71.75
+value_per_share|32.5|44.25|J.P. Morgan|dcf|T|-|-|$ | 32.50 | | | | | $ | 44.25
+value_per_share|50.25|70|J.P. Morgan|dcf|A|-|-|$ | 50.25 | | | | | $ | 70.00

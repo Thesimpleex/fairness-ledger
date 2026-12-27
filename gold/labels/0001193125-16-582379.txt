@@ -31,8 +31,8 @@ terminal_growth|3.00|3.00|BofA Securities|dcf|P|-|-|perpetuity growth rates of 1
 discount_rate|9.00|9.00|BofA Securities|dcf|P|-|-|discount rates of 9.00%, 8.13% and 7.25%
 discount_rate|8.13|8.13|BofA Securities|dcf|P|-|-|discount rates of 9.00%, 8.13% and 7.25%
 discount_rate|7.25|7.25|BofA Securities|dcf|P|-|-|discount rates of 9.00%, 8.13% and 7.25%
-discount_rate|12|12|BofA Securities|pvfp|T|-|2016-01-22|at a 12% cost of equity
-discount_rate|10.3|10.3|BofA Securities|pvfp|A|-|2016-01-22|at a 10.3% cost of equity
+discount_rate|12|12|BofA Securities|other|T|-|2016-01-22|at a 12% cost of equity
+discount_rate|10.3|10.3|BofA Securities|other|A|-|2016-01-22|at a 10.3% cost of equity
 fee_total|16|16|BofA Securities|-|-|-|-|an aggregate fee of $16 million
 fee_opinion|1.5|1.5|BofA Securities|-|-|-|-|$1.5 million was paid in connection with its opinion
 fee_contingent|14.5|14.5|BofA Securities|-|-|-|-|$14.5 million of which is contingent upon the completion of the merger
@@ -41,34 +41,54 @@ discount_rate|8.0|9.0|RBC Capital Markets|dcf|T|-|2015-12-31|selected range of d
 terminal_growth|1.5|2.5|RBC Capital Markets|dcf|A|-|-|selected range of perpetuity growth rates of 1.5% to 2.5%#2
 discount_rate|8.0|9.0|RBC Capital Markets|dcf|A|-|2015-12-31|selected range of discount rates of 8.0% to 9.0%#2
 discount_rate|13.2|14.2|RBC Capital Markets|dcf|P|-|2015-12-31|selected range of cost of equity of 13.2% to 14.2%
-value_per_share|16.74|22.64|RBC Capital Markets|dcf|T|-|-|$16.74 to $22.64
-value_per_share|19.77|25.70|RBC Capital Markets|dcf|T|-|-|$19.77 to $25.70
-value_per_share|17.37|20.98|RBC Capital Markets|dcf|P|-|-|$17.37 to $20.98
-value_per_share|20.32|23.96|RBC Capital Markets|dcf|P|-|-|$20.32 to $23.96
-value_per_share|16.78|26.77|RBC Capital Markets|dcf|T|-|-|$16.78 to $26.77
-value_per_share|43.14|68.62|RBC Capital Markets|dcf|A|-|-|$43.14 to $68.62
 fee_total|17|17|RBC Capital Markets|-|-|-|-|an aggregate fee of $17 million
 fee_contingent|16|16|RBC Capital Markets|-|-|-|-|$16 million is contingent upon consummation of the merger
 discount_rate|7.9|8.9|Goldman Sachs|dcf|T|-|2015-12-31|discount rates ranging from 7.9% to 8.9%
 terminal_growth|-1.5|1.5|Goldman Sachs|dcf|T|-|-|perpetuity growth rates ranging from (1.5)% to 1.5%#1
-value_per_share|11.36|23.45|Goldman Sachs|dcf|T|-|-|$11.36 to $23.45
 discount_rate|7.4|8.4|Goldman Sachs|dcf|A|-|2015-12-31|discount rates ranging from 7.4% to 8.4%
 terminal_growth|-1.5|1.5|Goldman Sachs|dcf|A|-|-|perpetuity growth rates ranging from (1.5)% to 1.5%#2
-value_per_share|33.31|71.74|Goldman Sachs|dcf|A|-|-|$33.31 to $71.74
 discount_rate|7.6|8.6|Goldman Sachs|dcf|P|-|2015-12-31|discount rates ranging from 7.6% to 8.6%
 terminal_growth|-1.5|1.5|Goldman Sachs|dcf|P|-|-|perpetuity growth rates ranging from (1.5)% to 1.5%#3
-value_per_share|16.20|23.90|Goldman Sachs|dcf|P|-|-|$16.20 to $23.90
-value_per_share|18.04|25.23|Goldman Sachs|dcf|P|-|-|$18.04 to $25.23
 discount_rate|10.2|14.2|Goldman Sachs|pvfp|T|-|2016-01-25|illustrative discount rates from 10.2% to 14.2%#1
-value_per_share|16.37|21.69|Goldman Sachs|pvfp|T|-|-|$16.37 to $21.69
 discount_rate|10.2|14.2|Goldman Sachs|pvfp|T|-|2016-01-25|illustrative discount rates from 10.2% to 14.2%#2
-value_per_share|18.73|26.76|Goldman Sachs|pvfp|T|-|-|$18.73 to $26.76
 discount_rate|9.2|13.2|Goldman Sachs|pvfp|A|-|2016-01-25|illustrative discount rates from 9.2% to 13.2%#1
-value_per_share|39.74|54.58|Goldman Sachs|pvfp|A|-|-|$39.74 to $54.58
 discount_rate|9.2|13.2|Goldman Sachs|pvfp|A|-|2016-01-25|illustrative discount rates from 9.2% to 13.2%#2
-value_per_share|53.73|76.71|Goldman Sachs|pvfp|A|-|-|$53.73 to $76.71
 discount_rate|9.7|13.7|Goldman Sachs|pvfp|P|-|2016-01-25|illustrative discount rates from 9.7% to 13.7%#1
-value_per_share|20.72|23.52|Goldman Sachs|pvfp|P|-|-|$20.72 to $23.52
 discount_rate|9.7|13.7|Goldman Sachs|pvfp|P|-|2016-01-25|illustrative discount rates from 9.7% to 13.7%#2
 fee_total|10|10|Goldman Sachs|-|-|-|-|a transaction fee of $10 million
+value_per_share|11|26.25|BofA Securities|comps|T|-|-|$11.00 – $26.25
+value_per_share|8.25|15|BofA Securities|comps|T|-|-|$8.25 –$15.00
+value_per_share|13.25|20|BofA Securities|precedents|T|-|-|$13.25 – $20.00
+value_per_share|14|22.25|BofA Securities|dcf|T|-|-|$14.00 – $22.25
+value_per_share|19.25|27.5|BofA Securities|dcf|T|-|-|$ | 19.25 – $27.50
+value_per_share|15|23.25|BofA Securities|dcf|T|-|-|$15.00 – $23.25
+value_per_share|20.25|28.5|BofA Securities|dcf|T|-|-|$20.25 – $28.50
+value_per_share|45.5|108|BofA Securities|comps|A|-|-|$45.50 – $108.00
+value_per_share|36.75|59.5|BofA Securities|comps|A|-|-|$36.75 – $59.50
+value_per_share|66.25|96|BofA Securities|dcf|A|-|-|$66.25 – $96.00
+value_per_share|69|98.75|BofA Securities|dcf|A|-|-|$69.00 – $98.75
+value_per_share|10.94|11.91|RBC Capital Markets|comps|T|-|-|$10.94 – $11.91
+value_per_share|10.65|14.31|RBC Capital Markets|comps|T|-|-|$10.65 – $14.31
+value_per_share|13.2|19.66|RBC Capital Markets|precedents|T|-|-|$13.20 – $19.66
+value_per_share|19.98|29.93|RBC Capital Markets|dcf|T|-|-|$19.98 – $29.93
+value_per_share|45.45|48.51|RBC Capital Markets|comps|A|-|-|$45.45 – $48.51
+value_per_share|41.31|52.44|RBC Capital Markets|comps|A|-|-|$41.31 – $52.44
+value_per_share|46.33|71.04|RBC Capital Markets|dcf|A|-|-|$46.33 – $71.04
+value_per_share|16.74|22.64|RBC Capital Markets|dcf|T|-|-|$16.74 to $22.64
+value_per_share|19.77|25.7|RBC Capital Markets|dcf|T|-|-|$19.77 to $25.70
+value_per_share|17.37|20.98|RBC Capital Markets|dcf|P|-|-|$17.37 to $20.98
+value_per_share|20.32|23.96|RBC Capital Markets|dcf|P|-|-|$20.32 to $23.96
+value_per_share|16.78|26.77|RBC Capital Markets|dcf|T|-|-|$16.78 to $26.77
+value_per_share|43.14|68.62|RBC Capital Markets|dcf|A|-|-|$43.14 to $68.62
+value_per_share|11.36|23.45|Goldman Sachs|dcf|T|-|-|$11.36 to $23.45
+value_per_share|33.31|71.74|Goldman Sachs|dcf|A|-|-|$33.31 to $71.74
+value_per_share|16.2|23.9|Goldman Sachs|dcf|P|-|-|$16.20 to $23.90
+value_per_share|18.04|25.23|Goldman Sachs|precedents|T|-|-|$18.04 to $25.23
+value_per_share|16.37|21.69|Goldman Sachs|pvfp|T|-|-|$16.37 to $21.69
+value_per_share|18.73|26.76|Goldman Sachs|pvfp|T|-|-|$18.73 to $26.76
+value_per_share|39.74|54.58|Goldman Sachs|pvfp|A|-|-|$39.74 to $54.58
+value_per_share|53.73|76.71|Goldman Sachs|pvfp|A|-|-|$53.73 to $76.71
+value_per_share|20.72|23.52|Goldman Sachs|pvfp|P|-|-|$20.72 to $23.52
 value_per_share|20.89|25.58|Goldman Sachs|pvfp|P|-|-|$20.89 to $25.58
+value_per_share|18.59|23.1|Goldman Sachs|other|P|-|-|$18.59 to $23.10
+fee_contingent|8|8|Goldman Sachs|-|-|-|-|a discretionary fee of up to $8 million

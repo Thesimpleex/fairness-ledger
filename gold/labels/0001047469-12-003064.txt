@@ -7,4 +7,14 @@ exit_multiple|1.00|1.60|KBW|dcf|T|book value|-|1.00x to 1.60x
 exit_multiple|10.0|16.0|KBW|dcf|T|P/E|-|10.0x to 16.0x
 fee_total|1.0|1.0|KBW|-|-|-|-|a cash fee of $1,000,000
 fee_opinion|1.0|1.0|KBW|-|-|-|-|a cash fee of $1,000,000
+value_per_share|11.06|49.47|KBW|comps|T|-|-|$11.06 to $49.47
+value_per_share|18.33|25.18|KBW|comps|T|-|-|$18.33 - $25.18
+value_per_share|11.06|35.33|KBW|comps|T|-|-|$11.06 - $35.33
+value_per_share|20.9|49.47|KBW|comps|T|-|-|$20.90 - $49.47
+value_per_share|16.5|39.07|KBW|comps|T|-|-|$16.50 - $39.07
+value_per_share|12.26|50.45|KBW|precedents|T|-|-|$12.26 to $50.45
+value_per_share|25.63|50.45|KBW|precedents|T|-|-|$ | 25.63 - $50.45
+value_per_share|12.26|19.83|KBW|precedents|T|-|-|$ | 12.26 - $19.83
 value_per_share|26.32|41.85|KBW|dcf|T|-|-|$26.32 to $41.85
+value_per_share|26.32|41.59|KBW|dcf|T|-|-|$26.32 - $41.59
+value_per_share|26.48|41.85|KBW|dcf|T|-|-|$26.48 - $41.85
