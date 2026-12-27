@@ -21,7 +21,6 @@ _MONEY = (
     r"(?<![\w.])(?:U\.S\.)?\$\s?(?P<n>\d{1,4}(?:,\d{3})*(?:\.\d+)?)"
     r"(?:\s*(?P<s>million|billion|thousand))?"
 )
-_MONEY_RE = re.compile(_MONEY, re.I)
 _MONTHS = "January|February|March|April|May|June|July|August|September|October|November|December"
 _MONTH_LIST = [m.lower() for m in _MONTHS.split("|")]
 _DATE_MDY = re.compile(rf"(?P<m>{_MONTHS})\s+(?P<d>\d{{1,2}}),?\s+(?P<y>(?:19|20)\d{{2}})", re.I)
@@ -90,11 +89,9 @@ _OFFER = re.compile(
     + _MONEY,
     re.I,
 )
-_CASH_AFTER = re.compile(
-    r"\s*(?:per\s+(?:share|ordinary\s+share|common\s+share|unit)\s+)?(?:in\s+cash|cash)|"
-    r"\s*per\s+(?:share|ordinary\s+share|common\s+share|unit)\b|"
-    r"\s*(?:,\s*)?(?:without\s+interest|net\s+to\s+the\s+seller)",
-    re.I,
+# "if you own 100 shares, you will receive $3,500 in cash"
+_EXAMPLE = re.compile(
+    r"\bown(?:s|ed)?\s+(?:\d[\d,]*|one\s+hundred)\s+(?:\w+\s+){0,4}?shares\b", re.I
 )
 _MIXED_AFTER = re.compile(
     r"\s*,?\s*(?:and|plus|together\s+with)\s+(?:\(?[a-z0-9]\)\s+)?"
@@ -225,10 +222,12 @@ def find_offer_price(text: str, limit: int = 1_500_000) -> Term | None:
         before = text[max(0, m.start() - 70) : m.start()]
         if _NOT_OFFER_BEFORE.search(before):
             continue
-        votes[price] += 1
-        first.setdefault(price, m)
         s, e = sentence_bounds(text, m.start(), 700)
         sentence = text[s:e]
+        if _EXAMPLE.search(sentence):
+            continue
+        votes[price] += 1
+        first.setdefault(price, m)
         if _RECEIVES.search(sentence) and _OTHER_PART.search(sentence):
             against[price] += 1
     if not votes or _is_blank_check(text):
@@ -262,26 +261,28 @@ _PAST = re.compile(
     r"\breceived\s+(?:\w+\s+){0,2}aggregate\s+(?:fees|compensation)|"
     r"aggregate\s+(?:amount\s+of\s+)?(?:fees|compensation)\s+(?:that\s+)?(?:[\w'.&]+\s+){0,5}?"
     r"(?:received|recogni[sz]ed|paid)\b|\bperiod\s+(?:beginning|commencing|between)\b|\bunrelated\b|\bpreviously\s+provided\b|\bin\s+the\s+past\b|\bhave\s+paid\s+fees\b|"
-    r"for\s+which\s+(?:[\w'.&]+\s+){1,5}received|^\W*In\s+(?:19|20)\d\d,|portfolio\s+companies|period\s+from\s+January",
+    r"for\s+which\s+(?:[\w'.&]+\s+){1,5}received|^\W*In\s+(?:19|20)\d\d,|portfolio\s+companies|period\s+from\s+January|"
+    r"\bwith\s+(?:the|its|our)\s+(?:19|20)\d\d\s+(?:merger|transaction|acquisition|offering)",
     re.I,
 )
 _RECEIVED = re.compile(
     r"\b(?:has|have|had)\s+(?:[\w,]+\s+){0,4}received\b[^.;]{0,80}\b(?:fees?|compensation)", re.I
 )
 _FOR_THIS_OPINION = re.compile(
-    r"\b(?:upon|for|with|concurrently\s+with)\s+(?:the\s+|its\s+)?"
+    r"\b(?:upon|for|with|concurrently\s+with|as\s+a\s+result\s+of|following)\s+(?:the\s+|its\s+)?"
     r"(?:delivery|rendering|issuance|delivering|providing)\b[^.;$]{0,60}\bopinions?\b",
     re.I,
 )
 _OTHER_FEE = re.compile(
-    r"terminat\w*\s+(?:[\w-]+\s+){0,2}(?:fee|payment|amount)|break-?up|filing\s+fee|solicit|severance|\bbonus|\bdirectors?\s+(?:fees?|compensation)|"
+    r"terminat\w*\s+(?:[\w-]+\s+){0,2}(?:fee|payment|amount)|break-?up|filing\s+fee|solicit|severance|\bdirectors?\s+(?:fees?|compensation)|"
     r"\blegal\s+fees|attorneys?|audit(?:or)?s?\s+fees|interchange|information\s+agent|"
     r"proxy\s+(?:advis|firm)|currently\s+negotiating|would\s+likely|annual\s+fee|management\s+fee|consulting\s+fees|"
-    r"per\s+(?:year|annum)|commitment\s+fee",
+    r"per\s+(?:year|annum)|commitment\s+fee|(?:acquisition|disposition|loan\s+coordination)\s+fee|"
+    r"minimum\s+of\s+\$[^$]{0,30}\bin\s+cash\s+on\b",
     re.I,
 )
-# a payment on termination, unless the sentence is about the fee of the engagement
-_TERMINATION = re.compile(r"terminat", re.I)
+# a payment on termination or a bonus, unless the sentence is about the fee of the engagement
+_TERMINATION = re.compile(r"terminat|\bbonus", re.I)
 _ENGAGEMENT_FEE = re.compile(
     r"\b(?:advisory|transaction|success|opinion|engagement)\s+fees?\b", re.I
 )
@@ -323,7 +324,7 @@ _PER_SHARE = re.compile(
 _RETAINER_RIGHT = re.compile(r"^\s+(?:[\w-]+\s+){0,2}(?:retainer|engagement|initial)\b", re.I)
 _CLOSING = re.compile(
     r"\b(?:if|in\s+the\s+event)\b[^.;$]{0,170}?\b(?:is|are|be|been)\s+(?:consummated|completed)\b|"
-    r"(?:contingent|conditional|conditioned|payable|due|paid|earned|become|only)\b[^.;$]{0,70}?"
+    r"(?:contingent|conditional|conditioned|payable|due|paid|earn(?:ed)?|become|only)\b[^.;$]{0,70}?"
     r"\b(?:closing|consummat\w+|completion|completed|effective(?:ness|\s+time)|closes)\b|"
     r"^[\s,]*(?:\w+\s+){0,3}(?:upon|at|following|on|after)\s+(?:the\s+)?(?:successful\s+)?"
     r"(?:closing|consummation|completion)",
@@ -341,14 +342,15 @@ _SIGNING = re.compile(
 # a whole fee is a signing fee only if it is payable then; "estimated as of the date of
 # announcement" merely dates the estimate
 _PAID_AT_SIGNING = re.compile(
-    r"^[\s,]*(?:\([^)]{0,60}\)[\s,]*)?(?:(?:payable|paid|due|earned|became|was|is|to|the|and|which)\s+|(?-i:[A-Z])[\w.&'\u2019-]*\s+){0,9}"
+    r"^[\s,]*(?:\([^)]{0,60}\)[\s,]*)?(?:(?:payable|paid|due|earned|received|fee|became|was|is|to|the|and|which)\s+|(?-i:[A-Z])[\w.&'\u2019-]*\s+){0,9}"
     r"(?:upon|on|at|with|following|when|concurrently\s+with)\s+[^.;$]{0,60}?"
     r"\b(?:execution|signing|entry|entering|engagement|commencement|executed|signed|engaged|entered|"
     r"announced|announcement)\b",
     re.I,
 )
 _SIGNING_LEFT = re.compile(
-    r"\b(?:retainer|signing|announcement|monthly|quarterly|engagement|periodic|initial)\s+(?:fees?|payments?)\b[^$]{0,30}$",
+    r"\b(?:retainer|signing|announcement|monthly|quarterly|engagement|periodic|initial)\s+(?:fees?|payments?)\b[^$]{0,30}$|"
+    r"\bretainers?\s+(?:of|equal\s+to|totall?ing)\s*(?:approximately\s+)?$",
     re.I,
 )
 _PART_RIGHT = re.compile(
@@ -358,10 +360,13 @@ _PART_RIGHT = re.compile(
     re.I,
 )
 _WHOLE_RIGHT = re.compile(
-    r"\bof\s+which,?\s*(?:\(\w{1,3}\)\s*)?(?:approximately\s+|up\s+to\s+|an?\s+)?$", re.I
+    r"\bof\s+which,?\s*(?:\(\w{1,3}\)\s*)?(?:(?:an?\s+)?(?:opinion|announcement|retainer)\s+fees?\s+of\s+)?"
+    r"(?:approximately\s+|up\s+to\s+|an?\s+)?$",
+    re.I,
 )
 _PART_LEFT = re.compile(
-    r"(?:of\s+which|against\s+which|inclusive\s+of|consisting\s+of|comprised\s+of|including)\b[^.;$]{0,60}$",
+    r"(?:of\s+which|against\s+which|inclusive\s+of|consisting\s+of|comprised\s+of|including)\b[^.;$]{0,60}$|"
+    r"\bthe\s+remaining\s+(?:approximately\s+)?$",
     re.I,
 )
 _PORTION_LEFT = re.compile(
@@ -375,9 +380,26 @@ _ADDITIONAL = re.compile(
     re.I,
 )
 _MAY_PAY = re.compile(r"^\W*In\s+addition,?\s[^$]{0,120}\bmay\b[^$]{0,30}\b(?:pay|receive)\b", re.I)
-_FEE_LABEL = re.compile(r"\bfees?\b(?!\s+and\s+(?:\w+\s+)?expenses)|\bcompensation\b", re.I)
+_FEE_LABEL = re.compile(
+    r"\bfees?\b(?!(?:,|\s+and|\s+or)\s+(?:\w+\s+)?(?:expenses|costs))|\bcompensation\b|"
+    r"\bsuch\s+amount\s+(?:was|is)\s+(?:calculated|estimated)\b",
+    re.I,
+)
 _FEE_RIGHT = re.compile(r"^\s+(?:[\w-]+\s+){0,3}fee\b", re.I)
 _PAID_LEFT = re.compile(r"\bpa(?:y|id)\s+(?:[A-Z][\w.&'-]*\s+){1,5}(?:an\s+additional\s+)?$")
+# "will be entitled to an additional $6,400,000, payable upon consummation of the mergers",
+# "approximately $31,000,000 is expected to become payable to Barclays on completion"
+_PAYABLE_RIGHT = re.compile(
+    r"^\W*(?:(?:will|is|are|be|to|and|which|that|expected|also|become|becomes)\s+){0,6}payable\s+"
+    r"(?:to\s+(?:[A-Z][\w.&'\u2019-]*\s+){1,4})?(?:if|only|up?on|on|at)\b"
+)
+# "all but $1.5 million of which will become payable only if the merger is consummated"
+_ALL_BUT = re.compile(r"\ball\s+but\s+(?:approximately\s+)?$", re.I)
+# "pay Stone Point Capital LLC a transaction fee of $15.0 million": a company, not an advisor
+_PAYEE = re.compile(
+    r"\bpa(?:y|id|ying)\s+(?P<who>(?:(?:[A-Z][\w.&'\u2019-]*|and),?\s+){1,9}?(?:LLC|L\.?P\.?|Inc\.?|Corp\.?|"
+    r"Ltd\.?|Holdings|Sponsor))\s"
+)
 _NUMBER = r"\d{1,4}(?:,\d{3})*(?:\.\d+)?"
 _SCALE = r"million|billion|thousand"
 _FEE_AMOUNT = re.compile(
@@ -410,7 +432,7 @@ def _without_abbreviation_stops(text: str) -> str:
 
 def _introduced_as_fee(left: str, right: str) -> bool:
     """Is the amount introduced as a fee: "a fee of $X", "a $X fee", "paid Barclays $X"?"""
-    if _FEE_RIGHT.match(right) or _PAID_LEFT.search(left):
+    if _FEE_RIGHT.match(right) or _PAID_LEFT.search(left) or _PAYABLE_RIGHT.match(right):
         return True
     labels = list(_FEE_LABEL.finditer(left))
     if not labels:
@@ -456,6 +478,10 @@ def _depends_on_closing(clause: str) -> bool:
 
 
 def _own_clause(right: str) -> str:
+    # "(against which the initial fee was credited)" does not end the statement
+    right = re.sub(
+        r"\((?:against|inclusive|less|including|of\s+which)\b[^()$]{0,120}\)", " ", right
+    )
     part = _PART_RIGHT.match(right)
     begin = part.end() if part else 0
     cut = _CLAUSE_CUT.search(right, begin)
@@ -505,6 +531,7 @@ def _is_excluded(amount: _Amount) -> bool:
         bool(_FINANCING_FEE.search(amount.left[-90:] + " | " + amount.clause[:60]))
         or bool(_EXPENSES.search(amount.left[-70:]))
         or bool(_CHANGE_LEFT.search(amount.left))
+        or bool(_ALL_BUT.search(amount.left))
         or bool(_PER_SHARE.search(amount.right[:60]))
         or not 0.01 <= low <= high <= 1000
     )
@@ -529,7 +556,15 @@ def _fee_kinds(
             or (in_parts and i > 0 and bool(_PART_NEXT.search(a.left[-60:])))
         )
         in_parts = in_parts or part or whole or " of which " in a.right
-        opinion = bool(_OPINION_RIGHT.search(a.clause)) or bool(_OPINION_LEFT.search(a.left))
+        # "for its opinion an aggregate fee of $1.8 million, $200,000 of which upon delivery"
+        divided = i + 1 < len(amounts) and bool(
+            _WHOLE_FEE.search(a.left)
+            and _PART_RIGHT.match(amounts[i + 1].right)
+            and _OPINION_RIGHT.search(amounts[i + 1].clause)
+        )
+        opinion = bool(_OPINION_RIGHT.search(a.clause)) or (
+            bool(_OPINION_LEFT.search(a.left)) and not divided
+        )
         unfinished = bool(_NOT_FOR_OPINION.search(a.clause))
         opinion = opinion and not unfinished
         closing = _depends_on_closing(a.clause)
@@ -553,7 +588,10 @@ def _fee_kinds(
             additional = bool(_ADDITIONAL.search(a.left) or _MAY_PAY.search(a.left))
             if opinion:
                 others = any(
-                    j != i and _introduced_as_fee(x.left, x.right) for j, x in enumerate(amounts)
+                    j != i
+                    and _introduced_as_fee(x.left, x.right)
+                    and not any(" of which " in y.right for y in amounts[i:j])
+                    for j, x in enumerate(amounts)
                 )
                 alone = not (has_total or additional or others) and (
                     not several or bool(_WHOLE_FEE.search(a.left))
@@ -582,7 +620,7 @@ _TO_NAME = re.compile(
 )
 # "$1 million upon delivery of the opinion and $5 million upon the closing"
 _NEXT_FEE = re.compile(
-    r"(?:[,;]|\band\b|\bplus\b)\s*(?:\(\w{1,3}\)\s*)?(?:(?:approximately|up\s+to|an\s+additional)\s+)*$",
+    r"(?:[,;]|\band\b|\bplus\b|,\s+with)\s*(?:\(\w{1,3}\)\s*)?(?:(?:approximately|up\s+to|an\s+additional)\s+)*$",
     re.I,
 )
 _ALL_AT_CLOSING = re.compile(
@@ -654,6 +692,7 @@ def find_fee_terms(
         Fallback that names the advisor of the section at a position ("" if unknown).
     """
     stop = len(text) if end is None else end
+    blank_check = _is_blank_check(text)
     out: list[Term] = []
     done = -1
     for m in _FEE_AMOUNT.finditer(text, start, stop):
@@ -685,13 +724,21 @@ def find_fee_terms(
         mentions = index.between(s, e)
         previous = index.between(max(0, s - 250), s)
         fallback = advisor_at(s) if advisor_at else ""
-        if not mentions and not previous and not fallback:
+        if not mentions and (blank_check or not (previous or fallback)):
             continue
         amounts = _sentence_amounts(text, s, e)
         passage = before[-450:] + " " + text[e : e + 450]
         fallback_house = previous[-1].house if previous else fallback
         houses = [_amount_houses(text, s, a.match, mentions, fallback_house) for a in amounts]
         kinds = _fee_kinds(amounts, houses, sentence, passage)
+        payees = [
+            p
+            for p in _PAYEE.finditer(sentence)
+            if not index.between(*(s + x for x in p.span("who")))
+        ]
+        for i, amount in enumerate(amounts):
+            if any(0 <= amount.match.start() - s - p.end() <= 120 for p in payees):
+                kinds[i] = []  # paid to a company that is not an advisor
         for amount, named, fields in zip(amounts, houses, kinds, strict=True):
             at = amount.match.start()
             raw_low = raw_high = text[at : amount.match.end()]

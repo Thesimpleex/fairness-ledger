@@ -9,6 +9,7 @@ exchange ratios, bids and aggregate values are recognised and left out.
 
 from __future__ import annotations
 
+import math
 import re
 from bisect import bisect_right
 from collections.abc import Sequence
@@ -370,7 +371,7 @@ _NOT_EQUITY = re.compile(
     r"hypothetical\s+(?:purchase\s+)?prices?\b[^.;]{0,60}$|"
     r"(?:average|mean)\s+and\s+median\b[^.;]{0,40}$|median\s+and\s+(?:average|mean)\b[^.;]{0,40}$|"
     r"implied\s+consideration\s+value|assumed\s+per\s+[^.;]{0,30}value\s+rang|"
-    r"(?<!for\sthe\s)(?<!by\sthe\s)(?<!applying\sthe\s)exchange\s+ratios?\s*(?:reference\s+)?(?:ranges?|of|from|between)?[^.;]{0,30}$|\bpremi(?:um|a)s?\b[^.;]{0,30}$|"
+    r"(?<!for\sthe\s)(?<!by\sthe\s)(?<!applying\sthe\s)exchange\s+ratios?\s*(?:reference\s+)?(?:ranges?|of|from|between)?[^.;]{0,30}$|(?<!control\s)\bpremi(?:um|a)s?\b[^.;]{0,30}$|"
     r"dividends?\s+(?:per\s+share\s+)?(?:of|rang\w+)[^.;]{0,30}$|"
     r"(?:earnings|EPS|book\s+value|cash\s+flow|FFO|revenue|EBITDA)\s+per\s+(?:diluted\s+)?share\s+(?:estimates?\s+)?(?:of|rang\w+|was|were|between|guidance|from)[^.;]{0,40}$|"
     r"values?\s+of\s+(?:[\w'-]+\s+){0,6}?synerg(?:y|ies)\b[^.;]{0,40}$|synerg(?:y|ies)\s+(?:of|ranged|ranging)[^.;]{0,30}$|"
@@ -488,6 +489,52 @@ def find_per_share_values(
         ):
             accepted.append(value)
     return sorted(accepted, key=lambda v: v.term.start), rejected
+
+
+# "$31.41": share prices are written with cents, amounts in millions or per acre are not
+_WITH_CENTS = re.compile(
+    r"\$[\s|]{0,4}(\d{1,3}(?:,\d{3})+|\d{1,5})\.\d{2}(?![\d%x])(?!\s*(?:%|x\b|million|billion|to\s+1))"
+)
+_HAS_CENTS = re.compile(r"\.\d\d")
+
+
+def price_level(text: str) -> float:
+    """Upper level (95th percentile) of the dollar amounts with cents; infinite if below ten."""
+    amounts = sorted(int(m.group(1).replace(",", "")) for m in _WITH_CENTS.finditer(text))
+    return float(amounts[int(0.95 * (len(amounts) - 1))]) if len(amounts) >= 10 else math.inf
+
+
+def out_of_scale(values: Sequence[Term], level: float) -> set[int]:
+    """Indices of values without cents that are far above every share price of the filing.
+
+    Such a value is an amount in millions or per acre from a column without its unit. If one
+    is found (more than three times ``level``), the bar for the others is lower.
+    """
+    plain = [
+        i
+        for i, v in enumerate(values)
+        if not (_HAS_CENTS.search(v.raw_low) or _HAS_CENTS.search(v.raw_high))
+    ]
+    if not any(values[i].low > 3.0 * level for i in plain):
+        return set()
+    return {i for i in plain if values[i].low > 1.5 * level}
+
+
+# "an equity value per share range of Acme ordinary shares of $210 to $300"
+_STATED_PER_SHARE = re.compile(
+    r"\bvalues?\s+per\s+(?:[a-z]+\s+){0,2}(?:share|unit|ADS)\b[^.;$%|\n]{0,120}$|"
+    r"\bper[\s-]+(?:share|unit|ADS)\s+(?:equity\s+)?values?\b[^.;$%|\n]{0,120}$",
+    re.I,
+)
+_OTHER_UNIT = re.compile(
+    r"[\s,\u2013-]*(?:US)?\$?[\d,]*\s*(?:per|/)\s*(?!(?:share|unit|ADS)\b)\w", re.I
+)
+
+
+def stated_per_share(text: str, term: Term) -> bool:
+    """True if the words directly before the value say that it is a value per share."""
+    before = text[max(0, term.start - 200) : term.start].rstrip(" $")
+    return bool(_STATED_PER_SHARE.search(before)) and not _OTHER_UNIT.match(text, term.end)
 
 
 def _per_share_term(start: int, end: int, raw_low: str, raw_high: str) -> Term:

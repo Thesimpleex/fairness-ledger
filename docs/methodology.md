@@ -112,7 +112,10 @@ rates". Candidates followed by another cue (as in "a discount rate and 3.5% perp
 are guarded against, and table rows (a point value followed by a pipe or a second percentage)
 are dropped. Implied perpetuity growth rates and implied terminal multiples are recognised
 from the words "implied", "implying", "which implied" in front of the range and stored as
-separate fields.
+separate fields; the span then starts at that word. If the headers or words "discount rate" and
+"perpetuity growth rate" stand next to each other, the first value is the discount rate and the
+second the growth rate. Rates used for retirement benefits and change-in-control payments are left
+out.
 
 A multiple stated as a percentage of book value is converted ("75% to 150% of tangible book
 value" is 0.75x to 1.5x); `raw_low` and `raw_high` keep the text.
@@ -128,6 +131,10 @@ and columns headed Low and High. Left out, with a reason in the rejection counts
 - market prices: trading ranges, volume-weighted prices, analyst price targets, also discounted;
 - amounts that are no equity value per share: enterprise values, totals in millions, synergies
   or tax assets alone, accretion, the value of the consideration;
+- amounts without cents that are far above every share price of the filing: columns in millions or
+  dollars per acre whose unit is not stated next to the value. The scale is the 95th percentile of
+  the filing's dollar amounts written with cents; three times that level excludes a value,
+  unless its sentence states a value per share directly before it;
 - a table value that repeats a sentence of the same advisor (`table_copy`);
 - everything outside the opinion sections, so bids and preliminary values in the background
   section are not part of the data.
@@ -146,7 +153,8 @@ fee or a fee for the advisor's services is `fee_total`, also if it is payable on
 part payable for the opinion is `fee_opinion`. A part "of which", or an additional amount, that
 depends on closing is `fee_contingent`. If the opinion fee is the only fee of the engagement it is
 `fee_total` and `fee_opinion`. Retainers, signing fees, expense reimbursements, financing roles,
-termination fees and earlier engagements are left out.
+termination fees, earlier engagements and payments to companies that are not advisors are left out.
+In a blank-check merger the sentence itself must name the advisor.
 
 The valuation date is a date tied to the discounting in the same sentence ("discounted to present
 value as of ..."); dates of balance sheets, prices or market parameters do not count.

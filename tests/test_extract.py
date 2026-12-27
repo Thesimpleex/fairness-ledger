@@ -98,3 +98,19 @@ def test_extraction_is_deterministic():
     _, a = run("goldman_altra")
     _, b = run("goldman_altra")
     assert [f.to_row() for f in a.facts] == [f.to_row() for f in b.facts]
+
+
+def test_rate_of_a_retirement_benefit_is_not_a_valuation_rate():
+    html = b"""<html><body>
+    <p>Opinion of Lazard</p>
+    <p>Lazard rendered its opinion to the board of directors of Acme Corp. that the merger
+    consideration was fair from a financial point of view.</p>
+    <p>Discounted Cash Flow Analysis</p>
+    <p>Lazard performed a discounted cash flow analysis of Acme using discount rates ranging from
+    9.0% to 11.0%.</p>
+    <p>The present value of the payments under the SERP was calculated using a discount rate of
+    3.26%, which is 120% of the long-term applicable federal rate.</p>
+    </body></html>"""
+    result = extract_document(html_to_document("serp", html), "Acme Corp.")
+    assert pick(result.facts, "discount_rate") == [(9.0, 11.0)]
+    assert [r.reason for r in result.rejections if r.low == 3.26] == ["executive_benefits"]

@@ -6,13 +6,15 @@ The filings are synthetic; expected values are typed next to the text they are r
 from __future__ import annotations
 
 import html
+import math
 
 import pytest
 
+from fairness_ledger.deal_terms import Term
 from fairness_ledger.document import html_to_document
 from fairness_ledger.extract import extract_document
 from fairness_ledger.provenance import verify_span
-from fairness_ledger.valuation import heading_type
+from fairness_ledger.valuation import heading_type, out_of_scale, price_level, stated_per_share
 
 COMPANY = "Acme Widgets, Inc."
 OPENING = (
@@ -237,3 +239,44 @@ def test_enterprise_values_in_a_table_headed_in_millions():
         ["Enterprise Value/2014E EBITDA", "$25.9 - $51.6"],
     )
     assert values("# Selected Precedent Transactions Analysis", "Results:", rows) == []
+
+
+def test_a_value_without_a_control_premium_is_a_value():
+    found = values(
+        "# Discounted Cash Flow Analysis",
+        "These calculations resulted in a range of implied per share values, exclusive of any change "
+        "of control premium, of $14.27 to $18.79 per share of Acme common stock.",
+    )
+    assert [v[:2] for v in found] == [(14.27, 18.79)]
+
+
+def test_amounts_in_millions_without_a_unit_are_out_of_scale():
+    def term(low, high):
+        return Term("value_per_share", 0, 1, float(low), float(high), "usd", low, high, "")
+
+    prices = " ".join(f"The closing price was $12.{i:02d} per share." for i in range(20))
+    assert price_level(prices) == 12.0
+    assert price_level("The closing price was $12.50 per share.") == math.inf
+    values = [term("720", "889"), term("4.77", "8.61"), term("20", "25"), term("11", "14")]
+    assert out_of_scale(values, 12.0) == {0, 2}
+    # a high value written with cents stays, and without an outlier nothing is removed
+    assert out_of_scale([term("48.00", "64.00"), term("20", "25")], 12.0) == set()
+
+
+@pytest.mark.parametrize(
+    ("text", "expected"),
+    [
+        (
+            "This implied an equity value per share range of Acme ordinary shares of $210 to $300.",
+            True,
+        ),
+        ("Accordingly, per unit equity value for Acme lies in the range of $210 to $300.", True),
+        ("a future share value based on long term gold prices from $210 to $300 per ounce", False),
+        ("Lazard applied $2.50 per Mcfe of proved reserves and $210 to $300 per Mcfepd", False),
+    ],
+)
+def test_a_stated_value_per_share_is_kept_whatever_its_size(text, expected):
+    start = text.index("210")
+    term = Term("value_per_share", start, start + 11, 210.0, 300.0, "usd", "210", "300", "")
+    assert text[term.start : term.end] == "210 to $300"
+    assert stated_per_share(text, term) is expected

@@ -199,3 +199,113 @@ def test_a_percentage_of_book_value_keeps_the_text_as_written():
     text = "terminal values based on multiples of tangible book value ranging from 75% to 150%"
     (found,) = [c for c in find_candidates(text) if c.field == "exit_multiple"]
     assert (found.raw_low, found.raw_high, found.unit) == ("75%", "150%", "x")
+
+
+@pytest.mark.parametrize(
+    ("text", "field", "low", "high"),
+    [
+        (  # a long gap between the cue and the value
+            "applying EV/revenue multiples of 2.5x to 3.5x, which implied perpetual growth rates in "
+            "Acme's terminal year normalized unlevered free cash flow of (0.7%) to 1.6%.",
+            "implied_growth",
+            -0.7,
+            1.6,
+        ),
+        (
+            "price to EPS multiples (reflecting implied net income perpetuity growth rates ranging "
+            "from 3.3% to 5.9%)",
+            "implied_growth",
+            3.3,
+            5.9,
+        ),
+        (
+            "The consideration of $30.50 implies a 3.6% terminal dividend growth rate.",
+            "implied_growth",
+            3.6,
+            3.6,
+        ),
+        (  # the terminal value is implied, not the growth rate
+            "Implied terminal values were derived by applying perpetuity growth rates ranging from "
+            "1.0% to 3.0%.",
+            "terminal_growth",
+            1.0,
+            3.0,
+        ),
+        (  # values are implied, the rates are assumed
+            "values implied using perpetuity growth rates ranging from 3.0% to 4.0%",
+            "terminal_growth",
+            3.0,
+            4.0,
+        ),
+        (  # a tax rate is no growth rate
+            "based on the implied perpetuity growth rate range from the analysis for the later years, "
+            "a federal tax rate of 21%",
+            "implied_growth",
+            None,
+            None,
+        ),
+        (  # a table header with two parameters
+            "Discount Rates\n | \nPerpetuity Growth Rates\n | \nImplied Value\n11.5% \u2013 13.5%\n | "
+            "\n(1.0)% \u2013 1.0%\n",
+            "terminal_growth",
+            None,
+            None,
+        ),
+        (
+            "Discount Rates | Perpetuity Growth Rates\n11.5% \u2013 13.5% | (1.0)% \u2013 1.0%\n",
+            "terminal_growth",
+            -1.0,
+            1.0,
+        ),
+        (
+            "using a discount rate and perpetual growth rate of 9.5% and 2.5%, respectively",
+            "terminal_growth",
+            2.5,
+            2.5,
+        ),
+    ],
+)
+def test_implied_and_paired_growth_rates(text, field, low, high):
+    found = [c for c in find_candidates(text) if c.field in ("terminal_growth", "implied_growth")]
+    if low is None:
+        assert all(c.high < 11.5 for c in found)  # neither discount rate nor tax rate
+        return
+    assert [(c.field, c.low, c.high) for c in found] == [(field, low, high)]
+    c = found[0]
+    again = find_candidates(text[c.start : c.end])  # the span alone reproduces the value
+    assert (field, low, high) in [(a.field, a.low, a.high) for a in again]
+
+
+def test_both_parameters_of_a_table_with_two_headers():
+    text = "Discount Rates | Perpetuity Growth Rates\n11.5% \u2013 13.5% | (1.0)% \u2013 1.0%\n"
+    found = [(c.field, c.low, c.high) for c in find_candidates(text)]
+    assert sorted(found) == [("discount_rate", 11.5, 13.5), ("terminal_growth", -1.0, 1.0)]
+
+
+@pytest.mark.parametrize(
+    ("text", "field"),
+    [
+        (
+            "Implied terminal values were derived by applying to Acme's estimated forward EBITDA a "
+            "range of forward EBITDA multiples of 19.0x to 21.0x.",
+            "exit_multiple",
+        ),
+        (
+            "calculated implied terminal values of Acme, applying a range of terminal multiples to "
+            "Acme's projected EBITDA for the last twelve months, ranging from 19.0x to 21.0x.",
+            "exit_multiple",
+        ),
+        (
+            "The perpetuity growth rates implied a range of terminal value multiples based on the "
+            "Company's estimated EBITDA of 19.0x to 21.0x.",
+            "implied_multiple",
+        ),
+        (
+            "which analysis implied terminal year EBITDA multiples ranging from 19.0x to 21.0x",
+            "implied_multiple",
+        ),
+    ],
+)
+def test_implied_multiples_and_implied_terminal_values(text, field):
+    found = [c for c in find_candidates(text) if c.field in ("exit_multiple", "implied_multiple")]
+    assert [(c.field, c.low, c.high) for c in found] == [(field, 19.0, 21.0)]

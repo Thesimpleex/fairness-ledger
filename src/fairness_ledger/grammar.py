@@ -62,7 +62,7 @@ _LEAD_WORD = (
 _ASIDE = r"(?:\s*\([^()%$]{0,200}\))?"
 _LEAD = rf"{_ASIDE}{_FOR_NAME}?(?:\s*[,:(\[]?\s*{_LEAD_WORD}){{0,8}}\s*[,:(\[]?\s*{_ENUMERATOR}?"
 _UNIT_NUMBER = r"\d+(?:\.\d+)?\s*(?:x\b|%)"
-_OTHER_CUE = r"discount\s+rate|cost\s+of\s+(?:equity|capital)|WACC|multiples?|exit"
+_OTHER_CUE = r"discount\s+rate|tax\s+rate|cost\s+of\s+(?:equity|capital)|WACC|multiples?|exit"
 _LOOSE_GAP = rf"(?:(?!{_UNIT_NUMBER}|{_OTHER_CUE})[^.;%]){{0,150}}?"
 _AFTER_GUARD = (
     r"(?!\s*(?:%\s*)?(?:(?:unlevered|levered|pre-tax|after-tax|nominal|real|equity|illustrative)\s+)*"
@@ -252,6 +252,7 @@ _add(
     r"\s+referred\s+to\s+above",
     "loose",
 )
+_DISCOUNT_RULE = _RULES[0]
 _ENUM_RANGE = (
     rf"\s*(?:{_FOR_NAME}|{_FOR_WORDS})?(?:,\s*|\s+and\s+|\s+or\s+)(?:and\s+)?{_ENUMERATOR}?|"
     # lettered members: "(a) 1.00x to 1.60x the estimated book value and (b) 10.0x to 16.0x"
@@ -259,6 +260,25 @@ _ENUM_RANGE = (
 )
 _ENUM_POINT = r"\s*(?:,\s*|\s+and\s+|\s+or\s+)(?:and\s+)?"
 _IMPLIED_FILLER = re.compile(_IMPLIED + r"\s+(?:(?:a|an|the|range|of|illustrative)\s+){0,4}$", re.I)
+# "implied net income perpetuity growth rates", "the implied DCF perpetuity growth rates"
+_IMPLIED_GROWTH = re.compile(
+    _IMPLIED + r"\s+(?:(?:a|an|the|range|of|illustrative|following|corresponding)\s+){0,4}"
+    r"(?:(?!(?:by|using|from|with|at|applying|assuming|based)\b|terminal|equity|values?\b|price|multiple|exit|share)[\w/&-]+\s+){0,3}$",
+    re.I,
+)
+# "Discount Rates | Perpetuity Growth Rates | 11.5% - 13.5% | (1.0)% - 1.0%" and "a discount
+# rate and perpetual growth rate of 9.5% and 2.5%": the second value is the growth rate
+_RATE_BEFORE = re.compile(
+    r"(?:discount\s+rates?(?:\s+ranges?)?|WACC|weighted[\s-]+average\s+cost\s+of\s+capital)"
+    r"(?:(?P<header>\s*[|/\n][\s|/]*)|\s+and\s+(?:an?\s+)?(?:range\s+of\s+)?)$",
+    re.I,
+)
+_SECOND_VALUE = re.compile(rf"[\s|/]*(?:,?\s*and\s+)?(?:{_PCT_RANGE}|{_PCT_POINT})", re.I)
+# "implied a range of terminal value multiples based on ..." states implied multiples,
+# "implied terminal values were derived by applying ... multiples" does not
+_MULTIPLE_CUE = re.compile(
+    r"(?:exit|terminal)\s+(?:value\s+)?(?:(?!values?\b)[\w/&-]+\s+){0,6}?multiples?\b", re.I
+)
 _NOT_DISCOUNT_RATE = re.compile(r"(?:federal\s+reserve|reserve\s+bank|\bprime\b|window)\W*$", re.I)
 
 _ANCHOR = re.compile(
@@ -309,6 +329,51 @@ def _make(
         cue=cue,
         reversed_order=rule.direction == "rev",
     )
+
+
+def _discount_rate_first(
+    text: str, m: re.Match[str], stop: int
+) -> tuple[int, int, tuple[str, str], tuple[str, str] | None] | None:
+    """Span and both values if the cue of a growth rate directly follows "discount rate(s)".
+
+    The first value then is the discount rate and the second the growth rate; the second is
+    None in a table that shows only one. Without two headers or two values: None.
+    """
+    cue_start = m.start("cue")
+    floor = max(0, cue_start - 90)
+    lead = _RATE_BEFORE.search(text[floor:cue_start])
+    if lead is None:
+        return None
+    start = floor + lead.start()
+    values = m.groupdict()
+    first = (values["lo"], values["hi"]) if values.get("lo") else (values["pt"], values["pt"])
+    following = _SECOND_VALUE.match(text, m.end(), stop)
+    if following is not None:
+        v = following.groupdict()
+        second = (v["lo"], v["hi"]) if v.get("lo") else (v["pt"], v["pt"])
+        return start, following.end(), first, second
+    if values.get("lo") and text[m.end("lo") : m.start("hi")].strip().lower() == "and":
+        # "a discount rate and perpetual growth rate of 9.5% and 2.5%"
+        return start, m.end(), (first[0], first[0]), (first[1], first[1])
+    return (start, m.end(), first, None) if lead.group("header") else None
+
+
+def _implied_lead(text: str, rule: _Rule, m: re.Match[str]) -> int | None:
+    """Where "implied" starts, if the text calls the value so ("which implied growth rates of")."""
+    pattern, at = _IMPLIED_FILLER, m.start("cue")
+    if rule.field == "terminal_growth":
+        if rule.direction == "rev":
+            at = m.start()
+        else:
+            pattern = _IMPLIED_GROWTH
+    elif rule.field == "exit_multiple":
+        if not (rule.implied_ok or _MULTIPLE_CUE.match(m.group("cue"))):
+            return None
+    else:
+        return None
+    floor = max(0, at - 90)
+    lead = pattern.search(text[floor:at])
+    return floor + lead.start() if lead else None
 
 
 def _continuations(
@@ -392,17 +457,27 @@ def find_candidates(text: str, start: int = 0, end: int | None = None) -> list[C
                 is_range = bool(gd.get("lo"))
                 lo_text = gd["lo"] if is_range else gd["pt"]
                 hi_text = gd["hi"] if is_range else lo_text
+                if rule.field == "terminal_growth" and rule.direction != "rev":
+                    pair = _discount_rate_first(text, m, w_stop)
+                    if pair is not None:
+                        s, e, first, second = pair
+                        if second is None:
+                            continue  # one value under two headers
+                        rates = taken["discount_rate"]
+                        at = m.start("lo" if is_range else "pt")
+                        rate = _make(_DISCOUNT_RULE, m.group("cue"), "discount_rate", *first, s, e)
+                        if rate is not None and not any(a <= at < b for a, b in rates):
+                            rates.append((s, e))
+                            found.append(rate)
+                        lo_text, hi_text = second
+                        is_range = lo_text != hi_text
                 name = rule.field
-                if (
-                    rule.implied_ok
-                    and rule.direction == "fwd"
-                    and _IMPLIED_FILLER.search(text[max(0, cue_start - 90) : cue_start])
-                ):
-                    name = (
-                        "implied_growth" if rule.field == "terminal_growth" else "implied_multiple"
-                    )
+                lead = _implied_lead(text, rule, m)
+                if lead is not None:
+                    name = "implied_growth" if name == "terminal_growth" else "implied_multiple"
+                    s = min(s, lead)  # the span must show that the value is implied
                 cue = m.group("cue")
-                members = _pair(text, rule, cue, name, m) if is_range else None
+                members = _pair(text, rule, cue, name, m) if is_range and e == m.end() else None
                 if members is None:
                     cand = _make(rule, cue, name, lo_text, hi_text, s, e)
                     if cand is None:

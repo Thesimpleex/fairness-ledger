@@ -34,8 +34,11 @@ from .valuation import (
     MARKET,
     AnalysisIndex,
     find_per_share_values,
+    out_of_scale,
+    price_level,
     refine_parameter_analysis,
     refine_value_analysis,
+    stated_per_share,
 )
 
 __all__ = ["ANALYSIS_LABELS", "Extraction", "Fact", "Rejection", "extract_document"]
@@ -268,12 +271,20 @@ def _opinion_values(
     """Per-share values of all opinion sections and the ranges left out."""
     items: list[_Item] = []
     left_out: list[tuple[Term, str]] = []
+    terms: list[Term] = []
     for seg in segments:
         if seg.kind != "opinion":
             continue
         accepted, rejected = find_per_share_values(text, seg.start, seg.end)
         items += [_Item(_term_candidate(v.term), "", v.layout, v.context) for v in accepted]
         left_out += rejected
+        terms += [v.term for v in accepted]
+    if terms:
+        for i in sorted(out_of_scale(terms, price_level(text)), reverse=True):
+            if items[i].layout == "sentence" and stated_per_share(text, terms[i]):
+                continue
+            left_out.append((terms[i], "not_per_share"))
+            del items[i]
     return items, left_out
 
 
@@ -302,7 +313,12 @@ def _respective_house(text: str, cand: Candidate, mentions: MentionIndex) -> str
 # "a WACC of 18.0%, based upon a cost of equity of 19.58% and an after-tax cost of debt of 4.01%"
 _COST_OF_EQUITY = re.compile(r"cost\s+of\s+equity", re.I)
 _WACC_PARTS = re.compile(r"cost\s+of\s+debt[^.;]{0,60}?\d", re.I)
-_IMPLIED_LEAD = re.compile(r"impl\w*\s+(?:(?:a|an|the|range|of|illustrative)\s+){0,4}$", re.I)
+# present values of retirement benefits and change-in-control payments
+_BENEFITS = re.compile(
+    r"\bSERPs?\b|supplemental\s+executive\s+retirement|applicable\s+federal\s+rate|\bAFR\b|"
+    r"\b280G\b|parachute|accelerated\s+vesting",
+    re.I,
+)
 
 
 class _Reader:
@@ -368,6 +384,10 @@ class _Reader:
             s, e = sentence_bounds(text, cand.start, 900)
             if _WACC_PARTS.search(text[s:e]):
                 reject = "part_of_wacc"
+        if reject is None and cand.field == "discount_rate":
+            s, e = sentence_bounds(text, cand.start, 900)
+            if _BENEFITS.search(text[s:e]):
+                reject = "executive_benefits"
         seg = self.segments.at(cand.start)
         region = seg.kind if seg else "other"
         if reject is None and valuation and region not in ("opinion", "background"):
@@ -381,10 +401,6 @@ class _Reader:
         in_segment = seg is not None and region != "context"
         floor = seg.start if in_segment and seg else max(0, cand.start - 6000)
         start = cand.start
-        if cand.field.startswith("implied") and not cand.reversed_order:
-            lead = _IMPLIED_LEAD.search(text, max(0, start - 90), start)
-            if lead:
-                start = lead.start()
         analysis = subject = ""
         advisor = item.house
         if valuation or cand.field == "value_per_share":

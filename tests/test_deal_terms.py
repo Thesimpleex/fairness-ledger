@@ -213,3 +213,70 @@ def test_one_unit_and_cash_is_not_a_cash_offer():
         "consideration is approximately $2.05 per share in cash. "
     )
     assert find_offer_price(text * 3) is None
+
+
+@pytest.mark.parametrize(
+    ("text", "expected"),
+    [
+        (  # the part that does not depend on closing
+            "The Company has agreed to pay Lazard a fee of $16.3 million for its services, all but "
+            "$1.5 million of which will become payable only if the merger is consummated.",
+            [("fee_total", 16.3, "Lazard")],
+        ),
+        (
+            "The Company has agreed to pay Lazard an aggregate fee of $3.0 million, of which "
+            "opinion fees of $1.0 million have been paid and the remainder of which is payable "
+            "contingent upon consummation of the merger.",
+            [("fee_opinion", 1.0, "Lazard"), ("fee_total", 3.0, "Lazard")],
+        ),
+        (
+            "For services rendered in connection with the delivery of its opinion, the Company has "
+            "agreed to pay Lazard an aggregate fee of $1.8 million, $200,000 of which was payable "
+            "upon the rendering of Lazard's opinion.",
+            [("fee_opinion", 0.2, "Lazard"), ("fee_total", 1.8, "Lazard")],
+        ),
+        (
+            "The Company paid Lazard an initial fee of $250,000 upon execution of its engagement "
+            "letter and a fee of $1,250,000 (against which the initial fee was credited) upon "
+            "Lazard's rendering its opinion.",
+            [("fee_opinion", 1.25, "Lazard")],
+        ),
+        (
+            "Lazard received an opinion fee. In addition, Lazard will be entitled to an additional "
+            '$6,400,000, payable upon consummation of the merger (the "Success Fee").',
+            [("fee_contingent", 6.4, "Lazard")],
+        ),
+        (
+            "Acme will pay Lazard a fee of $6 million for its opinion, of which $1 million was "
+            "payable upon the signing of the merger agreement and $5 million will be payable upon "
+            "the closing of the merger.",
+            [
+                ("fee_contingent", 5.0, "Lazard"),
+                ("fee_opinion", 6.0, "Lazard"),
+                ("fee_total", 6.0, "Lazard"),
+            ],
+        ),
+        (  # paid to a company that is no advisor
+            "Lazard advised the committee. The Company agreed to pay Stone Bridge Capital LLC a "
+            "transaction fee of $15.0 million if the merger is consummated.",
+            [],
+        ),
+        (  # an earlier engagement
+            "Lazard served as financial advisor in connection with the 2011 merger and received a "
+            "fee of $225,000 for those services.",
+            [],
+        ),
+    ],
+)
+def test_one_field_for_every_stated_amount(text, expected):
+    assert fees(text) == expected
+
+
+def test_the_example_of_a_holding_is_not_the_offer_price():
+    text = (
+        "Holders will receive $35.00 per share in cash, without interest. For example, if you own "
+        "100 Shares, you will receive $3,500 in cash in exchange for your Shares. "
+    )
+    offer = find_offer_price(text * 3)
+    assert offer is not None and offer.low == 35.0
+    assert find_offer_price(text[text.index("For example") :] * 3) is None
