@@ -13,9 +13,11 @@ import textwrap
 from collections.abc import Callable, Iterator, Sequence
 from contextlib import contextmanager
 from pathlib import Path
+from typing import Any
 
 import matplotlib as mpl
 import matplotlib.pyplot as plt
+from cycler import cycler
 from matplotlib.axes import Axes
 from matplotlib.colors import LinearSegmentedColormap
 from matplotlib.figure import Figure
@@ -61,7 +63,7 @@ FONT = ["Helvetica Neue", "Helvetica", "DejaVu Sans"]
 # Layout in inches, independent of figure size.
 _LEFT, _RIGHT = 0.30, 0.30
 _KICKER_H, _TITLE_LINE_H, _SUBTITLE_H, _GAP = 0.26, 0.30, 0.26, 0.16
-_SOURCE_H = 0.42
+_SOURCE_H, _SOURCE_LINE_H = 0.42, 0.16
 
 
 def sequential_cmap(theme: str = "light") -> LinearSegmentedColormap:
@@ -87,7 +89,7 @@ def diverging_cmap(theme: str = "light") -> LinearSegmentedColormap:
 def style(theme: str = "light") -> Iterator[dict[str, str]]:
     """Apply the house style for one theme and yield its palette."""
     p = THEMES[theme]
-    rc = {
+    rc: dict[Any, Any] = {
         "figure.facecolor": p["surface"],
         "axes.facecolor": p["surface"],
         "savefig.facecolor": p["surface"],
@@ -120,7 +122,7 @@ def style(theme: str = "light") -> Iterator[dict[str, str]]:
         "ytick.labelsize": 9,
         "axes.labelsize": 9.5,
         "axes.labelpad": 8,
-        "axes.prop_cycle": mpl.cycler(color=[p["accent"], p["context_strong"], p["context"]]),
+        "axes.prop_cycle": cycler(color=[p["accent"], p["context_strong"], p["context"]]),
         "lines.linewidth": 1.6,
         "lines.solid_capstyle": "round",
         "lines.solid_joinstyle": "round",
@@ -133,11 +135,25 @@ def style(theme: str = "light") -> Iterator[dict[str, str]]:
         "font.sans-serif": FONT,
         "font.size": 10,
         "font.weight": "regular",
+        "text.parse_math": False,  # dollar amounts are plain text
         "savefig.dpi": 220,
         "savefig.bbox": "standard",
     }
     with mpl.rc_context(rc):
         yield p
+
+
+def wrap_title(title: str, width: int = 72) -> list[str]:
+    """Title lines of similar length, so that no single word is left on the last line."""
+    lines = textwrap.wrap(title, width) or [""]
+    for narrower in range(width - 1, 20, -1):
+        if len(lines) == 1:
+            break
+        tighter = textwrap.wrap(title, narrower)
+        if len(tighter) > len(lines):
+            break
+        lines = tighter
+    return lines
 
 
 def exhibit(
@@ -149,20 +165,24 @@ def exhibit(
     kicker: str | None = None,
     wrap: int = 72,
     right_in: float = 1.05,
+    left_in: float = 0.92,
 ) -> None:
     """Lay out an exhibit: kicker, finding as title, unit line, plot area, source.
 
     Call after creating the axes; this sets the subplot margins from fixed inch
     measurements so that every figure in a repository shares the same rhythm.
+    ``source`` may have several lines separated by ``\\n``; ``left_in`` is the space for the
+    labels of the vertical axis.
     """
     w, h = fig.get_size_inches()
-    lines = textwrap.wrap(title, wrap) or [""]
+    lines = wrap_title(title, wrap)
     top_in = 0.28 + (_KICKER_H if kicker else 0) + _TITLE_LINE_H * len(lines)
     top_in += (_SUBTITLE_H if subtitle else 0) + _GAP + 0.10
     has_xlabel = any(ax.get_xlabel() for ax in fig.axes)
-    bottom_in = (_SOURCE_H if source else 0.18) + 0.30 + 0.30 + (0.30 if has_xlabel else 0.0)
+    more_in = _SOURCE_LINE_H * source.count("\n") if source else 0.0
+    bottom_in = (_SOURCE_H + more_in if source else 0.18) + 0.60 + (0.30 if has_xlabel else 0.0)
     fig.subplots_adjust(
-        left=0.62 / w + _LEFT / w, right=1 - right_in / w, top=1 - top_in / h, bottom=bottom_in / h
+        left=left_in / w, right=1 - right_in / w, top=1 - top_in / h, bottom=bottom_in / h
     )
     x = _LEFT / w
     y = 1 - 0.28 / h
@@ -177,7 +197,7 @@ def exhibit(
     if subtitle:
         fig.text(x, y - 0.02 / h, subtitle, color=p["ink_secondary"], fontsize=10, va="top")
     if source:
-        ys = 0.36 / h
+        ys = (0.36 + more_in) / h
         fig.add_artist(
             Line2D(
                 [x, 1 - _RIGHT / w],
@@ -187,7 +207,7 @@ def exhibit(
                 linewidth=0.7,
             )
         )
-        fig.text(x, ys, source, color=p["muted"], fontsize=8, va="top")
+        fig.text(x, ys, source, color=p["muted"], fontsize=8, va="top", linespacing=1.35)
 
 
 def end_label(
@@ -213,59 +233,6 @@ def end_label(
         fontsize=9,
         fontweight="medium" if bold else "regular",
         annotation_clip=False,
-    )
-
-
-def callout(
-    ax: Axes,
-    p: dict[str, str],
-    xy: tuple[float, float],
-    value: str,
-    note: str,
-    *,
-    dx: float = 34,
-    dy: float = 0,
-    ha: str = "left",
-) -> None:
-    """Large red figure with a short note, tied to a data point by a hairline."""
-    sign = 1 if ha == "left" else -1
-    ax.plot(*xy, "o", ms=6.5, color=p["accent"], mec=p["surface"], mew=1.6, zorder=6, clip_on=False)
-    ax.annotate(
-        "",
-        xy=xy,
-        xytext=(sign * dx, dy),
-        textcoords="offset points",
-        arrowprops={"arrowstyle": "-", "color": p["accent"], "lw": 0.9, "shrinkA": 0, "shrinkB": 5},
-        annotation_clip=False,
-    )
-    halo = {"boxstyle": "square,pad=0.12", "fc": p["surface"], "ec": "none"}
-    ax.annotate(
-        value,
-        xy,
-        xytext=(sign * (dx + 4), dy + 2),
-        textcoords="offset points",
-        ha=ha,
-        va="bottom",
-        color=p["accent"],
-        fontsize=19,
-        fontweight="light",
-        annotation_clip=False,
-        bbox=halo,
-        zorder=7,
-    )
-    ax.annotate(
-        note,
-        xy,
-        xytext=(sign * (dx + 4), dy - 2),
-        textcoords="offset points",
-        ha=ha,
-        va="top",
-        color=p["ink_secondary"],
-        fontsize=8.5,
-        annotation_clip=False,
-        linespacing=1.25,
-        bbox=halo,
-        zorder=7,
     )
 
 

@@ -7,7 +7,9 @@ the plot and a source line, in the house style of :mod:`fairness_ledger.viz`.
 from __future__ import annotations
 
 import io
-from collections.abc import Callable
+import textwrap
+from collections.abc import Callable, Sequence
+from pathlib import Path
 from typing import Any
 
 import matplotlib as mpl
@@ -18,9 +20,133 @@ from matplotlib.figure import Figure
 mpl.use("Agg")
 import matplotlib.pyplot as plt
 
-from .viz import callout, end_label, exhibit, style
+from .football import notes, row_label
+from .labels import FIELD_LABELS, advisor_label, fmt_range, fmt_value
+from .viz import end_label, exhibit, style, wrap_title
 
 FIGSIZE = (8.0, 5.0)
+
+
+def fig_football(
+    field: dict[str, Any],
+    p: dict[str, str],
+    *,
+    kicker: str | None = None,
+    title: str | None = None,
+    source: str | None = None,
+) -> Figure:
+    """Football field of one deal from :func:`fairness_ledger.football.football_field`."""
+    rows = [r for r in field["rows"] if r["in_scale"]]
+    lines: list[tuple[str, dict[str, Any] | None]] = []
+    for r in rows:
+        name = advisor_label(r["advisor"])
+        if not lines or all(name != text for text, row in lines if row is None):
+            lines.append((name, None))
+        lines.append((row_label(r), r))
+    messages = notes(field)
+    offer = field["offer"]
+    if title is None and offer and offer["drawn"]:
+        title = f"{field['company']}: {messages[0][0].lower()}{messages[0][1:].rstrip('.')}"
+    elif title is None:
+        houses = len({r["advisor"] for r in rows})
+        who = "one advisor" if houses == 1 else f"{houses} advisors"
+        title = f"{field['company']}: values per share stated by {who}"
+    source = source or (
+        f"Source: Form {field['form']} filed {field['filing_date']}, SEC accession no. "
+        f"{field['accession']}; fairness-ledger (automatic extraction)."
+    )
+    extra = [m for m in messages if m.startswith(("Not drawn", "Cash amount"))]
+    source_lines = [w for s in (source, *extra) for w in textwrap.wrap(s, 128)]
+    n_title = len(wrap_title(title))
+    height = 2.35 + 0.30 * n_title + 0.29 * len(lines) + 0.16 * (len(source_lines) - 1)
+    fig, ax = plt.subplots(figsize=(8.0, height))
+    a, b = field["ticks"][0], field["ticks"][-1]
+    for k, (text, row) in enumerate(lines):
+        y = -float(k)
+        if row is None:
+            ax.annotate(
+                text,
+                (0, y - 0.05),
+                xycoords=("axes fraction", "data"),
+                xytext=(-190, 0),
+                textcoords="offset points",
+                va="center",
+                color=p["ink"],
+                fontsize=9.5,
+                fontweight="bold",
+                annotation_clip=False,
+            )
+            continue
+        ax.annotate(
+            textwrap.shorten(text, 44, placeholder=" …"),
+            (0, y),
+            xycoords=("axes fraction", "data"),
+            xytext=(-190, 0),
+            textcoords="offset points",
+            va="center",
+            color=p["ink_secondary"],
+            fontsize=9,
+            annotation_clip=False,
+        )
+        ax.barh(y, row["high"] - row["low"], left=row["low"], height=0.56, color=p["context"])
+        ax.annotate(
+            fmt_range(row["low"], row["high"], "usd"),
+            (1, y),
+            xycoords=("axes fraction", "data"),
+            xytext=(98, 0),
+            textcoords="offset points",
+            ha="right",
+            va="center",
+            color=p["ink_secondary"],
+            fontsize=9,
+            annotation_clip=False,
+        )
+    if offer and offer["drawn"]:
+        ax.axvline(offer["value"], color=p["accent"], lw=1.6, zorder=4)
+        ax.annotate(
+            f"Cash offer {fmt_value(offer['value'], 'usd')}",
+            (offer["value"], 1),
+            xycoords=("data", "axes fraction"),
+            xytext=(0, 4),
+            textcoords="offset points",
+            ha="center",
+            va="bottom",
+            color=p["accent"],
+            fontsize=9.5,
+            fontweight="bold",
+            annotation_clip=False,
+        )
+    ax.set_xlim(a, b)
+    ax.set_ylim(-len(lines) + 0.35, 0.55)
+    ax.set_yticks([])
+    digits = 0 if all(float(t).is_integer() for t in field["ticks"]) else 2
+    ax.set_xticks(field["ticks"])
+    ax.set_xticklabels([f"${t:,.{digits}f}" for t in field["ticks"]])
+    ax.grid(axis="x", color=p["grid"])
+    ax.grid(axis="y", visible=False)
+    ax.set_xlabel("Implied value per share, US dollars")
+    exhibit(
+        fig,
+        p,
+        kicker=kicker or f"Football field · {field['form']} filed {field['filing_date']}",
+        title=title,
+        subtitle="Ranges of value per share by advisor and analysis, as stated in the proxy",
+        source="\n".join(source_lines),
+        left_in=2.95,
+        right_in=1.68,
+    )
+    return fig
+
+
+def save_football(field: dict[str, Any], out: str | Path, theme: str = "light") -> Path:
+    """Write the football field of a deal to an SVG, PNG or PDF file."""
+    out = Path(out)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    with style(theme) as p:
+        fig = fig_football(field, p)
+        fig.savefig(out)
+        plt.close(fig)
+    return out
 
 
 def fig_rates_by_year(
@@ -36,14 +162,29 @@ def fig_rates_by_year(
     ax.plot(years, by_year["discount_median"], color=p["accent"], lw=2.4, zorder=4)
     grown = by_year[by_year["growth_n"] >= 3]
     ax.plot(grown["year"], grown["growth_median"], color=p["context_strong"], lw=1.4, zorder=3)
-    last = by_year.iloc[-1]
-    end_label(ax, last["year"], last["discount_median"], "Discount rate", p["accent"], bold=True)
-    end_label(ax, last["year"], last["y10_mean"] - 0.35, "10-year yield", p["ink_secondary"])
+    last, growth = by_year.iloc[-1], grown.iloc[-1]
     end_label(
         ax,
-        grown.iloc[-1]["year"],
-        grown.iloc[-1]["growth_median"],
-        "Terminal growth",
+        last["year"],
+        last["discount_median"],
+        f"Discount rate {last['discount_median']:.1f}",
+        p["accent"],
+        bold=True,
+    )
+    apart = 0.45 if last["y10_mean"] >= growth["growth_median"] else -0.45
+    shift = apart if abs(last["y10_mean"] - growth["growth_median"]) < 1.0 else 0.0
+    end_label(
+        ax,
+        last["year"],
+        last["y10_mean"] + shift,
+        f"10-year yield {last['y10_mean']:.1f}",
+        p["ink_secondary"],
+    )
+    end_label(
+        ax,
+        growth["year"],
+        growth["growth_median"] - shift,
+        f"Terminal growth {growth['growth_median']:.1f}",
         p["context_strong"],
     )
     top = int(max(14.0, float(by_year["discount_q75"].max()) + 1.0))
@@ -51,17 +192,17 @@ def fig_rates_by_year(
     ax.set_ylim(0, top)
     ax.set_xlim(years.min() - 0.3, years.max() + 0.3)
     ax.set_xticks(years)
-    ticks = list(range(0, top + 1, 2))
-    ax.set_yticks(ticks)
-    ax.set_yticklabels([f"{t}%" if t == ticks[-1] else str(t) for t in ticks])
-    ax.set_xlabel("Proxy filing year")
+    ax.set_yticks(list(range(0, top + 1, 2)))
+    ax.set_ylabel("% per year")
+    ax.set_xlabel("Filing year of the proxy")
     exhibit(
         fig,
         p,
         kicker=kicker,
         title=title,
-        subtitle="Deal medians of target-standalone DCF midpoints, % per year; band: interquartile range",
+        subtitle="Medians over deals (one midpoint per deal, target DCF); band: middle half of the deals",
         source=source,
+        right_in=1.45,
     )
     return fig
 
@@ -77,38 +218,52 @@ def fig_disagreement(
 ) -> Figure:
     """Histogram of absolute differences between two advisors' discount-rate midpoints."""
     fig, ax = plt.subplots(figsize=FIGSIZE)
-    d = pairs["abs_diff"].to_numpy()
-    top = 5.0
-    edges = np.arange(0.0, top + 0.5, 0.5)
+    d = pairs["abs_diff"].to_numpy(dtype=float)
+    top, step = 5.0, 0.5
+    edges = np.arange(0.0, top + step, step)
     counts, _ = np.histogram(np.clip(d, 0, top - 1e-9), bins=edges)
+    shares = 100.0 * counts / len(d)
     left = edges[:-1]
     colours = [p["accent"] if x >= highlight else p["context"] for x in left]
-    ax.bar(left, counts, width=0.46, align="edge", color=colours, zorder=3)
+    ax.bar(left + step / 2, shares, width=0.92 * step, color=colours, zorder=3)
+    for x, s in zip(left, shares, strict=True):
+        ax.annotate(
+            f"{s:.0f}" if s >= 0.95 else f"{s:.1f}",
+            (x + step / 2, s),
+            xytext=(0, 3),
+            textcoords="offset points",
+            ha="center",
+            va="bottom",
+            fontsize=9,
+            color=p["ink_secondary"],
+        )
+    ceiling = 10 * float(np.ceil((shares.max() * 1.08) / 10))
+    share = 100.0 * float((d >= highlight).mean())
+    ax.text(
+        highlight + 0.04,
+        0.62 * ceiling,
+        f"{share:.0f}% of pairs differ by {highlight:g} point or more",
+        color=p["accent"],
+        fontsize=10.5,
+        fontweight="bold",
+        va="bottom",
+        bbox={"boxstyle": "square,pad=0.15", "fc": p["surface"], "ec": "none"},
+    )
     ax.set_xlim(0, top)
     ax.set_xticks(np.arange(0, top + 0.1, 1.0))
-    ax.set_xticklabels([f"{t:g}" for t in np.arange(0, top, 1.0)] + [f"{top:g}+"])
-    ax.set_xlabel(
-        "Absolute difference of the two advisors' discount-rate midpoints, percentage points"
-    )
-    ax.set_ylim(0, counts.max() * 1.18)
-    share = float((d >= highlight).mean())
-    peak = int(np.argmax(left >= highlight))
-    callout(
-        ax,
-        p,
-        (left[peak] + 0.23, counts[peak]),
-        f"{100 * share:.0f}%",
-        f"of advisor pairs differ by\n{highlight:g} pp or more (n = {len(d)})",
-        dx=40,
-        dy=46,
-    )
+    ax.set_xticklabels([f"{t:g}" for t in np.arange(0, top, 1.0)] + ["more"])
+    ax.set_xlabel("Absolute difference of the two discount-rate midpoints, percentage points")
+    ax.set_ylim(0, ceiling)
+    ax.set_yticks(np.arange(0, ceiling + 1, 10))
+    ax.set_ylabel("Share of advisor pairs, %")
     exhibit(
         fig,
         p,
         kicker=kicker,
         title=title,
-        subtitle="Advisor pairs within one proxy, by absolute difference of target-standalone DCF discount rates",
+        subtitle="Pairs of advisors that value the same company in the same proxy (discounted cash flow)",
         source=source,
+        right_in=0.45,
     )
     return fig
 
@@ -123,43 +278,51 @@ def fig_implied_growth(
     source: str,
 ) -> Figure:
     """Empirical distribution of the disclosed implied perpetuity growth (high end)."""
-    values = np.sort(units.loc[units["covered"], "implied_high"].to_numpy())
+    values = np.sort(units.loc[units["covered"], "implied_high"].to_numpy(dtype=float))
     fig, ax = plt.subplots(figsize=FIGSIZE)
-    y = np.arange(1, len(values) + 1) / len(values)
-    lo, hi = min(-2.0, np.floor(values.min())), min(14.0, np.ceil(values.max()))
-    ax.step(
-        np.r_[lo, values, hi],
-        np.r_[0, y, 1],
-        where="post",
-        color=p["ink_secondary"],
-        lw=1.8,
-        zorder=4,
-    )
-    ax.axvline(bound, color=p["accent"], lw=1.4, zorder=3)
-    share = float((values > bound).mean())
-    ax.set_xlim(lo, hi)
-    ax.set_ylim(0, 1.0)
-    ax.set_yticks([0, 0.25, 0.5, 0.75, 1.0])
-    ax.set_yticklabels(["0", "25", "50", "75", "100%"])
-    ax.set_xlabel("Implied perpetuity growth, high end of the disclosed range, % per year")
-    at = float((values <= bound).mean())
-    callout(
-        ax,
-        p,
-        (bound, at),
-        f"{100 * share:.0f}%",
-        f"of the {len(values)} analyses imply growth\nabove the {bound:g}% bound",
-        dx=-46,
-        dy=64,
+    y = 100.0 * np.arange(1, len(values) + 1) / len(values)
+    lo = min(-2.0, 2 * float(np.floor(values.min() / 2)))
+    hi = max(10.0, 2 * float(np.ceil(values.max() / 2)))
+    ax.step(np.r_[lo, values, hi], np.r_[0, y, 100], where="post", color=p["ink_secondary"], lw=1.8)
+    below = 100.0 * float((values <= bound).mean())
+    ax.plot([bound, bound], [0, below], color=p["context_strong"], lw=1.2, zorder=3)
+    ax.plot([bound, bound], [below, 100], color=p["accent"], lw=2.6, zorder=3)
+    box = {"boxstyle": "square,pad=0.15", "fc": p["surface"], "ec": "none"}
+    ax.text(
+        bound - 0.2,
+        (below + 100) / 2,
+        f"{100 - below:.0f}% imply more\nthan {bound:g}% a year",
         ha="right",
+        va="center",
+        color=p["accent"],
+        fontsize=10.5,
+        fontweight="bold",
+        bbox=box,
     )
+    ax.text(
+        bound + 0.2,
+        below / 4,
+        f"{below:.0f}% imply {bound:g}% or less",
+        ha="left",
+        va="center",
+        color=p["ink_secondary"],
+        fontsize=10,
+        bbox=box,
+    )
+    ax.set_xlim(lo, hi)
+    ax.set_xticks(np.arange(lo, hi + 0.1, 2))
+    ax.set_ylim(0, 100)
+    ax.set_yticks([0, 25, 50, 75, 100])
+    ax.set_ylabel("Cumulative share of analyses, %")
+    ax.set_xlabel("Implied perpetual growth, high end of the disclosed range, % per year")
     exhibit(
         fig,
         p,
         kicker=kicker,
         title=title,
-        subtitle="Cumulative share of exit-multiple DCFs that disclose the growth rate their multiple implies, %",
+        subtitle=f"The {len(values)} exit-multiple DCFs that disclose the growth rate their multiple implies",
         source=source,
+        right_in=0.45,
     )
     return fig
 
@@ -183,54 +346,51 @@ def fig_gold_scores(
     kicker: str,
     title: str,
     source: str,
+    fields: Sequence[str] = GOLD_FIELDS,
 ) -> Figure:
-    """Precision and recall by field on the dev and holdout filings, with Wilson intervals."""
-    fig, (a, b) = plt.subplots(1, 2, figsize=FIGSIZE, sharey=True)
-    y = np.arange(len(GOLD_FIELDS))[::-1].astype(float)
-    for ax, metric, name in ((a, "precision", "Precision, %"), (b, "recall", "Recall, %")):
-        for offset, res, colour, label in (
-            (0.17, dev, p["context_strong"], "Development filings"),
-            (-0.17, holdout, p["accent"], "Holdout filings"),
-        ):
-            for yi, field in zip(y, GOLD_FIELDS, strict=True):
-                s = res["by_field"].get(field)
+    """Precision and recall by field: holdout (red) above development filings (grey)."""
+    fig, axes = plt.subplots(1, 2, figsize=(8.0, 5.6), sharey=True)
+    y = np.arange(len(fields))[::-1].astype(float)
+    parts = ((0.19, holdout, p["accent"]), (-0.19, dev, p["context"]))
+    for ax, metric, name in zip(
+        axes, ("precision", "recall"), ("Precision", "Recall"), strict=True
+    ):
+        for offset, res, colour in parts:
+            for yi, name_ in zip(y, fields, strict=True):
+                s = res["by_field"].get(name_)
                 if s is None or s[metric] != s[metric]:
                     continue
-                v, lo, hi = (100 * s[metric], 100 * s[f"{metric}_lo"], 100 * s[f"{metric}_hi"])
-                ax.plot([lo, hi], [yi + offset] * 2, color=colour, lw=1.3, zorder=3)
-                ax.plot(
-                    v,
-                    yi + offset,
-                    "o",
-                    color=colour,
-                    ms=5.5,
-                    mec=p["surface"],
-                    zorder=4,
-                    label=label,
+                v, lo, hi = (100 * s[k] for k in (metric, f"{metric}_lo", f"{metric}_hi"))
+                ax.barh(yi + offset, v, height=0.34, color=colour, zorder=2)
+                ax.plot([lo, hi], [yi + offset] * 2, color=p["ink"], lw=1.0, zorder=4)
+                ax.text(
+                    102.5,
+                    yi + offset - 0.02,
+                    f"{v:.0f}",
+                    va="center",
+                    fontsize=8.5,
+                    color=colour if colour == p["accent"] else p["muted"],
+                    clip_on=False,
                 )
-        ax.set_xlim(20, 100)
-        ax.set_ylim(-0.7, len(GOLD_FIELDS) - 0.3)
-        ax.set_xlabel(name)
+        ax.set_xlim(0, 100)
+        ax.set_xticks([0, 25, 50, 75, 100])
+        ax.set_ylim(-0.6, len(fields) - 0.4)
+        ax.set_xlabel(f"{name}, %")
         ax.grid(axis="x", color=p["grid"])
         ax.grid(axis="y", visible=False)
-        ax.set_axisbelow(True)
-        ax.tick_params(axis="y", length=0)
-    a.set_yticks(y)
-    a.set_yticklabels([f.replace("_", " ") for f in GOLD_FIELDS], color=p["ink_secondary"])
-    a.axvline(95, color=p["context"], lw=0.9, ls=(0, (1, 2)), zorder=2)
-    handles, labels = a.get_legend_handles_labels()
-    keep = dict(zip(labels, handles, strict=False))
-    a.legend(keep.values(), keep.keys(), loc="lower left", fontsize=8.5, borderaxespad=0.2)
+    axes[0].set_yticks(y)
+    axes[0].set_yticklabels([FIELD_LABELS[f] for f in fields], color=p["ink_secondary"])
     exhibit(
         fig,
         p,
         kicker=kicker,
         title=title,
-        subtitle="Share of extracted (precision) and annotated (recall) facts that match; 95% Wilson intervals; dotted: 95% precision target",
+        subtitle="Red: holdout filings. Grey: development filings. Black line: 95% Wilson interval",
         source=source,
-        right_in=0.5,
+        right_in=0.55,
+        left_in=1.95,
     )
-    fig.subplots_adjust(left=1.45 / FIGSIZE[0], wspace=0.08)
+    fig.subplots_adjust(wspace=0.2)
     return fig
 
 
