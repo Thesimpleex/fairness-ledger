@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "fairness-ledger"
-version = "0.1.0"
+version = "0.2.0"
 description = "An open, provenance-linked dataset and extractor of the valuation work investment banks disclose in U.S. merger proxies."
 readme = "README.md"
 requires-python = ">=3.11"
@@ -35,7 +35,7 @@ dependencies = [
 [project.optional-dependencies]
 plot = ["matplotlib>=3.8"]
 docs = ["matplotlib>=3.8", "playwright>=1.45"]
-dev = ["pytest>=8.0", "ruff>=0.6", "matplotlib>=3.8"]
+dev = ["pytest>=8.0", "ruff>=0.6", "mypy>=1.13", "matplotlib>=3.8"]
 
 [project.urls]
 Homepage = "https://github.com/Thesimpleex/fairness-ledger"
@@ -46,6 +46,16 @@ fairness-ledger = "fairness_ledger.cli:main"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/fairness_ledger"]
+
+# the released dataset is part of the package, so that every command works after installation
+[tool.hatch.build.targets.wheel.force-include]
+"data/release/facts.parquet" = "fairness_ledger/data/facts.parquet"
+"data/release/filings.csv" = "fairness_ledger/data/filings.csv"
+"data/release/dgs10.csv" = "fairness_ledger/data/dgs10.csv"
+"data/release/extraction_summary.json" = "fairness_ledger/data/extraction_summary.json"
+
+[tool.hatch.build.targets.sdist]
+exclude = ["/docs/figures", "/docs/animations", "/docs/*.png"]
 
 [tool.ruff]
 line-length = 100
@@ -63,6 +73,8 @@ select = ["E", "F", "W", "I", "B", "UP", "C4", "SIM", "NPY", "PT", "RUF"]
 "src/fairness_ledger/extract.py" = ["RUF001"]
 "src/fairness_ledger/sections.py" = ["RUF001"]
 "src/fairness_ledger/show.py" = ["RUF001", "RUF002"]
+"src/fairness_ledger/labels.py" = ["RUF001", "RUF002"]
+"src/fairness_ledger/query.py" = ["RUF001"]
 "src/fairness_ledger/report.py" = ["RUF001", "RUF002", "E501"]  # inline CSS and HTML strings
 "src/fairness_ledger/figures.py" = ["RUF001", "RUF002", "E501"]
 "scripts/*" = ["E501"]
@@ -70,6 +82,21 @@ select = ["E", "F", "W", "I", "B", "UP", "C4", "SIM", "NPY", "PT", "RUF"]
 
 [tool.ruff.lint.isort]
 known-first-party = ["fairness_ledger"]
+
+[tool.mypy]
+packages = ["fairness_ledger"]
+mypy_path = "src"
+python_version = "3.11"
+check_untyped_defs = true
+disallow_incomplete_defs = true
+warn_redundant_casts = true
+warn_unused_ignores = true
+warn_unreachable = true
+
+[[tool.mypy.overrides]]
+# published without type information
+module = ["pandas.*", "pyarrow.*", "scipy.*"]
+ignore_missing_imports = true
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

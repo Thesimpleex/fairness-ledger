@@ -165,36 +165,71 @@ def write_dataset(frame: pd.DataFrame, directory: str | Path = "data/release") -
     return [parquet, csv]
 
 
+DATA_FILES = ("facts.parquet", "facts.csv")
+
+
+def _has_facts(directory: Path) -> bool:
+    return any((directory / name).is_file() for name in DATA_FILES)
+
+
 def default_data_dir() -> Path:
-    """``$FAIRNESS_LEDGER_DATA`` or ``data/release`` in the working directory or repository."""
+    """Directory of the released dataset if no path is given.
+
+    In this order: ``$FAIRNESS_LEDGER_DATA``; ``data/release`` of a clone (the working
+    directory or the repository the package is installed from); the copy inside the package.
+    """
     env = os.environ.get("FAIRNESS_LEDGER_DATA")
     if env:
         return Path(env)
-    here = Path("data/release")
-    if here.exists():
-        return here
-    return Path(__file__).resolve().parents[2] / "data" / "release"
+    package = Path(__file__).resolve().parent
+    for candidate in (Path("data/release"), package.parents[1] / "data" / "release"):
+        if _has_facts(candidate):
+            return candidate
+    return package / "data"
 
 
-def load(path: str | Path | None = None, kind: str = "facts") -> pd.DataFrame:
+def load(path: str | Path | None = None, kind: str = "facts", links: bool = False) -> pd.DataFrame:
     """Load the released dataset.
 
     Parameters
     ----------
     path
-        Directory or file; defaults to :func:`default_data_dir`.
+        Directory or file; defaults to :func:`default_data_dir`, which finds the copy that is
+        installed with the package.
     kind
         ``"facts"`` (extracted values) or ``"filings"`` (the filing catalog).
+    links
+        Add the column ``source_url``: a link that opens the filing on sec.gov at the
+        sentence the value was read from (facts only, needs the filing catalog next to them).
     """
     if kind not in ("facts", "filings"):
         raise ValueError("kind must be 'facts' or 'filings'")
+    if links and kind != "facts":
+        raise ValueError("links are available for kind='facts' only")
     base = Path(path) if path is not None else default_data_dir()
+    frame = _read_kind(base, kind)
+    if links:
+        from .links import add_links
+
+        frame = add_links(frame, _read_kind(base.parent if base.is_file() else base, "filings"))
+    return frame
+
+
+def _read_kind(base: Path, kind: str) -> pd.DataFrame:
+    text_columns = {"cik": str, "sic": str}
     if base.is_file():
-        return pd.read_parquet(base) if base.suffix == ".parquet" else pd.read_csv(base)
+        if base.suffix == ".parquet":
+            return pd.read_parquet(base)
+        return pd.read_csv(base, dtype=text_columns)
     parquet = base / f"{kind}.parquet"
     if parquet.exists():
         return pd.read_parquet(parquet)
-    csv = base / ("filings.csv" if kind == "filings" else "facts.csv")
+    csv = base / f"{kind}.csv"
     if csv.exists():
-        return pd.read_csv(csv, dtype={"cik": str, "sic": str})
-    raise FileNotFoundError(f"no {kind} dataset found in {base}")
+        return pd.read_csv(csv, dtype=text_columns)
+    hint = (
+        "$FAIRNESS_LEDGER_DATA points there; unset it to use the installed copy"
+        if str(base) == os.environ.get("FAIRNESS_LEDGER_DATA")
+        else "expected a directory with facts.parquet and filings.csv"
+    )
+    raise FileNotFoundError(f"no {kind} dataset found in {base} ({hint})")

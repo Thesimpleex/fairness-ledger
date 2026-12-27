@@ -6,7 +6,7 @@ from .document import html_to_document
 from .extract import extract_document
 from .provenance import verify_span
 
-__version__ = "0.1.0"
+__version__ = "0.2.0"
 
 __all__ = [
     "__version__",
