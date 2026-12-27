@@ -45,9 +45,24 @@ def _verify_filing(args: tuple[str, str, list[dict]]) -> tuple[int, int, int, in
 
 
 def verify_dataset(
-    frame: pd.DataFrame, raw_dir: str | Path = "data/raw", limit: int | None = None
+    frame: pd.DataFrame,
+    raw_dir: str | Path = "data/raw",
+    limit: int | None = None,
+    workers: int | None = None,
 ) -> VerifyReport:
-    """Check every fact: text hash, span, snippet and value reproduced from the filing."""
+    """Check every fact: text hash, span, snippet and value reproduced from the filing.
+
+    Parameters
+    ----------
+    frame
+        Facts with their provenance columns.
+    raw_dir
+        Cache with the downloaded filings.
+    limit
+        Check only the first ``limit`` facts.
+    workers
+        Number of processes; by default one per processor.
+    """
     if limit is not None:
         frame = frame.head(limit)
     cols = [
@@ -68,7 +83,7 @@ def verify_dataset(
         for accession, group in frame.groupby("accession")
     ]
     report = VerifyReport()
-    with ProcessPoolExecutor() as pool:
+    with ProcessPoolExecutor(workers) as pool:
         for checked, verified, missing, mismatch, bad in pool.map(_verify_filing, jobs):
             report.checked += checked
             report.verified += verified

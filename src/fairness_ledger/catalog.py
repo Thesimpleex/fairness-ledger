@@ -4,12 +4,15 @@ from __future__ import annotations
 
 import csv
 from collections.abc import Callable, Iterable, Sequence
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
+from dataclasses import replace
 from pathlib import Path
 from typing import Any
 
 from .deals import Deal, Filing, filing_from_hit, group_deals
-from .edgar import DEFAULT_QUERIES, Hit, SecClient
+from .document import html_to_document
+from .edgar import DEFAULT_QUERIES, Hit, SecClient, read_cached_filing
+from .symbols import Symbol, find_symbol
 
 CATALOG_FIELDS = [
     "deal_id",
@@ -23,6 +26,10 @@ CATALOG_FIELDS = [
     "sic_description",
     "tickers",
     "current_name",
+    "symbol",
+    "symbol_snippet",
+    "symbol_start",
+    "symbol_end",
 ]
 
 
@@ -45,9 +52,10 @@ def build_catalog(
     queries
         Full-text-search phrases; a filing is kept if any of them matches.
     download
-        Fetch every discovered document into the cache.
+        Fetch every discovered document into the cache and read the trading symbols from it.
     workers
-        Download threads (the shared rate limiter still bounds requests per second).
+        Download threads (the shared rate limiter still bounds requests per second) and
+        processes that read the symbols.
     progress
         Optional callback ``(stage, done, total)``.
     """
@@ -79,6 +87,7 @@ def build_catalog(
         with ThreadPoolExecutor(workers) as pool:
             for i, _ in enumerate(pool.map(fetch, todo), 1):
                 say("download", i, len(todo))
+        deals = add_symbols(deals, client.cache_dir, workers)
     return deals
 
 
@@ -110,9 +119,45 @@ def read_catalog(path: str | Path) -> list[Deal]:
                 sic_description=row["sic_description"],
                 tickers=tuple(t for t in row["tickers"].split(",") if t),
                 current_name=row.get("current_name", ""),
+                symbol=row.get("symbol") or "",
+                symbol_snippet=row.get("symbol_snippet") or "",
+                symbol_start=int(row["symbol_start"]) if row.get("symbol_start") else None,
+                symbol_end=int(row["symbol_end"]) if row.get("symbol_end") else None,
             )
             deals.setdefault(row["deal_id"], Deal(row["deal_id"])).filings.append(filing)
     return list(deals.values())
+
+
+def _symbol_of(args: tuple[Filing, str]) -> Symbol | None:
+    filing, raw_dir = args
+    path = Path(raw_dir) / "filings" / filing.accession / f"{filing.filename}.gz"
+    text = html_to_document(filing.accession, read_cached_filing(path)).text
+    return find_symbol(text, filing.company)
+
+
+def add_symbols(
+    deals: Iterable[Deal], raw_dir: str | Path = "data/raw", workers: int | None = None
+) -> list[Deal]:
+    """Fill the trading symbol of every filing from its cached proxy text.
+
+    The columns ``symbol``, ``symbol_snippet``, ``symbol_start`` and ``symbol_end`` stay
+    empty where the text gives no clear answer (see :func:`fairness_ledger.symbols.find_symbol`).
+    """
+    deals = list(deals)
+    filings = [f for d in deals for f in d.filings]
+    with ProcessPoolExecutor(workers) as pool:
+        found = list(pool.map(_symbol_of, [(f, str(raw_dir)) for f in filings], chunksize=8))
+    filled = {
+        f.accession: replace(
+            f,
+            symbol=s.symbol if s else "",
+            symbol_snippet=s.snippet if s else "",
+            symbol_start=s.start if s else None,
+            symbol_end=s.end if s else None,
+        )
+        for f, s in zip(filings, found, strict=True)
+    }
+    return [Deal(d.deal_id, [filled[f.accession] for f in d.filings]) for d in deals]
 
 
 def catalog_hits(deals: Iterable[Deal]) -> list[Hit]:

@@ -27,6 +27,14 @@ valuation date and snippet are stored once per deal, with `n_filings` counting t
 that contain them. CIK, SIC and tickers come from the SEC submissions API; the company
 name is the name at the time of the filing.
 
+The submissions API knows present tickers only, so most acquired companies have none. The
+column `symbol` therefore holds the trading symbol that the proxy itself states ('listed on
+the NYSE under the symbol "WFM"'), with its sentence and span (`symbols.py`). A symbol counts
+if the nearest company named before it is the filing company; statements about preferred
+stock, warrants or a listing after the merger do not count. The symbol that most statements
+name wins. If two symbols are named about equally often, or if the shares are not listed, the
+column is empty.
+
 ## 2. Document model
 
 The HTML is converted to plain text by a small parser that keeps one block per paragraph
@@ -51,20 +59,45 @@ marker (discounted cash flow, perpetuity, terminal, dividend discount, ...) with
 characters before it. Values that satisfy neither are recorded as rejections
 (`outside_analysis_context`).
 
-### Analysis type, advisor, subject
+### Analysis type
 
-- Analysis type: the nearest preceding marker within 12,000 characters and within the
-  segment, heading-like markers ranking above markers inside running sentences. Classes are
-  `dcf`, `ddm`, `pv_future_price`, `nav`, `other`. A discount rate, growth rate or multiple
-  with no marker is rejected (`no_analysis_marker`).
-- Advisor: the nearest preceding house mention that is followed by an analysis verb
-  (performed, applied, calculated, ...), otherwise the advisor of the opinion segment,
-  otherwise `unattributed`. The lexicon (`advisors.py`) lists about a hundred houses and
-  excludes publication titles that contain a house name (for example valuation handbooks).
-- Subject: target, acquirer, pro forma or unspecified. The role of the filing company is
-  inferred from the evidence of share issuance in the merger consideration; the entity
-  nearest to the value in its sentence (company aliases, counterparty names, "pro forma",
-  "combined company") decides.
+Headings, run-in headings ("Selected Companies Analysis. Lazard reviewed ...") and opening
+sentences ("performed a discounted cash flow analysis") mark where an analysis starts
+(`valuation.py`). The nearest preceding marker inside the segment applies, unless the sentence
+of the value names another analysis. Types:
+
+- `dcf`, `ddm` (dividend discount), `pv_future_price` (present value of a future share price),
+  `nav` (net asset value);
+- `comps` (selected public companies), `precedents` (selected transactions), `premiums`
+  (premiums paid), `lbo`, `sotp` (sum of the parts);
+- `other`, for example the discounting of analyst price targets.
+
+An analysis headed "discounted cash flow" that discounts dividends and no cash flows is
+`ddm`. A discount rate, growth rate or multiple with no marker is rejected
+(`no_analysis_marker`).
+
+### Advisor
+
+The nearest preceding house mention that is followed by an analysis verb (performed, applied,
+calculated, ...), otherwise the advisor of the opinion segment, otherwise `unattributed`. The
+lexicon (`advisors.py`) lists about 140 houses and excludes publication titles that contain a
+house name. Short names that a proxy defines ("Tudor, Pickering, Holt & Co. ("TPH")") are
+learned from its text.
+
+### Parties and subject
+
+`parties.py` finds the short names of the filing company and of the other side: defined terms,
+parts of the registered name, abbreviations, and names used with "common stock", "board" or
+"shareholders". Votes from the merger consideration and from who acquires whom decide which
+side is the target; blank-check companies are recognised by their trust account. The subject of
+a value is then, in this order,
+
+1. the company of its table column, if one header row names a company per column;
+2. "pro forma" or "combined company" next to the value;
+3. the company named in the clause of the value, then in its sentence;
+4. the company the analysis was last said to be about.
+
+A value that applies to both companies, or whose company is not named, is `unspecified`.
 
 ## 3. Extraction grammar
 
@@ -81,12 +114,42 @@ are dropped. Implied perpetuity growth rates and implied terminal multiples are 
 from the words "implied", "implying", "which implied" in front of the range and stored as
 separate fields.
 
-`deal_terms.py` adds per-share value ranges ("implied value per share of $48.00 to
-$64.00"), the cash offer price (a consistent cash amount that must be stated at least twice
-and not be followed by further share consideration), the valuation date (dates introduced by
-"as of", "to" or "at" in a sentence about discounting) and advisor fees (total, opinion
-portion, contingent portion, classified from the wording of each amount; termination fees,
-expense reimbursements, financing roles and earlier engagements are excluded).
+A multiple stated as a percentage of book value is converted ("75% to 150% of tangible book
+value" is 0.75x to 1.5x); `raw_low` and `raw_high` keep the text.
+
+### Values per share
+
+`valuation.py` reads the implied value per share of every analysis in the opinion sections,
+from sentences and from tables. The column `layout` tells which. A dollar range counts if its
+sentence or its table header speaks of an implied value, price or reference range per share.
+Three table forms are read: a range in one cell, the ends of a range in two neighbouring cells,
+and columns headed Low and High. Left out, with a reason in the rejection counts:
+
+- market prices: trading ranges, volume-weighted prices, analyst price targets, also discounted;
+- amounts that are no equity value per share: enterprise values, totals in millions, synergies
+  or tax assets alone, accretion, the value of the consideration;
+- a table value that repeats a sentence of the same advisor (`table_copy`);
+- everything outside the opinion sections, so bids and preliminary values in the background
+  section are not part of the data.
+
+### Offer price and fees
+
+`deal_terms.py` reads the cash offer price: a consistent cash amount per share that is stated at
+least twice. It is recorded only if holders receive cash and nothing else. Mixed consideration,
+an election between cash and shares, an additional contingent right and blank-check mergers have
+no offer price. The same holds if most statements on what a share is converted into name shares of
+another company; a cash amount in such a proxy is one part of the consideration, a market price or
+the price of another security.
+
+Each stated amount of an advisor's compensation gets one field. A transaction fee, an aggregate
+fee or a fee for the advisor's services is `fee_total`, also if it is payable only at closing. A
+part payable for the opinion is `fee_opinion`. A part "of which", or an additional amount, that
+depends on closing is `fee_contingent`. If the opinion fee is the only fee of the engagement it is
+`fee_total` and `fee_opinion`. Retainers, signing fees, expense reimbursements, financing roles,
+termination fees and earlier engagements are left out.
+
+The valuation date is a date tied to the discounting in the same sentence ("discounted to present
+value as of ..."); dates of balance sheets, prices or market parameters do not count.
 
 Hard bounds apply to every field (for example discount rate 0 to 60%, exit multiple 0.05x
 to 150x); a violation is a rejection, never a silently corrected value.
@@ -113,7 +176,14 @@ to admitted facts and kept in the `flags` column:
   6% (implied growth: -5 to 8%); `multiple_atypical`: multiple outside 1x to 40x;
 - `growth_ge_discount`: a terminal growth rate at or above the discount rate of the same
   advisor and subject within 3,000 characters (the Gordon value is then undefined);
-- `implied_growth_high`: a disclosed implied growth above the nominal-growth bound of 4%.
+- `implied_growth_high`: a disclosed implied growth above the nominal-growth bound of 4%;
+- `wide_range`: a discount rate range wider than 10 percentage points, a growth range wider than
+  5, or a multiple or value per share whose upper end is more than four times the lower end;
+- `far_from_offer`: a value per share of the target that lies entirely below a third or above
+  three times the cash offer price of the deal.
+
+A flag marks a value for reading, not an error. Reserve-based valuations of oil and gas companies,
+for example, state discount rates of 8% to 35% by reserve category.
 
 ### Implied perpetuity growth
 
@@ -145,22 +215,41 @@ not the extractor. A label is `field|low|high|advisor|analysis|subject|metric|da
 where `quote` is a verbatim phrase of the filing that contains the value (its location in
 the text is the label's span). `docs/annotation_guide.md` lists the rules.
 
-The set has 55 filings: 25 development filings (the pool used while the grammar was
-written, scored for diagnostics and optimistic by construction) and 30 holdout filings
-drawn from filings never opened during development, stratified by five filing-year eras and
-by dominant advisor with a fixed seed (`scripts/select_gold.py`). The holdout labels were
-hashed (`gold/holdout.sha256`) before the first holdout run; the evaluation refuses to run
-if the labels differ from the hash. `gold/holdout_audit.md` classifies the first-run errors.
+Three splits are scored separately:
 
-A predicted fact matches a gold fact if field and both values are equal and the spans
-overlap (offer price: values only), one-to-one. Precision is $TP/(TP+FP)$ and recall
-$TP/(TP+FN)$, both with Wilson intervals; precision on the three key fields also has a
-filing-level bootstrap interval. Attribute accuracy (advisor, analysis, subject, metric,
-valuation date) is computed on matched facts.
+- `dev`, 25 filings that were read while the grammar was written;
+- `dev2`, 30 filings that were the holdout of version 0.1.0. They were drawn from filings never
+  opened before, stratified by five filing-year eras and by dominant advisor, and hashed before
+  their only evaluation with that version. The first-run scores and the unchanged labels are in
+  `gold/holdout_v1` and in `docs/results.json` (`gold.holdout_v1_published`). Their errors were
+  then used to improve the extractor, so they measure version 0.2.0 no longer independently;
+- `holdout2`, new filings outside the development pool (`gold/dev_pool.txt`), annotated without
+  the extractor. Their labels are hashed (`scripts/freeze_split.py`), and the evaluation refuses
+  to run if the labels differ from the hash.
+
+The labels of `dev` and `dev2` were revised for version 0.2.0 because the definitions became
+wider (values per share of all analyses, in sentences and tables) and more exact (fees, offer
+price). The added values per share were taken over from the extractor's output after each had been
+read in the filing. Precision and recall of this field on `dev` and `dev2` are therefore a check
+against regressions, not an estimate of accuracy; only `holdout2` gives one.
+
+### Scoring rule
+
+A predicted fact matches a gold fact of the same filing if field and both values are equal and,
+where both name an advisor, the advisor is the same. A fact that the filing states several times
+counts once. Correct restatements are reported separately (`restated`) and are neither right nor
+wrong. The rule of version 0.1.0, one-to-one matching with overlapping spans in which every
+statement counts, is reported next to it (`strict`) so that both versions can be compared.
+
+Precision is $TP/(TP+FP)$ and recall $TP/(TP+FN)$, both with Wilson intervals. Facts of one filing
+share its wording and are right or wrong together, so a bootstrap over filings gives a second,
+usually wider interval. Attribute accuracy (advisor, analysis, subject, metric, valuation date) is
+computed on matched facts. `scripts/agreement.py` compares two independent label sets of the same
+filings: the share of all facts that both contain, and the agreement of their attributes.
 
 ## 7. Analyses
 
-All three are descriptive.
+All four are descriptive.
 
 **Bank disagreement.** The unit is (deal, advisor). Each advisor's value is the median
 midpoint of its target-standalone DCF facts; the statistic is the absolute difference of
@@ -182,3 +271,14 @@ effects. The confidence interval is a year-block bootstrap: filing years are res
 with replacement and the slope is recomputed on the resampled deals. The estimate is
 descriptive: deal selection, composition and the timing of disclosure all vary with
 rates.
+
+**Offer against the advisors' ranges.** The unit is (deal, analysis type) for the types `dcf`,
+`comps` and `precedents`. Included are deals with exactly one cash offer price and at least one
+range of values per share for the target alone, from an opinion section and attributed to a named
+advisor. Point values are left out, and the same range of the same advisor counts once. A deal with
+several ranges of one type (two advisors, two sets of projections) is represented by the range from
+the median lower end to the median upper end. The offer lies below, inside (ends included) or above
+that range. Shares count each deal once, and their intervals resample deals. Two variants are
+reported: deals with exactly one range of the type, and deals with a range of all three types. The
+sample contains only transactions that reached a definitive proxy with a fairness opinion, so the
+shares do not describe offers in general.

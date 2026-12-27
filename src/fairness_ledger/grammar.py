@@ -37,18 +37,30 @@ _PCT_LO = (
 _X_END = rf"{_NUM}\s*{_X_UNIT}"
 _X_LO = rf"(?<![\w.,$]){_NUM}(?:\s*{_X_UNIT})?"
 
+_X_RANGE_PLAIN = rf"{_X_LO}{_SEP}{_X_END}"
 _PCT_RANGE = rf"(?P<lo>{_PCT_LO}){_SEP}(?P<hi>{_PCT_END})"
-_PCT_POINT = rf"(?P<pt>{_PCT_END})"
+_NO_RANGE = rf"(?!\s*(?:to|through|[{DASHES}])\s*\(?\d[\d.]*\s*(?:%|x\b))"
+_PCT_POINT = rf"(?P<pt>{_PCT_END}){_NO_RANGE}"
 _X_RANGE = rf"(?P<lo>{_X_LO}){_SEP}(?P<hi>{_X_END})"
-_X_POINT = rf"(?P<pt>{_X_END})"
+_X_POINT = rf"(?P<pt>{_X_END}){_NO_RANGE}"
 
+_NAME = r"(?-i:[A-Z])[\w.&'’-]*(?:\s+(?-i:[A-Z])[\w.&'’-]*){0,3}"
+# whom a value is about: "for Eaton", "in the case of Realty Income"
+_FOR_NAME = (
+    rf"(?:\s*,?\s*(?:for|in\s+the\s+case\s+of|with\s+respect\s+to)\s+(?:the\s+)?{_NAME}"
+    r"(?:'s|’s)?(?:\s+(?:standalone|segment|business|division))?)"
+)
+# "for its Military segment", "for net operating synergies"
+_FOR_WORDS = r"(?:\s+for\s+(?:[\w&'’-]+\s+){0,6}?(?:\(\W?\w{1,12}\W?\)\s+)?[\w&'’-]+)"
+_ENUMERATOR = r"(?:\((?:[a-h]|[ivx]{1,4}|[1-9])\)\s*)"
 _LEAD_WORD = (
     r"(?:ranging|range|ranges|ranged|from|of|between|equal(?:ed|s)?\s+to|to|at|selected|"
     r"illustrative|assumed|approximately|about|around|in|the|a|an|using|and|or|applied|used|"
     r"estimated|midpoint|per\s+annum|annual|annualized|rate|rates|was|were|is|are|"
     r"after-tax|pre-tax|nominal)"
 )
-_LEAD = rf"(?:\s*[,:(\[]?\s*{_LEAD_WORD}){{0,8}}\s*[,:(\[]?\s*"
+_ASIDE = r"(?:\s*\([^()%$]{0,200}\))?"
+_LEAD = rf"{_ASIDE}{_FOR_NAME}?(?:\s*[,:(\[]?\s*{_LEAD_WORD}){{0,8}}\s*[,:(\[]?\s*{_ENUMERATOR}?"
 _UNIT_NUMBER = r"\d+(?:\.\d+)?\s*(?:x\b|%)"
 _OTHER_CUE = r"discount\s+rate|cost\s+of\s+(?:equity|capital)|WACC|multiples?|exit"
 _LOOSE_GAP = rf"(?:(?!{_UNIT_NUMBER}|{_OTHER_CUE})[^.;%]){{0,150}}?"
@@ -58,19 +70,25 @@ _AFTER_GUARD = (
 )
 
 _DISCOUNT_CUE = (
-    r"(?:discount\s+(?:rates?|range)|weighted[\s-]+average\s+cost\s+of\s+capital|WACC"
-    r"|cost\s+of\s+(?:equity|capital))"
+    r"(?:discount\s+(?:rates?|range)|weighted[\s-]+average\s+costs?\s+of\s+capital|WACC"
+    r"|costs?\s+of\s+(?:equity|capital))"
 )
 _GROWTH_CUE = (
     r"(?:(?:perpetuity|perpetual|terminal)(?:\s+value)?\s+(?:(?:unlevered\s+)?(?:free\s+)?"
     r"cash\s+flow\s+|dividend\s+)?growth(?:\s+rates?)?|growth\s+rates?\s+in\s+perpetuity"
-    r"|perpetuity\s+rates?|(?:long[-\s]term\s+)?dividend\s+growth\s+rates?)"
+    r"|perpetuity\s+rates?|(?:long[-\s]term\s+)?dividend\s+growth\s+rates?|(?-i:TGRs?)\b)"
 )
 _IMPLIED = r"impl(?:ied|ying|ies|y)\b"
 _EXIT_CUE = (
     r"(?:(?:exit|terminal)(?:\s+[A-Za-z][A-Za-z/&\-]*){0,8}?\s+(?:multiples?|ratios?)"
     r"(?:\s+method)?)"
 )
+_BARE_NUM = r"\d{1,2}\.\d{1,2}"
+_BARE_RANGE = (
+    rf"(?P<lo>(?<![\w.,$]){_BARE_NUM}){_SEP}(?P<hi>{_BARE_NUM})"
+    rf"(?!\s*(?:{_PCT_UNIT}|{_X_UNIT}|million|billion|years?|months?))(?![\d.])"
+)
+_BARE_LEAD = r"(?:of|ranging\s+from|range\s+of|between|from)"
 _TERMINAL_VALUE_CUE = (
     r"(?:terminal\s+(?:values?|year)|exit\s+(?:\w+\s+){0,3}multiples?\s+method)"
     + _LOOSE_GAP
@@ -78,8 +96,15 @@ _TERMINAL_VALUE_CUE = (
     r"based\s+on|utiliz\w+|multipl\w+)"
     + _LOOSE_GAP
     + r"(?:multiples?\s*,?\s*)?(?:range\s+of|ranging\s+from|of|from|"
-    r"between)\s*"
+    rf"between)\s*{_ENUMERATOR}?"
 )
+# "discounted to present value using rates ranging from 9.0% to 10.0%"
+_DISCOUNTED_AT_CUE = (
+    r"discount(?:ed|ing)\b[^.;%$]{0,170}?\b(?:at|using|by\s+applying|applying|by)\s+"
+    r"(?:(?:an?|the|annual|selected|illustrative|range|of|different|various)\s+){0,4}rates?"
+)
+# "a terminal EBITDA multiple and a perpetuity growth rate of 5.0x to 6.0x and 0.0% to 1.0%"
+_RESPECTIVE_CUE = _GROWTH_CUE + rf"[^.;%]{{0,280}}?{_X_RANGE_PLAIN},?\s+and\s+"
 
 
 @dataclass(frozen=True)
@@ -123,15 +148,21 @@ class _Rule:
     pattern: re.Pattern[str]
     direction: str
     implied_ok: bool = False
+    scale: float = 1.0
 
 
 _RULES: list[_Rule] = []
 
 
 def _add(
-    field: str, unit: str, pattern: str, direction: str = "fwd", implied_ok: bool = False
+    field: str,
+    unit: str,
+    pattern: str,
+    direction: str = "fwd",
+    implied_ok: bool = False,
+    scale: float = 1.0,
 ) -> None:
-    _RULES.append(_Rule(field, unit, re.compile(pattern, re.I), direction, implied_ok))
+    _RULES.append(_Rule(field, unit, re.compile(pattern, re.I), direction, implied_ok, scale))
 
 
 def _fwd(cue: str, value: str, lead: str = _LEAD) -> str:
@@ -160,7 +191,16 @@ _add("discount_rate", "pct", _rev(_PCT_RANGE, _DISC_REV_CUE), "rev")
 _add("discount_rate", "pct", _rev(_POINT_START + _PCT_POINT, _DISC_REV_CUE), "rev")
 
 for _value in (_PCT_RANGE, _PCT_POINT):
+    _add("discount_rate", "pct", _fwd(_DISCOUNTED_AT_CUE, _value))
+
+for _value in (_PCT_RANGE, _PCT_POINT):
     _add("terminal_growth", "pct", _fwd(_GROWTH_CUE, _value), implied_ok=True)
+_add(
+    "terminal_growth",
+    "pct",
+    rf"(?P<cue>{_RESPECTIVE_CUE}){_PCT_RANGE},?\s+respectively",
+    "loose",
+)
 for _value in (_PCT_RANGE, _PCT_POINT):
     _add("terminal_growth", "pct", _fwd(_GROWTH_CUE, _value, _LOOSE_GAP), "loose")
 _add("terminal_growth", "pct", _rev(_PCT_RANGE, _GROWTH_CUE), "rev")
@@ -169,6 +209,28 @@ _add("terminal_growth", "pct", _rev(_POINT_START + _PCT_POINT, _GROWTH_CUE), "re
 for _value in (_X_RANGE, _X_POINT):
     _add("exit_multiple", "x", _fwd(_EXIT_CUE, _value), implied_ok=True)
 _add("exit_multiple", "x", rf"(?P<cue>{_TERMINAL_VALUE_CUE}){_X_RANGE}", "loose")
+# "applying a range of terminal multiples to ... EBITDA for the next twelve months as of
+# December 31, 2030, ranging from 10.5x to 15.5x"
+_add(
+    "exit_multiple",
+    "x",
+    rf"(?P<cue>(?:exit|terminal)\s+(?:\w+\s+){{0,3}}?multiples?\s+(?:to|of|on)\b[^;%$]{{0,200}}?,?\s*"
+    rf"ranging\s+from\s*){_X_RANGE}",
+    "loose",
+)
+# percentages of book value are multiples: 75% to 150% of tangible book value = 0.75x to 1.5x
+_SAME_SENTENCE = r"(?:[^.;]|\.(?=\d))"
+_BOOK = r"book\s+value(?:\s+per\s+(?:common\s+)?share)?"
+for _pattern in (
+    rf"(?P<cue>terminal\s+values?\b{_SAME_SENTENCE}{{0,320}}?\b{_BOOK}\s+(?:multiples?\s+)?"
+    rf"(?:ranging\s+from|range\s+of|of|from)\s*){_PCT_RANGE}",
+    rf"(?P<cue>terminal\s+values?\b{_SAME_SENTENCE}{{0,320}}?(?:ranging\s+from|range\s+of|of|from)\s*)"
+    rf"{_PCT_RANGE}\s+of\s+(?:[\w'’,-]+\s+){{0,8}}?{_BOOK}",
+    rf"(?P<cue>{_BOOK}\s+multiples?\s+range\s+of\s*){_PCT_RANGE}\s+referred\s+to\s+above",
+):
+    _add("exit_multiple", "x", _pattern, "book", scale=0.01)
+# without a unit: "exit multiples ranging from 5.0 to 7.0"
+_add("exit_multiple", "x", rf"(?P<cue>{_EXIT_CUE}\s+{_BARE_LEAD}\s+){_BARE_RANGE}", "loose")
 _add(
     "exit_multiple",
     "x",
@@ -176,7 +238,6 @@ _add(
     "rev",
 )
 
-_ENTITY = r"[A-Z][\w.&'-]*(?:\s+[A-Z][\w.&'-]*){0,3}"
 _add(
     "exit_multiple",
     "x",
@@ -191,20 +252,26 @@ _add(
     r"\s+referred\s+to\s+above",
     "loose",
 )
-_ENUM_RANGE = rf"\s*(?:\s+for\s+{_ENTITY})?(?:,\s*|\s+and\s+|\s+or\s+)(?:and\s+)?"
+_ENUM_RANGE = (
+    rf"\s*(?:{_FOR_NAME}|{_FOR_WORDS})?(?:,\s*|\s+and\s+|\s+or\s+)(?:and\s+)?{_ENUMERATOR}?|"
+    # lettered members: "(a) 1.00x to 1.60x the estimated book value and (b) 10.0x to 16.0x"
+    rf"(?:(?!{_UNIT_NUMBER}|{_OTHER_CUE})[^.;%]){{0,160}}?,?\s+and\s+\((?:b|c|ii|iii|2|3)\)\s*"
+)
 _ENUM_POINT = r"\s*(?:,\s*|\s+and\s+|\s+or\s+)(?:and\s+)?"
 _IMPLIED_FILLER = re.compile(_IMPLIED + r"\s+(?:(?:a|an|the|range|of|illustrative)\s+){0,4}$", re.I)
 _NOT_DISCOUNT_RATE = re.compile(r"(?:federal\s+reserve|reserve\s+bank|\bprime\b|window)\W*$", re.I)
 
 _ANCHOR = re.compile(
-    r"discount\s+(?:rate|range)|WACC|weighted[\s-]+average\s+cost|cost\s+of\s+(?:equity|capital)|growth"
-    r"|multiple|ratio|terminal\s+value",
+    r"discount\s+(?:rate|range)|WACC|weighted[\s-]+average\s+cost|costs?\s+of\s+(?:equity|capital)|growth"
+    r"|multiple|ratio|terminal\s+value|discount(?:ed|ing)\b|TGR",
     re.I,
 )
 _WINDOW_BEFORE = 160
 _WINDOW_AFTER = 520
-_ENUM_PCT_RANGE = re.compile(_ENUM_RANGE + rf"(?P<lo>{_PCT_LO}){_SEP}(?P<hi>{_PCT_END})", re.I)
-_ENUM_X_RANGE = re.compile(_ENUM_RANGE + rf"(?P<lo>{_X_LO}){_SEP}(?P<hi>{_X_END})", re.I)
+_ENUM_PCT_RANGE = re.compile(
+    rf"(?:{_ENUM_RANGE})" + rf"(?P<lo>{_PCT_LO}){_SEP}(?P<hi>{_PCT_END})", re.I
+)
+_ENUM_X_RANGE = re.compile(rf"(?:{_ENUM_RANGE})" + rf"(?P<lo>{_X_LO}){_SEP}(?P<hi>{_X_END})", re.I)
 _ENUM_PCT_POINT = re.compile(_ENUM_POINT + rf"(?P<pt>{_PCT_END})", re.I)
 _ENUM_X_POINT = re.compile(_ENUM_POINT + rf"(?P<pt>{_X_END})", re.I)
 _UNIT_TOKEN = re.compile(r"%|percent|per\s?cent|x\b|×|times", re.I)
@@ -228,6 +295,8 @@ def _make(
         low, high = parse_number(lo_text), parse_number(hi_text)
     except ValueError:
         return None
+    if rule.scale != 1.0:
+        low, high = round(low * rule.scale, 6), round(high * rule.scale, 6)
     return Candidate(
         field=name,
         start=start,
@@ -246,7 +315,7 @@ def _continuations(
     text: str, rule: _Rule, cue: str, first: Candidate, is_range: bool
 ) -> list[Candidate]:
     """Further members of an enumeration that follows ``first`` directly."""
-    if rule.direction == "rev":
+    if rule.direction in ("rev", "book"):
         return []
     if rule.unit == "pct":
         pattern = _ENUM_PCT_RANGE if is_range else _ENUM_PCT_POINT
@@ -255,7 +324,7 @@ def _continuations(
     out: list[Candidate] = []
     pos = first.end
     while len(out) < 6:
-        nxt = pattern.match(text, pos, min(len(text), pos + 160))
+        nxt = pattern.match(text, pos, min(len(text), pos + 220))
         if nxt is None:
             break
         if is_range:
@@ -270,6 +339,29 @@ def _continuations(
         out.append(cand)
         pos = cand.end
     return out
+
+
+_RESPECTIVELY = re.compile(r"\s*,?\s*respectively\b", re.I)
+
+
+def _pair(
+    text: str, rule: _Rule, cue: str, name: str, match: re.Match[str]
+) -> list[Candidate] | None:
+    """Two values of "costs of equity of 9.4% and 9.7%, respectively" (not a range)."""
+    lo, hi = match.span("lo"), match.span("hi")
+    joined = text[lo[1] : hi[0]].strip().lower()
+    following = _RESPECTIVELY.match(text, hi[1])
+    if joined != "and" or following is None:
+        return None
+    if re.search(r"\bbetween\W*$", text[match.start() : lo[0]], re.I):
+        return None
+    if not _UNIT_TOKEN.search(match.group("lo")):
+        return None
+    made = [
+        _make(rule, cue, name, raw, raw, match.start(), following.end())
+        for raw in (match.group("lo"), match.group("hi"))
+    ]
+    return [c for c in made if c is not None]
 
 
 def find_candidates(text: str, start: int = 0, end: int | None = None) -> list[Candidate]:
@@ -309,10 +401,14 @@ def find_candidates(text: str, start: int = 0, end: int | None = None) -> list[C
                     name = (
                         "implied_growth" if rule.field == "terminal_growth" else "implied_multiple"
                     )
-                cand = _make(rule, m.group("cue"), name, lo_text, hi_text, s, e)
-                if cand is None:
-                    continue
-                for member in (cand, *_continuations(text, rule, m.group("cue"), cand, is_range)):
+                cue = m.group("cue")
+                members = _pair(text, rule, cue, name, m) if is_range else None
+                if members is None:
+                    cand = _make(rule, cue, name, lo_text, hi_text, s, e)
+                    if cand is None:
+                        continue
+                    members = [cand, *_continuations(text, rule, cue, cand, is_range)]
+                for member in members:
                     spans.append((member.start, member.end))
                     found.append(member)
     found.sort(key=lambda c: (c.start, c.end))

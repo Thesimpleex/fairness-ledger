@@ -66,7 +66,7 @@ def test_bank_dividend_discount_model_and_enumerated_rates():
     _, result = run("sandler_poage")
     assert pick(result.facts, "discount_rate") == [(11.0, 15.0), (12.68, 12.68)]
     assert pick(result.facts, "exit_multiple") == [(13.0, 18.0), (13.0, 18.0)]
-    assert {f.analysis for f in result.facts if f.field != "fee_total"} == {"ddm"}
+    assert {f.analysis for f in result.facts if not f.field.startswith("fee_")} == {"ddm"}
     assert {f.metric for f in result.facts if f.field == "exit_multiple"} == {"P/E"}
 
 

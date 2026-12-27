@@ -149,3 +149,53 @@ def test_parse_number(raw, value):
 def test_parse_number_rejects_text():
     with pytest.raises(ValueError):
         parse_number("none")
+
+
+@pytest.mark.parametrize(
+    ("text", "field", "expected"),
+    [
+        # costs of equity of two banks, one value each
+        (
+            "estimated costs of equity for Eaton of 9.4% and 9.7%, respectively, the banks",
+            "discount_rate",
+            [(9.4, 9.4), (9.7, 9.7)],
+        ),
+        ("discount rates between 9.4% and 9.7%, respectively", "discount_rate", [(9.4, 9.7)]),
+        (
+            "discounted to present value using rates ranging from 9.0% to 10.0%, reflecting",
+            "discount_rate",
+            [(9.0, 10.0)],
+        ),
+        (
+            "discount rates of 8.0% to 9.0% for Acme and 9.0% to 11.0% for Globex",
+            "discount_rate",
+            [(8.0, 9.0), (9.0, 11.0)],
+        ),
+        (
+            "a terminal EBITDA multiple and a perpetuity growth rate range of 5.0x to 6.0x and "
+            "0.0% to 1.0%, respectively",
+            "terminal_growth",
+            [(0.0, 1.0)],
+        ),
+        ("exit multiples ranging from 5.0 to 7.0", "exit_multiple", [(5.0, 7.0)]),
+        (
+            "terminal values based on multiples of tangible book value ranging from 75% to 150%",
+            "exit_multiple",
+            [(0.75, 1.5)],
+        ),
+        (
+            "terminal multiples ranging from (a) 1.00x to 1.60x the estimated book value and (b) "
+            "10.0x to 16.0x estimated earnings",
+            "exit_multiple",
+            [(1.0, 1.6), (10.0, 16.0)],
+        ),
+    ],
+)
+def test_wordings_added_in_0_2_0(text, field, expected):
+    assert [v[1:] for v in values(text, field)] == expected
+
+
+def test_a_percentage_of_book_value_keeps_the_text_as_written():
+    text = "terminal values based on multiples of tangible book value ranging from 75% to 150%"
+    (found,) = [c for c in find_candidates(text) if c.field == "exit_multiple"]
+    assert (found.raw_low, found.raw_high, found.unit) == ("75%", "150%", "x")

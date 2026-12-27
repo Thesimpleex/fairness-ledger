@@ -20,6 +20,7 @@ from typing import Protocol
 
 from .deal_terms import reparse_money
 from .grammar import find_candidates
+from .valuation import reparse_per_share
 
 MONEY_FIELDS = {
     "value_per_share": "usd",
@@ -31,16 +32,28 @@ MONEY_FIELDS = {
 
 
 class SpanFact(Protocol):
-    field: str
-    low: float
-    high: float
-    raw_low: str
-    raw_high: str
-    span_start: int
-    span_end: int
-    snippet_start: int
-    snippet_end: int
-    snippet: str
+    """What :func:`verify_span` needs to know about a fact."""
+
+    @property
+    def field(self) -> str: ...
+    @property
+    def low(self) -> float: ...
+    @property
+    def high(self) -> float: ...
+    @property
+    def raw_low(self) -> str: ...
+    @property
+    def raw_high(self) -> str: ...
+    @property
+    def span_start(self) -> int: ...
+    @property
+    def span_end(self) -> int: ...
+    @property
+    def snippet_start(self) -> int: ...
+    @property
+    def snippet_end(self) -> int: ...
+    @property
+    def snippet(self) -> str: ...
 
 
 def _collapse(text: str) -> str:
@@ -63,7 +76,10 @@ def verify_span(fact: SpanFact, text: str) -> list[str]:
     if fact.raw_low not in span_text or fact.raw_high not in span_text:
         problems.append("value_text_not_in_span")
     unit = MONEY_FIELDS.get(fact.field)
-    if unit is not None:
+    if fact.field == "value_per_share":
+        if reparse_per_share(span_text) != (fact.low, fact.high):
+            problems.append("value_not_reproduced_from_span")
+    elif unit is not None:
         values = reparse_money(span_text, unit)
         wanted = [fact.low] if fact.low == fact.high else [fact.low, fact.high]
         if len(values) < len(wanted) or not all(

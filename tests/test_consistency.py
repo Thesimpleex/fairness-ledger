@@ -87,3 +87,31 @@ def test_soft_flags():
     assert flags[3] == "implied_growth_high"
     assert flags[4] == "multiple_atypical"
     assert flags[5] == "" and flags[6] == ""
+
+
+def test_wide_ranges_are_flagged():
+    frame = pd.DataFrame(
+        [
+            _row("a", "discount_rate", 8.0, 18.0, 100),
+            _row("a", "discount_rate", 8.0, 18.5, 9_000),
+            _row("a", "exit_multiple", 2.0, 8.0, 20_000),
+            _row("a", "exit_multiple", 2.0, 8.5, 30_000),
+            _row("a", "value_per_share", 0.0, 1.5, 40_000),
+            _row("a", "value_per_share", 1.5, 1.5, 50_000),
+        ]
+    )
+    flags = [f.split(";") for f in add_flags(frame)["flags"]]
+    assert ["wide_range" in f for f in flags] == [False, True, False, True, True, False]
+
+
+def test_values_far_from_the_cash_offer_are_flagged():
+    rows = [
+        {**_row("a", "offer_price", 30.0, 30.0, 1), "deal_id": "a"},
+        {**_row("a", "value_per_share", 5.0, 9.9, 2), "deal_id": "a"},
+        {**_row("a", "value_per_share", 5.0, 10.0, 3), "deal_id": "a"},
+        {**_row("a", "value_per_share", 91.0, 99.0, 4), "deal_id": "a"},
+        {**_row("a", "value_per_share", 91.0, 99.0, 5, subject="acquirer"), "deal_id": "a"},
+        {**_row("b", "value_per_share", 1.0, 2.0, 6), "deal_id": "b"},  # no offer to compare
+    ]
+    flags = add_flags(pd.DataFrame(rows))["flags"]
+    assert ["far_from_offer" in f for f in flags] == [False, True, False, True, False, False]

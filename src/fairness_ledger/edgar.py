@@ -152,7 +152,9 @@ class SecClient:
             time.sleep(1.5 * (attempt + 1))
         raise RuntimeError(f"giving up on {url}: {last}")
 
-    def cached_get(self, url: str, path: Path, validate: Callable[[bytes], bool] | None = None):
+    def cached_get(
+        self, url: str, path: Path, validate: Callable[[bytes], bool] | None = None
+    ) -> bytes:
         """Return the body of ``url``, downloading into ``path`` (gzip) if absent."""
         if path.exists():
             return gzip.decompress(path.read_bytes())

@@ -6,7 +6,6 @@ from fairness_ledger.advisors import MentionIndex
 from fairness_ledger.deal_terms import (
     find_fee_terms,
     find_offer_price,
-    find_per_share_ranges,
     find_valuation_date,
     money_value,
     reparse_money,
@@ -58,16 +57,159 @@ def test_termination_fee_is_not_an_advisor_fee():
     assert find_fee_terms(text, MentionIndex.build(text)) == []
 
 
-def test_per_share_ranges_need_a_derived_value_cue():
-    good = "This analysis implied a range of values per share of $48.00 to $64.00 for Altra common stock."
-    bad = "The stock traded between $48.00 and $64.00 per share during the period."
-    assert [(t.low, t.high) for t in find_per_share_ranges(good)] == [(48.0, 64.0)]
-    assert find_per_share_ranges(bad) == []
-
-
 def test_valuation_date_in_both_notations():
     mdy = "discounted to present value as of September 30, 2022 at discount rates"
     dmy = "discounted to present value as of 30 September 2022 at discount rates"
     assert find_valuation_date(mdy, 60) == "2022-09-30"
     assert find_valuation_date(dmy, 60) == "2022-09-30"
     assert find_valuation_date("The meeting was held on May 3, 2021 to vote", 5) == ""
+
+
+def fees(text):
+    return sorted((t.field, t.low, t.house) for t in find_fee_terms(text, MentionIndex.build(text)))
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "At the election of the holder, each share is converted into the right to receive $110.00 in "
+        "cash or 2.5011 shares of Parent common stock. ",
+        "Each share is converted into the right to receive $11.45 in cash and one contingent value "
+        "right. ",
+        "Each share is converted into the right to receive 0.862 of a share of Parent common stock "
+        "and $21.00 in cash. ",
+    ],
+)
+def test_offer_price_needs_cash_and_nothing_else(text):
+    assert find_offer_price(text * 3) is None
+
+
+def test_prices_of_other_securities_in_a_share_exchange_are_no_offer():
+    text = (
+        "Each share of Acme common stock will be converted into the right to receive 0.762 newly "
+        "issued shares of Globex common stock. Globex may redeem the Series D Preferred Stock for "
+        "cash at a redemption price of $25.00 per share. The implied value was compared with the "
+        "cash flows and the closing stock price of $18.10 per share. "
+    )
+    assert find_offer_price(text * 4) is None
+
+
+def test_offer_price_survives_a_sentence_about_equity_awards():
+    text = (
+        "Each share will be converted into the right to receive $7.50 in cash. "
+        "Each option will be converted into the right to receive the excess of $7.50 over its "
+        "exercise price and each award into restricted stock units of Parent. "
+        "Stockholders will receive $7.50 in cash for each share. "
+    )
+    term = find_offer_price(text)
+    assert term is not None and term.low == 7.5
+
+
+def test_a_blank_check_merger_has_no_offer_price():
+    text = "Holders may redeem their shares for $10.00 in cash from the trust account. " * 20
+    assert find_offer_price(text) is None
+
+
+def test_transaction_fee_payable_only_at_closing_is_the_total_fee():
+    text = (
+        "The Company agreed to pay Goldman Sachs a transaction fee of approximately $29 million, "
+        "all of which is contingent upon consummation of the merger."
+    )
+    assert fees(text) == [("fee_total", 29.0, "Goldman Sachs")]
+
+
+def test_part_paid_at_announcement_is_not_contingent():
+    text = (
+        "The Company agreed to pay Goldman Sachs a transaction fee of $39.6 million, $5.0 million "
+        "of which became payable at announcement of the merger, and the remainder of which is "
+        "contingent upon consummation of the merger."
+    )
+    assert fees(text) == [("fee_total", 39.6, "Goldman Sachs")]
+
+
+def test_an_amount_not_contingent_upon_closing():
+    text = (
+        "Lazard became entitled to receive (1) a transaction fee of $1.6 million contingent upon "
+        "closing of the merger and (2) additional fees of $0.6 million not contingent upon closing."
+    )
+    assert fees(text) == [("fee_total", 1.6, "Lazard")]
+
+
+def test_an_opinion_fee_that_is_the_only_fee_is_also_the_total():
+    text = "Houlihan Lokey will receive a fee of $750,000 for rendering its opinion."
+    assert fees(text) == [
+        ("fee_opinion", 0.75, "Houlihan Lokey"),
+        ("fee_total", 0.75, "Houlihan Lokey"),
+    ]
+
+
+def test_opinion_fee_next_to_an_additional_closing_fee():
+    text = (
+        "The Company agreed to pay Evercore a fee of $1.5 million upon delivery of its opinion and "
+        "an additional fee of $16.4 million upon consummation of the merger."
+    )
+    assert fees(text) == [
+        ("fee_contingent", 16.4, "Evercore"),
+        ("fee_opinion", 1.5, "Evercore"),
+    ]
+
+
+def test_the_same_fee_of_two_advisors():
+    text = (
+        "Eaton agreed to pay each of Citi and Morgan Stanley a transaction fee of approximately "
+        "$12 million, contingent upon the closing of the transaction."
+    )
+    assert fees(text) == [("fee_total", 12.0, "Citi"), ("fee_total", 12.0, "Morgan Stanley")]
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "During the two years prior to its opinion, Barclays received aggregate fees of "
+        "approximately $12.6 million from the Company for investment banking services.",
+        "The aggregate amount of fees that Barclays received from the Company for the services "
+        "described above was approximately $12.6 million.",
+        "Barclays will be reimbursed for the fees of its counsel, provided that fees in excess of "
+        "$75,000 require consent.",
+        "Jefferies acted as underwriter of the public offering and received an underwriting fee of "
+        "$4 million.",
+        "At signing, Barclays received a portion of the transaction fee equal to $83,333.",
+    ],
+)
+def test_other_payments_to_an_advisor_are_not_fees_of_the_transaction(text):
+    assert fees(text) == []
+
+
+def test_a_fee_range_between_two_amounts():
+    text = (
+        "LionTree will be paid a fee for its services estimated to be between approximately $41 "
+        "million and $42 million, contingent upon the consummation of the merger."
+    )
+    (term,) = find_fee_terms(text, MentionIndex.build(text))
+    assert (term.field, term.low, term.high) == ("fee_total", 41.0, 42.0)
+    assert (term.raw_low, term.raw_high) == ("41", "42")
+
+
+def test_an_adjustment_of_the_fee_is_not_a_fee():
+    text = (
+        "The transaction fee of Goldman Sachs is subject to upward adjustment by approximately "
+        "$11.5 million if none of the notes are redeemed."
+    )
+    assert fees(text) == []
+
+
+def test_a_fee_not_to_exceed_an_amount_is_a_fee():
+    text = (
+        "Goldman Sachs will receive a transaction fee estimated to be an amount not to exceed "
+        "approximately $14.3 million, all of which is payable upon the consummation of the merger."
+    )
+    assert fees(text) == [("fee_total", 14.3, "Goldman Sachs")]
+
+
+def test_one_unit_and_cash_is_not_a_cash_offer():
+    text = (
+        "Each share of Acme common stock will be converted into the right to receive (i) one Globex "
+        "Midstream Common Unit and (ii) an amount in cash. The cash portion of the "
+        "consideration is approximately $2.05 per share in cash. "
+    )
+    assert find_offer_price(text * 3) is None

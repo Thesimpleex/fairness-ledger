@@ -18,7 +18,7 @@ from .document import Document
 _MAX_HEADING = 260
 _PAGE_REF = re.compile(r"(?:\bpages?\s+\d+|\(\s*see\s+page|\bpage\s+[ivx]+\b)", re.I)
 _TRAILING_PAGE = re.compile(r"(?:\|\s*|\s)(?:\d{1,3}|[ivxl]{1,5})\s*\|?\s*$")
-_LEADING_NOISE = re.compile(r"^[\W_]*(?:\d{1,2}[.)]\s+)?")
+_LEADING_NOISE = re.compile(r"^[\W_]*(?:\d{1,2}(?:[.)]\s+|\s*\|\s*))?")
 
 _OPINION = re.compile(
     r"^(?:the\s+|our\s+|summary\s+of\s+(?:the\s+)?)?(?:fairness\s+)?opinions?\s+(?:of|from)\b"

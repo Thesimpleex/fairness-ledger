@@ -29,7 +29,10 @@ CORE_FIELDS = (
 )
 
 COLUMNS: dict[str, str] = {
-    "fact_id": "Stable identifier: accession number, field and span start.",
+    "fact_id": (
+        "Unique identifier: accession number, field and span start; '-2', '-3' follow if several "
+        "values share one span (members of an enumeration)."
+    ),
     "deal_id": "Accession number of the first filing of the transaction (amendments share it).",
     "accession": "SEC accession number of the filing the value was read from.",
     "cik": "CIK of the filing company (the target in most proxies).",
@@ -40,7 +43,8 @@ COLUMNS: dict[str, str] = {
     "field": (
         "discount_rate, terminal_growth, exit_multiple, implied_growth (perpetuity growth implied "
         "by an exit multiple), implied_multiple (terminal multiple implied by a perpetuity "
-        "growth rate), value_per_share (implied value per share of a DCF-type analysis), "
+        "growth rate), value_per_share (implied equity value per share of a valuation analysis; "
+        "see analysis), "
         "offer_price (cash per share), fee_total, fee_opinion, fee_contingent."
     ),
     "low": "Lower end of the stated range (equal to ``high`` for a point value).",
@@ -54,10 +58,15 @@ COLUMNS: dict[str, str] = {
     "is_point": "True if the filing states a single value.",
     "advisor": "Financial advisor performing the analysis (lexicon) or 'unattributed'.",
     "subject": "target, acquirer, pro_forma or unspecified (relative to the transaction).",
-    "analysis": "dcf, ddm, pv_future_price, nav, other (valuation parameters only).",
+    "analysis": (
+        "dcf, ddm, pv_future_price, nav, comps (selected public companies), precedents (selected "
+        "transactions), premiums (premiums paid), lbo, sotp (sum of the parts), other; empty for "
+        "fees and the offer price."
+    ),
     "region": "Section of the proxy: opinion, background or context.",
     "metric": "Metric of an exit multiple: EBITDA, P/E, book value, FCF, ... (if stated).",
     "valuation_date": "Discounting date stated in the same sentence (ISO), if any.",
+    "layout": "sentence or table: where in the filing the value stands.",
     "flags": "Semicolon-separated soft consistency flags (see docs/methodology.md).",
     "n_filings": "Number of filings of the deal that contain the same statement.",
     "span_start": "Start of the value phrase in the normalised filing text.",
@@ -148,11 +157,16 @@ def finalize(frame: pd.DataFrame) -> pd.DataFrame:
     frame = frame.sort_values(["filing_date", "accession", "span_start"], kind="mergesort")
     frame["n_filings"] = frame.groupby(key)["accession"].transform("nunique")
     frame = frame.drop_duplicates(key, keep="first").reset_index(drop=True)
-    frame["fact_id"] = (
-        frame["accession"] + ":" + frame["field"] + ":" + frame["span_start"].astype(str)
-    )
+    frame["fact_id"] = _fact_ids(frame)
     frame = add_flags(frame)
     return frame[list(COLUMNS)]
+
+
+def _fact_ids(frame: pd.DataFrame) -> pd.Series:
+    """``accession:field:span_start``, numbered from the second fact on the same span."""
+    base = frame["accession"] + ":" + frame["field"] + ":" + frame["span_start"].astype(str)
+    order = base.groupby(base).cumcount()
+    return base.where(order == 0, base + "-" + (order + 1).astype(str))
 
 
 def write_dataset(frame: pd.DataFrame, directory: str | Path = "data/release") -> list[Path]:

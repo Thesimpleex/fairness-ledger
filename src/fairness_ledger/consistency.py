@@ -7,7 +7,11 @@ This module adds *soft* flags to admitted facts, never silently accepting a viol
   practitioners treat as typical (stated below);
 * ``growth_ge_discount``: a terminal growth rate at or above the discount rate used with it
   (the Gordon-growth terminal value is then undefined or negative);
-* ``implied_growth_high``: an implied perpetuity growth rate above the nominal-growth bound.
+* ``implied_growth_high``: an implied perpetuity growth rate above the nominal-growth bound;
+* ``wide_range``: a discount rate range wider than 10 percentage points, a growth range wider
+  than 5, or a multiple or value per share whose upper end is more than four times the lower;
+* ``far_from_offer``: a value per share of the target that lies entirely below a third or above
+  three times the cash offer price of the deal.
 
 It also provides :func:`implied_perpetuity_growth`, the recomputation of the perpetuity growth
 rate implied by an exit multiple, with an explicit timing convention.
@@ -28,6 +32,9 @@ TYPICAL_BOUNDS_PCT = {
 TYPICAL_MULTIPLE_BOUNDS = (1.0, 40.0)
 NOMINAL_GROWTH_BOUND_PCT = 4.0
 PAIRING_DISTANCE = 3000
+WIDE_RANGE_PCT = {"discount_rate": 10.0, "terminal_growth": 5.0, "implied_growth": 5.0}
+WIDE_RANGE_RATIO = 4.0
+OFFER_DISTANCE = 3.0
 
 
 def implied_perpetuity_growth(
@@ -109,8 +116,30 @@ def add_flags(facts: pd.DataFrame) -> pd.DataFrame:
     for idx in out.index[sel & (out["high"] > NOMINAL_GROWTH_BOUND_PCT)]:
         flags[pos[idx]].add("implied_growth_high")
     _flag_growth_vs_discount(out, flags, pos)
+    for name, marked in (("wide_range", _wide(out)), ("far_from_offer", _far_from_offer(out))):
+        for idx in out.index[marked]:
+            flags[pos[idx]].add(name)
     out["flags"] = [";".join(sorted(f)) for f in flags]
     return out
+
+
+def _wide(facts: pd.DataFrame) -> pd.Series:
+    width = facts["high"] - facts["low"]
+    marked = width > facts["field"].map(WIDE_RANGE_PCT).fillna(math.inf)
+    ratio = facts["field"].isin(["exit_multiple", "implied_multiple", "value_per_share"])
+    return marked | (ratio & (width > 0) & (facts["high"] > WIDE_RANGE_RATIO * facts["low"]))
+
+
+def _far_from_offer(facts: pd.DataFrame) -> pd.Series:
+    if "deal_id" not in facts:
+        return pd.Series(False, index=facts.index)
+    offers = facts[facts["field"] == "offer_price"].groupby("deal_id")["low"].agg(["min", "max"])
+    lowest = facts["deal_id"].map(offers["min"])
+    highest = facts["deal_id"].map(offers["max"])
+    target = (facts["field"] == "value_per_share") & (facts["subject"] == "target")
+    below = facts["high"] < lowest / OFFER_DISTANCE
+    above = facts["low"] > highest * OFFER_DISTANCE
+    return target & (below | above)
 
 
 def _flag_growth_vs_discount(

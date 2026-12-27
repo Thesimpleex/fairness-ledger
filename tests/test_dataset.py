@@ -7,7 +7,7 @@ import pytest
 
 from conftest import excerpt_html
 from fairness_ledger import load
-from fairness_ledger.catalog import read_catalog, write_catalog
+from fairness_ledger.catalog import add_symbols, read_catalog, write_catalog
 from fairness_ledger.dataset import COLUMNS, build_dataset, finalize, write_dataset
 from fairness_ledger.deals import Deal, Filing
 from fairness_ledger.document import html_to_document
@@ -86,6 +86,47 @@ def test_every_released_fact_passes_the_span_check(corpus):
 
 def test_finalize_of_empty_frame_has_all_columns():
     assert list(finalize(pd.DataFrame()).columns) == list(COLUMNS)
+
+
+def test_values_on_one_span_get_numbered_identifiers():
+    row = {
+        "deal_id": "d",
+        "accession": "a",
+        "field": "discount_rate",
+        "advisor": "Lazard",
+        "analysis": "dcf",
+        "subject": "target",
+        "metric": "",
+        "valuation_date": "",
+        "snippet": "rates of 9%, 10% and 11%",
+        "filing_date": "2020-01-01",
+        "span_start": 7,
+        "span_end": 27,
+    }
+    frame = pd.DataFrame([{**row, "low": v, "high": v} for v in (9.0, 10.0, 11.0)])
+    for name in COLUMNS:
+        if name not in frame and name not in ("fact_id", "tier", "is_point", "flags", "n_filings"):
+            frame[name] = ""
+    ids = finalize(frame)["fact_id"].tolist()
+    assert ids == ["a:discount_rate:7", "a:discount_rate:7-2", "a:discount_rate:7-3"]
+
+
+def test_symbols_in_the_catalog(tmp_path):
+    text = (
+        '<html><body><p>Acme Widgets, Inc. ("Acme") will merge with Globex. Acme common stock is '
+        "listed on the NYSE under the symbol &#8220;ACME.&#8221;</p></body></html>"
+    )
+    folder = tmp_path / "raw" / "filings" / "0000000003-20-000001"
+    folder.mkdir(parents=True)
+    (folder / "p.htm.gz").write_bytes(gzip.compress(text.encode()))
+    filing = Filing(folder.name, "p.htm", "DEFM14A", "2020-03-01", "3", "Acme Widgets, Inc.")
+    deals = add_symbols([Deal(folder.name, [filing])], tmp_path / "raw", workers=1)
+    write_catalog(deals, tmp_path / "filings.csv")
+    again = read_catalog(tmp_path / "filings.csv")[0].filings[0]
+    assert again == deals[0].filings[0]
+    assert again.symbol == "ACME"
+    doc = html_to_document(folder.name, text.encode())
+    assert doc.text[again.symbol_start : again.symbol_end] == "ACME"
 
 
 def test_load_validates_kind_and_missing_directory(tmp_path):

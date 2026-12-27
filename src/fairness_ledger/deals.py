@@ -30,6 +30,10 @@ class Filing:
     sic_description: str = ""
     tickers: tuple[str, ...] = ()
     current_name: str = ""
+    symbol: str = ""
+    symbol_snippet: str = ""
+    symbol_start: int | None = None
+    symbol_end: int | None = None
 
     @property
     def year(self) -> int:
@@ -38,6 +42,8 @@ class Filing:
     def to_row(self) -> dict[str, Any]:
         row = asdict(self)
         row["tickers"] = ",".join(self.tickers)
+        for key in ("symbol_start", "symbol_end"):
+            row[key] = "" if row[key] is None else row[key]
         return row
 
 
