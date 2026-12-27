@@ -3,25 +3,286 @@
 from __future__ import annotations
 
 import argparse
+import difflib
 import json
 import sys
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from pathlib import Path
+from typing import Any
 
-from rich import box
 from rich.console import Console
 from rich.progress import BarColumn, MofNCompleteColumn, Progress, TextColumn, TimeRemainingColumn
 from rich.table import Table
 from rich.text import Text
 
+from . import __version__
+
 DEFAULT_RAW = "data/raw"
 DEFAULT_RELEASE = "data/release"
 DEFAULT_CATALOG = f"{DEFAULT_RELEASE}/filings.csv"
+REPOSITORY = "https://github.com/Thesimpleex/fairness-ledger"
+STDOUT = "-"
+
+START = f"""\
+fairness-ledger {__version__}
+
+What investment banks disclosed when they valued companies for a merger vote:
+discount rates, growth rates, multiples, values per share and fees from U.S.
+merger proxies, each linked to its sentence in the filing.
+
+Try
+  fairness-ledger football twitter
+      every bank's value per share on one scale, with the cash offer
+  fairness-ledger benchmark discount_rate --value 9.5 --sector software
+      is 9.5% a usual discount rate for a software company?
+  fairness-ledger show whole foods
+      one deal: assumptions of every advisor side by side, with sources
+
+All commands: fairness-ledger --help
+"""
 
 
-def _years(text: str) -> range:
-    first, _, last = text.partition("-")
-    return range(int(first), int(last or first) + 1)
+class CommandError(Exception):
+    """A problem the user can fix; printed as one line, exit code 2."""
+
+
+class NotFound(CommandError):
+    """A lookup without a match; exit code 1, as for ``grep``."""
+
+
+# -- data ------------------------------------------------------------------
+
+
+def _load(args: argparse.Namespace) -> tuple[Any, Any]:
+    from .dataset import load
+
+    return load(args.data_dir), load(args.data_dir, kind="filings")
+
+
+def _years(text: str | None) -> range | None:
+    from .query import parse_years
+
+    return parse_years(text) if text else None
+
+
+def _number(text: str) -> float:
+    try:
+        return float(text.strip().lstrip("$").rstrip("%xX").replace(",", ""))
+    except ValueError:
+        raise argparse.ArgumentTypeError(f"{text!r} is not a number; write 9.5") from None
+
+
+def _emit_json(payload: Any, target: str, console: Console) -> None:
+    text = json.dumps(payload, indent=2, ensure_ascii=False, allow_nan=False) + "\n"
+    if target == STDOUT:
+        sys.stdout.write(text)
+        return
+    path = Path(target)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(text, encoding="utf-8")
+    console.print(f"written to {path}", soft_wrap=True)
+
+
+def _query(args: argparse.Namespace) -> str:
+    """The words of the query; quotation marks around a name are optional."""
+    text = " ".join(args.query).strip()
+    if not text:
+        raise CommandError(f"which deal? for example: fairness-ledger {args.command} twitter")
+    return text
+
+
+def _one_deal(args: argparse.Namespace, facts: Any, filings: Any, console: Console) -> str | None:
+    """The deal a query stands for, or ``None`` after listing several."""
+    from .lookup import find_deals, suggest
+    from .show import render_matches
+
+    query = _query(args)
+    matches = find_deals(query, facts, filings, years=_years(args.year))
+    if not matches:
+        raise NotFound(_no_match(query, suggest(query, filings), args.year))
+    if len(matches) == 1 or args.latest:
+        return matches[0].deal_id
+    out = Console(stderr=True, highlight=False) if args.json == STDOUT else console
+    out.print(
+        f"{len(matches)} deals match {query!r}. Narrow it down with the accession number, "
+        "a longer name, --year or --latest:"
+    )
+    render_matches(out, matches)
+    return None
+
+
+def _no_match(query: str, close: list[str], year: str | None = None) -> str:
+    when = f" filed in {year}" if year else ""
+    hint = f"; close names: {', '.join(close)}" if close else ""
+    more = "" if close else " (the data cover merger proxies, form DEFM14A, filed 2012 to 2025)"
+    return f"no deal matches {query!r}{when}{hint}{more}"
+
+
+# -- commands that work on the released data -------------------------------
+
+
+def _cmd_search(args: argparse.Namespace, console: Console) -> int:
+    from .lookup import find_deals, suggest
+    from .show import render_matches
+
+    query = _query(args)
+    facts, filings = _load(args)
+    matches = find_deals(query, facts, filings, years=_years(args.year), widen=True)
+    if args.json:
+        _emit_json([m.to_dict() for m in matches], args.json, console)
+        return 0 if matches else 1
+    if not matches:
+        raise NotFound(_no_match(query, suggest(query, filings), args.year))
+    render_matches(console, matches, args.limit)
+    return 0
+
+
+def _cmd_show(args: argparse.Namespace, console: Console) -> int:
+    from .show import deal_to_dict, render_deal
+
+    facts, filings = _load(args)
+    deal_id = _one_deal(args, facts, filings, console)
+    if deal_id is None:
+        return 2
+    if args.json:
+        _emit_json(deal_to_dict(facts, filings, deal_id), args.json, console)
+    else:
+        render_deal(console, facts, filings, deal_id, width=args.snippet_width)
+    return 0
+
+
+def _cmd_football(args: argparse.Namespace, console: Console) -> int:
+    from .football import football_field, render_football
+
+    if args.out and Path(args.out).suffix.lower() not in (".svg", ".png", ".pdf"):
+        raise CommandError(f"cannot write {args.out!r}; use a name ending in .svg, .png or .pdf")
+    facts, filings = _load(args)
+    deal_id = _one_deal(args, facts, filings, console)
+    if deal_id is None:
+        return 2
+    field = football_field(facts, filings, deal_id, subject=args.subject, everything=args.all)
+    if args.json:
+        _emit_json(field, args.json, console)
+    if args.out:
+        if not any(r["in_scale"] for r in field["rows"]):
+            raise NotFound(f"no per-share ranges to draw for {field['company']}")
+        _plotting("figures").save_football(field, args.out, args.theme)
+        if args.json != STDOUT:
+            console.print(f"figure written to {args.out}", soft_wrap=True)
+    if not args.json and not args.out:
+        render_football(console, field)
+    return 0
+
+
+def _plotting(module: str) -> Any:
+    """Import a module that needs matplotlib, or say how to get it."""
+    import importlib
+
+    try:
+        return importlib.import_module(f"fairness_ledger.{module}")
+    except ModuleNotFoundError as exc:
+        if (exc.name or "").split(".")[0] != "matplotlib":
+            raise
+        raise CommandError(
+            "figures need matplotlib (the extra 'plot'), which is not installed; "
+            "run: python -m pip install matplotlib"
+        ) from None
+
+
+def _cmd_benchmark(args: argparse.Namespace, console: Console) -> int:
+    from .benchmark import benchmark, render_benchmark
+
+    facts, _ = _load(args)
+    result = benchmark(
+        facts,
+        args.field,
+        args.value,
+        years=_years(args.years),
+        sic=args.sic,
+        sector=args.sector,
+        advisor=args.advisor,
+        analysis=args.analysis,
+        subject=args.subject,
+        metric=args.metric,
+    )
+    if args.json:
+        _emit_json(result, args.json, console)
+    else:
+        render_benchmark(console, result)
+    return 0 if result["n_deals"] else 1
+
+
+def _cmd_export(args: argparse.Namespace, console: Console) -> int:
+    from .links import add_links
+    from .query import check_export_name, filter_facts, write_table
+
+    if args.out != STDOUT:
+        check_export_name(args.out)
+    facts, filings = _load(args)
+    rows = filter_facts(
+        facts,
+        fields=args.field,
+        years=_years(args.years),
+        sic=args.sic,
+        sector=args.sector,
+        advisor=args.advisor,
+        analysis=args.analysis,
+        subject=args.subject,
+        metric=args.metric,
+    )
+    if rows.empty:
+        raise NotFound("no fact passes these filters; nothing was written")
+    rows = add_links(rows, filings)
+    if args.out == STDOUT:
+        rows.to_csv(sys.stdout, index=False)
+        return 0
+    path = write_table(rows, args.out)
+    console.print(
+        f"{len(rows):,} facts from {rows['deal_id'].nunique():,} deals written to {path}",
+        soft_wrap=True,
+    )
+    return 0
+
+
+def _cmd_cite(args: argparse.Namespace, console: Console) -> int:
+    from .show import cite_fact, render_citation
+
+    facts, filings = _load(args)
+    try:
+        fact = cite_fact(facts, filings, args.fact_id)
+    except KeyError:
+        raise NotFound(_no_fact(args.fact_id, list(facts["fact_id"]))) from None
+    if args.json:
+        _emit_json(fact, args.json, console)
+    else:
+        render_citation(console, fact)
+    return 0
+
+
+def _no_fact(fact_id: str, known: list[str]) -> str:
+    accession = fact_id.split(":")[0]
+    same = [k for k in known if k.startswith(f"{accession}:")]
+    close = difflib.get_close_matches(fact_id, same, n=1, cutoff=0.0)
+    if close:
+        return f"no fact {fact_id!r}; did you mean {close[0]!r}?"
+    return (
+        f"no fact {fact_id!r}; an id looks like 0001193125-22-202163:discount_rate:12345 "
+        "and stands under each source in `fairness-ledger show <deal>`"
+    )
+
+
+def _cmd_report(args: argparse.Namespace, console: Console) -> int:
+    from .dataset import default_data_dir
+
+    report = _plotting("report")
+    facts, filings = _load(args)
+    data_dir = Path(args.data_dir) if args.data_dir else default_data_dir()
+    path = report.write_report(facts, filings, args.out, dgs10_path=data_dir / "dgs10.csv")
+    console.print(f"report written to {path}", soft_wrap=True)
+    return 0
+
+
+# -- commands that rebuild or check the data -------------------------------
 
 
 def _progress(console: Console) -> Progress:
@@ -35,13 +296,21 @@ def _progress(console: Console) -> Progress:
     )
 
 
+def _need(path: Path, what: str, remedy: str) -> None:
+    if not path.exists():
+        raise CommandError(f"{what} not found at {path}; {remedy}")
+
+
 def _cmd_fetch(args: argparse.Namespace, console: Console) -> int:
+    from rich.progress import TaskID
+
     from .catalog import build_catalog, write_catalog
     from .edgar import DEFAULT_QUERIES, SecClient
 
+    years = _years(args.years) or range(2012, 2026)
     client = SecClient(args.raw_dir)
     with _progress(console) as bar:
-        tasks: dict[str, int] = {}
+        tasks: dict[str, TaskID] = {}
 
         def progress(stage: str, done: int, total: int) -> None:
             key = stage.split(" ")[0]
@@ -51,7 +320,7 @@ def _cmd_fetch(args: argparse.Namespace, console: Console) -> int:
 
         deals = build_catalog(
             client,
-            _years(args.years),
+            years,
             queries=args.query or DEFAULT_QUERIES,
             download=not args.no_download,
             workers=args.workers,
@@ -67,6 +336,8 @@ def _cmd_extract(args: argparse.Namespace, console: Console) -> int:
     from .catalog import read_catalog
     from .dataset import build_dataset, write_dataset
 
+    _need(Path(args.catalog), "filing catalog", "run `fairness-ledger fetch` first")
+    _need(Path(args.raw_dir) / "filings", "cached filings", "run `fairness-ledger fetch` first")
     deals = read_catalog(args.catalog)
     with _progress(console) as bar:
         task = bar.add_task("extracting", total=sum(len(d.filings) for d in deals))
@@ -93,135 +364,382 @@ def _cmd_extract(args: argparse.Namespace, console: Console) -> int:
 
 
 def _cmd_verify(args: argparse.Namespace, console: Console) -> int:
-    from .dataset import load
     from .verify import verify_dataset
 
-    frame = load(args.data_dir)
-    report = verify_dataset(frame, args.raw_dir, limit=args.limit)
-    table = Table(box=box.SIMPLE_HEAD, header_style="bold")
-    table.add_column("check")
-    table.add_column("facts", justify="right")
-    table.add_row("facts checked", f"{report.checked:,}")
-    table.add_row("provenance verified", f"{report.verified:,}")
-    table.add_row("filings missing from cache", f"{report.missing_filings:,}")
-    table.add_row("text hash mismatch", f"{report.hash_mismatch:,}")
-    table.add_row("span / value mismatch", f"{report.span_mismatch:,}")
-    console.print(table)
+    _need(
+        Path(args.raw_dir) / "filings",
+        "cached filings",
+        "verify compares the data with the filings that `fairness-ledger fetch` downloads "
+        "(to check one value by eye: fairness-ledger cite <fact_id>)",
+    )
+    facts, _ = _load(args)
+    report = verify_dataset(facts, args.raw_dir, limit=args.limit)
+    grid = Table.grid(padding=(0, 3))
+    grid.add_column()
+    grid.add_column(justify="right")
+    for label, count in (
+        ("facts checked", report.checked),
+        ("provenance verified", report.verified),
+        ("filings missing from cache", report.missing_filings),
+        ("text hash mismatch", report.hash_mismatch),
+        ("span or value mismatch", report.span_mismatch),
+    ):
+        grid.add_row(label, f"{count:,}")
+    console.print(grid)
     return 0 if report.ok else 1
-
-
-def _cmd_show(args: argparse.Namespace, console: Console) -> int:
-    from .dataset import load
-    from .show import find_deal, render_deal
-
-    facts = load(args.data_dir)
-    filings = load(args.data_dir, kind="filings")
-    deal_id = find_deal(filings, args.query, facts)
-    if deal_id is None:
-        console.print(f"[red]no deal matches {args.query!r}[/red]")
-        return 1
-    render_deal(console, facts, filings, deal_id, width=args.snippet_width)
-    return 0
-
-
-def _cmd_report(args: argparse.Namespace, console: Console) -> int:
-    from .dataset import load
-    from .report import write_report
-
-    path = write_report(load(args.data_dir), load(args.data_dir, kind="filings"), args.out)
-    console.print(f"report written to {path}")
-    return 0
 
 
 def _cmd_evaluate(args: argparse.Namespace, console: Console) -> int:
     from .evaluation import run_split
 
-    try:
-        run = run_split(Path(args.root), args.split)
-    except RuntimeError as exc:
-        console.print(f"[red]{exc}[/red]")
-        return 2
-    res = run.result
+    root = Path(args.root)
+    _need(
+        root / "gold" / "manifest.json",
+        "annotated filings",
+        f"evaluate works in a clone of the repository (git clone {REPOSITORY}) "
+        "after `fairness-ledger fetch`; --root names the clone",
+    )
+    _need(root / DEFAULT_RAW / "filings", "cached filings", "run `fairness-ledger fetch` first")
+    res = run_split(root, args.split).result
     console.print(
         Text(
-            f"{args.split}: {res['n_filings']} filings, {res['n_gold']} gold facts, "
-            f"{res['n_predicted']} predicted",
-            style="dim",
+            f"{args.split}: {res['n_filings']} filings, {res['n_gold']} annotated facts, "
+            f"{res['n_predicted']} extracted",
+            "dim",
         )
     )
-    table = Table(box=box.SIMPLE_HEAD, header_style="bold")
-    for col in ("field", "TP", "FP", "FN", "precision", "recall"):
-        table.add_column(col, justify="right" if col != "field" else "left")
+    grid = Table.grid(padding=(0, 3))
+    columns = ("field", "correct", "restated", "wrong", "missed", "precision", "recall")
+    for col in columns:
+        grid.add_column(justify="left" if col == "field" else "right")
+    grid.add_row(*[Text(c, "bold") for c in columns])
     for name, s in sorted(res["by_field"].items()):
-        table.add_row(
-            name,
-            str(s["tp"]),
-            str(s["fp"]),
-            str(s["fn"]),
-            f"{100 * s['precision']:.1f}%",
-            f"{100 * s['recall']:.1f}%",
-        )
-    console.print(table)
+        shares = ["n/a" if s[k] != s[k] else f"{100 * s[k]:.1f}%" for k in ("precision", "recall")]
+        counts = [str(s.get(k, 0)) for k in ("tp", "restated", "fp", "fn")]
+        grid.add_row(name, *counts, *shares)
+    console.print(grid)
     return 0
 
 
+# -- parser ----------------------------------------------------------------
+
+
+class _Parser(argparse.ArgumentParser):
+    """Errors in one line on stderr, without the usage block."""
+
+    def error(self, message: str) -> Any:
+        self.exit(2, f"error: {message} (see {self.prog} --help)\n")
+
+    def _check_value(self, action: argparse.Action, value: Any) -> None:
+        if action.dest == "command" and value not in (action.choices or ()):
+            known = list(action.choices or ())
+            close = difflib.get_close_matches(str(value), known, n=1, cutoff=0.5)
+            hint = f"did you mean {close[0]!r}?" if close else f"commands: {', '.join(known)}"
+            raise argparse.ArgumentError(None, f"unknown command {value!r}; {hint}")
+        super()._check_value(action, value)
+
+
+Handler = Callable[[argparse.Namespace, Console], int]
+
+
 def build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(
+    parser = _Parser(
         prog="fairness-ledger",
-        description="Provenance-linked dataset of valuation work disclosed in merger proxies.",
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+        usage="fairness-ledger <command> [options]",
+        description=(
+            "Valuation assumptions and results that investment banks disclosed in U.S. merger\n"
+            "proxies (SEC form DEFM14A), each linked to its sentence in the filing."
+        ),
+        epilog=(
+            "These work directly after installation: search, show, football, benchmark,\n"
+            "export, cite, report. The commands fetch, extract, verify and evaluate rebuild or\n"
+            f"check the data; run them in a clone of {REPOSITORY}.\n\n"
+            "Exit codes: 0 done, 1 nothing found or check failed, 2 unclear or invalid input.\n"
+            "Help on one command, with examples: fairness-ledger <command> --help"
+        ),
     )
-    sub = parser.add_subparsers(dest="command", required=True)
-
-    fetch = sub.add_parser("fetch", help="discover DEFM14A filings and cache them (SEC EDGAR)")
-    fetch.add_argument("--years", default="2012-2025", help="filing years, e.g. 2012-2025")
-    fetch.add_argument(
-        "--query", action="append", help="full-text query (repeatable; default: built-in set)"
+    parser.add_argument("--version", action="version", version=f"fairness-ledger {__version__}")
+    sub = parser.add_subparsers(
+        dest="command", metavar="<command>", title="commands", prog="fairness-ledger"
     )
-    fetch.add_argument("--raw-dir", default=DEFAULT_RAW)
-    fetch.add_argument("--catalog", default=DEFAULT_CATALOG)
-    fetch.add_argument("--workers", type=int, default=4)
-    fetch.add_argument("--no-download", action="store_true", help="only build the catalog")
-    fetch.set_defaults(func=_cmd_fetch)
 
-    extract = sub.add_parser("extract", help="extract facts from cached filings")
-    extract.add_argument("--catalog", default=DEFAULT_CATALOG)
-    extract.add_argument("--raw-dir", default=DEFAULT_RAW)
-    extract.add_argument("--out", default=DEFAULT_RELEASE)
-    extract.add_argument("--workers", type=int, default=None)
-    extract.set_defaults(func=_cmd_extract)
+    def command(
+        name: str, func: Handler, summary: str, description: str, examples: Sequence[str]
+    ) -> argparse.ArgumentParser:
+        p = sub.add_parser(
+            name,
+            help=summary,
+            description=description,
+            epilog="examples:\n" + "\n".join(f"  fairness-ledger {e}" for e in examples),
+            formatter_class=argparse.RawDescriptionHelpFormatter,
+        )
+        p.set_defaults(func=func)
+        return p
 
-    show = sub.add_parser("show", help="side-by-side analyses of one deal, with sources")
-    show.add_argument("query", help="accession number, ticker or company name fragment")
-    show.add_argument("--data-dir", default=DEFAULT_RELEASE)
-    show.add_argument("--snippet-width", type=int, default=64)
-    show.set_defaults(func=_cmd_show)
+    def data_options(p: argparse.ArgumentParser, as_json: bool = True) -> None:
+        if as_json:
+            p.add_argument(
+                "--json",
+                nargs="?",
+                const=STDOUT,
+                metavar="FILE",
+                help="machine-readable output, to stdout or to FILE",
+            )
+        p.add_argument(
+            "--data-dir",
+            metavar="DIR",
+            help="directory with facts.parquet and filings.csv (default: the installed data)",
+        )
 
-    report = sub.add_parser("report", help="self-contained HTML market-practice report")
-    report.add_argument("--data-dir", default=DEFAULT_RELEASE)
-    report.add_argument("--out", default="docs/report.html")
-    report.set_defaults(func=_cmd_report)
+    def deal_options(p: argparse.ArgumentParser) -> None:
+        p.add_argument(
+            "query",
+            nargs="*",
+            metavar="deal",
+            help="company name, trading symbol or accession number",
+        )
+        p.add_argument("--year", metavar="YEARS", help="filing year or range, e.g. 2018")
+        p.add_argument("--latest", action="store_true", help="newest deal if several match")
 
-    verify = sub.add_parser("verify", help="re-check every fact's span against the cached filing")
-    verify.add_argument("--data-dir", default=DEFAULT_RELEASE)
-    verify.add_argument("--raw-dir", default=DEFAULT_RAW)
-    verify.add_argument("--limit", type=int, default=None, help="check only the first N facts")
-    verify.set_defaults(func=_cmd_verify)
+    def filter_options(
+        p: argparse.ArgumentParser, analysis: str | None, subject: str | None
+    ) -> None:
+        p.add_argument("--years", metavar="YEARS", help="filing years: 2024 or 2022-2025")
+        industry = p.add_mutually_exclusive_group()
+        industry.add_argument("--sector", help="industry by name, e.g. software (list below)")
+        industry.add_argument("--sic", metavar="CODE", help="SIC code or its first digits: 737")
+        p.add_argument("--advisor", metavar="NAME", help="one bank, e.g. goldman")
+        p.add_argument(
+            "--analysis",
+            default=analysis,
+            metavar="CODE",
+            help="dcf, ddm, pv_future_price, nav, comps, precedents, ..."
+            + (f" (default: {analysis})" if analysis else ""),
+        )
+        p.add_argument(
+            "--subject",
+            default=subject,
+            metavar="WHO",
+            help="target, acquirer, pro_forma or unspecified"
+            + (f" (default: {subject})" if subject else ""),
+        )
+        p.add_argument("--metric", help="metric of a multiple: EBITDA, P/E, revenue, ...")
 
-    evaluate = sub.add_parser("evaluate", help="score the extractor on the gold set")
-    evaluate.add_argument("split", choices=["dev", "holdout"])
-    evaluate.add_argument("--root", default=".", help="repository root (with gold/ and data/)")
-    evaluate.set_defaults(func=_cmd_evaluate)
+    from .query import FIELDS, SECTORS, sector_label
+
+    sector_list = "sectors:\n" + "\n".join(f"  {sector_label(s)}" for s in SECTORS)
+
+    p = command(
+        "search",
+        _cmd_search,
+        "list deals by company name, symbol or accession number",
+        "List every deal that matches: date, company, symbol, accession number, advisors and\n"
+        "number of extracted facts. Case, punctuation and legal suffixes do not matter.",
+        ["search whole foods", "search energy --year 2024"],
+    )
+    p.add_argument("query", metavar="text", nargs="*", help="name, symbol or accession number")
+    p.add_argument("--year", metavar="YEARS", help="filing year or range, e.g. 2022-2024")
+    p.add_argument("--limit", type=int, default=25, help="deals to list, 0 for all (default: 25)")
+    data_options(p)
+
+    p = command(
+        "show",
+        _cmd_show,
+        "one deal: every advisor's analyses side by side, with sources",
+        "Show the assumptions and results of every advisor of a deal, its fees, the sentence\n"
+        "each row comes from (a link in terminals that support it) and the filing.",
+        ["show twitter", "show whole foods", "show 0001193125-22-202163 --json"],
+    )
+    deal_options(p)
+    p.add_argument("--snippet-width", type=int, metavar="N", help="length of the quoted sentences")
+    data_options(p)
+
+    p = command(
+        "football",
+        _cmd_football,
+        "football field: per-share ranges of a deal on one scale, with the offer",
+        "Draw every advisor's range of values per share by analysis on one dollar scale, with\n"
+        "the cash offer as a line. Ranges that are left out are listed below the chart.",
+        [
+            "football twitter",
+            "football twitter --out twitter.svg",
+            "football twitter --json",
+        ],
+    )
+    deal_options(p)
+    p.add_argument(
+        "--subject",
+        default="target",
+        choices=["target", "acquirer", "pro_forma", "unspecified"],
+        help="whose shares (default: target)",
+    )
+    p.add_argument(
+        "--all",
+        action="store_true",
+        help="include preliminary ranges from the background section and earlier proxies",
+    )
+    p.add_argument("--out", metavar="FILE", help="write a figure: .svg, .png or .pdf (matplotlib)")
+    p.add_argument("--theme", choices=["light", "dark"], default="light", help="figure colours")
+    data_options(p)
+
+    p = command(
+        "benchmark",
+        _cmd_benchmark,
+        "where an assumption lies among comparable deals",
+        "Distribution of an assumption over deals: median, quartiles, 10th and 90th percentile,\n"
+        "a histogram, and the percentile of --value. Each deal counts once, with the median\n"
+        "midpoint of the ranges its named advisors state. Financial companies (SIC 60 to 67) are\n"
+        "left out unless --sector or --sic asks for them.",
+        [
+            "benchmark discount_rate --value 9.5 --sector software --years 2022-2025",
+            "benchmark terminal_growth --advisor goldman",
+            "benchmark exit_multiple --metric EBITDA --sic 737",
+        ],
+    )
+    p.epilog = f"{p.epilog}\n\n{sector_list}"
+    p.add_argument(
+        "field",
+        help="discount_rate, terminal_growth, exit_multiple, implied_growth or implied_multiple",
+    )
+    p.add_argument("--value", type=_number, metavar="X", help="value to place, e.g. 9.5")
+    filter_options(p, "dcf", "target")
+    data_options(p)
+
+    p = command(
+        "export",
+        _cmd_export,
+        "write selected facts with links to CSV, Parquet or JSON",
+        "Write the facts that pass the filters, one row per fact, with the link to the\n"
+        "sentence in the column source_url. The columns are described in docs/data.md.",
+        [
+            "export --field discount_rate --years 2022-2025 --out rates.csv",
+            "export --field fee_total --advisor lazard --out fees.parquet",
+        ],
+    )
+    p.epilog = f"{p.epilog}\n\n{sector_list}"
+    p.add_argument(
+        "--field",
+        action="append",
+        metavar="NAME",
+        help=f"repeatable: {', '.join(FIELDS)} (default: all)",
+    )
+    filter_options(p, None, None)
+    p.add_argument(
+        "--out", required=True, metavar="FILE", help=".csv, .parquet or .json; - for CSV on stdout"
+    )
+    data_options(p, as_json=False)
+
+    p = command(
+        "cite",
+        _cmd_cite,
+        "one fact: value, sentence, filing, link, citation line",
+        "Show where a value comes from. The id of a fact stands under each source in `show`,\n"
+        "in `football --json` and in the column fact_id of an export.",
+        ["cite 0001193125-22-202163:discount_rate:410123"],
+    )
+    p.add_argument("fact_id")
+    data_options(p)
+
+    p = command(
+        "report",
+        _cmd_report,
+        "market practice as one HTML page (needs matplotlib)",
+        "Write a self-contained HTML page: market practice by year, sector and advisor, how far\n"
+        "banks disagree, an example deal, and links to the sources.",
+        ["report --out report.html"],
+    )
+    p.add_argument("--out", default="fairness-ledger-report.html", metavar="FILE")
+    data_options(p, as_json=False)
+
+    p = command(
+        "fetch",
+        _cmd_fetch,
+        "clone only: find proxies on SEC EDGAR and download them",
+        "Discover DEFM14A filings with EDGAR full-text search and cache them (about 1.2 GB for\n"
+        "2012 to 2025). The SEC asks automated clients to identify themselves: set\n"
+        "SEC_USER_AGENT to a name and an e-mail address first. Writes to data/ in the working\n"
+        "directory; meant for a clone of the repository.",
+        ["fetch --years 2012-2025"],
+    )
+    p.add_argument("--years", default="2012-2025", help="filing years (default: 2012-2025)")
+    p.add_argument("--query", action="append", help="full-text query (repeatable)")
+    p.add_argument("--raw-dir", default=DEFAULT_RAW, metavar="DIR")
+    p.add_argument("--catalog", default=DEFAULT_CATALOG, metavar="FILE")
+    p.add_argument("--workers", type=int, default=4)
+    p.add_argument("--no-download", action="store_true", help="only build the catalog")
+
+    p = command(
+        "extract",
+        _cmd_extract,
+        "clone only: extract facts from the downloaded proxies",
+        "Extract the facts from the cached filings and write the dataset. Needs the filings that\n"
+        "`fetch` downloads; meant for a clone of the repository.",
+        ["extract --workers 4"],
+    )
+    p.add_argument("--catalog", default=DEFAULT_CATALOG, metavar="FILE")
+    p.add_argument("--raw-dir", default=DEFAULT_RAW, metavar="DIR")
+    p.add_argument("--out", default=DEFAULT_RELEASE, metavar="DIR")
+    p.add_argument("--workers", type=int, default=None)
+
+    p = command(
+        "verify",
+        _cmd_verify,
+        "clone only: check every fact against the downloaded proxies",
+        "Rebuild the text of each cached filing and check that every value stands where the\n"
+        "dataset says. Needs the filings that `fetch` downloads; meant for a clone.",
+        ["verify --limit 500"],
+    )
+    p.add_argument("--raw-dir", default=DEFAULT_RAW, metavar="DIR")
+    p.add_argument("--limit", type=int, default=None, help="check only the first N facts")
+    data_options(p, as_json=False)
+
+    p = command(
+        "evaluate",
+        _cmd_evaluate,
+        "clone only: precision and recall on annotated proxies",
+        "Score the extractor against hand-annotated filings. Needs the directory gold/ of the\n"
+        "repository and the filings that `fetch` downloads.",
+        ["evaluate dev"],
+    )
+    p.add_argument("split", help="dev, dev2 or holdout2")
+    p.add_argument("--root", default=".", metavar="DIR", help="the clone (default: here)")
     return parser
 
 
+def _separate_json(argv: Sequence[str]) -> list[str]:
+    """``show --json twitter``: only ``-`` or a name ending in .json is the target of --json."""
+    out: list[str] = []
+    for i, word in enumerate(argv):
+        following = argv[i + 1] if i + 1 < len(argv) else ""
+        takes = following == STDOUT or following.lower().endswith(".json")
+        out.append(f"--json={STDOUT}" if word == "--json" and not takes else word)
+    return out
+
+
 def main(argv: Sequence[str] | None = None) -> int:
-    args = build_parser().parse_args(argv)
+    args = build_parser().parse_args(_separate_json(sys.argv[1:] if argv is None else argv))
+    if args.command is None:
+        sys.stdout.write(START)
+        return 0
     console = Console(highlight=False)
     try:
         return int(args.func(args, console))
-    except (RuntimeError, FileNotFoundError) as exc:
-        console.print(f"[red]error:[/red] {exc}")
-        return 1
+    except NotFound as exc:
+        return _fail(str(exc), 1)
+    except (CommandError, ValueError, RuntimeError) as exc:
+        return _fail(str(exc), 2)
+    except FileNotFoundError as exc:
+        return _fail(f"{exc.filename} not found" if exc.filename else str(exc), 2)
+    except OSError as exc:
+        return _fail(f"{exc.filename}: {exc.strerror}" if exc.filename else str(exc), 2)
+
+
+def _fail(message: str, code: int) -> int:
+    Console(stderr=True, highlight=False).print(
+        Text("error: ", "red").append(message, "default"), soft_wrap=True
+    )
+    return code
 
 
 if __name__ == "__main__":
