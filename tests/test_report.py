@@ -1,6 +1,8 @@
 from __future__ import annotations
 
+import json
 from html.parser import HTMLParser
+from pathlib import Path
 
 import pytest
 
@@ -90,6 +92,15 @@ def test_sector_rows_equal_the_benchmark_command(page, data):
     assert all(r["discount_rate"]["n_deals"] >= MIN_DEALS for r in rows)
     medians = [r["discount_rate"]["median"] for r in rows]
     assert medians == sorted(medians)
+
+
+def test_interval_equals_the_published_results(page):
+    root = Path(__file__).resolve().parents[1]
+    results = json.loads((root / "docs" / "results.json").read_text())
+    low, high = results["analyses"]["market_practice"]["pass_through"]["pooled"][
+        "ci_95_year_block_bootstrap"
+    ]
+    assert f"95% interval {low:.2f} to {high:.2f}" in " ".join(page.text.split())
 
 
 def test_advisor_table_counts_deals_by_hand(data):

@@ -5,8 +5,8 @@ The dataset has two tables. They are installed with the package and stand in `da
 ```python
 import fairness_ledger
 
-facts = fairness_ledger.load()                  # one row per extracted value
-facts = fairness_ledger.load(links=True)        # plus the column source_url
+facts = fairness_ledger.load()  # one row per extracted value
+facts = fairness_ledger.load(links=True)  # plus the column source_url
 filings = fairness_ledger.load(kind="filings")  # one row per merger proxy
 ```
 

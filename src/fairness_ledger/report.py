@@ -36,6 +36,8 @@ from .links import filing_url
 from .market import load_dgs10
 from .query import SECTORS, sector_title
 
+#: seed and draws of scripts/run_analyses.py, so that the intervals equal docs/results.json
+RESULTS_SEED, RESULTS_DRAWS = 20261004, 2000
 EXAMPLE_DEAL = "0001193125-22-202163"  # Twitter, Inc., proxy of 26 July 2022
 
 CSS = """
@@ -217,13 +219,13 @@ def write_report(
     filings: pd.DataFrame,
     out: str | Path = "fairness-ledger-report.html",
     dgs10_path: str | Path | None = None,
-    seed: int = 0,
+    seed: int = RESULTS_SEED,
     example_deal: str = EXAMPLE_DEAL,
 ) -> Path:
     """Write the report and return its path."""
     path = Path(dgs10_path) if dgs10_path else default_data_dir() / "dgs10.csv"
-    market = market_practice(facts, load_dgs10(path), draws=1000, seed=seed)
-    disagreement = bank_disagreement(facts, draws=500, seed=seed)["discount_rate"]
+    market = market_practice(facts, load_dgs10(path), draws=RESULTS_DRAWS, seed=seed)
+    disagreement = bank_disagreement(facts, draws=RESULTS_DRAWS, seed=seed)["discount_rate"]
     implied = implied_growth_check(facts)
     by_year = market["_by_year"]
     slope = market["pass_through"]["pooled"]
