@@ -25,7 +25,7 @@ One row per value or range that a filing states. A statement that recurs in an a
 - `sic`: SIC code from the SEC submissions record.
 - `filing_date`: Filing date (ISO).
 - `year`: Filing year.
-- `field`: discount_rate, terminal_growth, exit_multiple, implied_growth (perpetuity growth implied by an exit multiple), implied_multiple (terminal multiple implied by a perpetuity growth rate), value_per_share (implied equity value per share of a valuation analysis; see analysis), offer_price (cash per share), fee_total, fee_opinion, fee_contingent.
+- `field`: discount_rate, terminal_growth, exit_multiple, implied_growth (perpetuity growth implied by an exit multiple), implied_multiple (terminal multiple implied by a perpetuity growth rate), value_per_share (implied value per share of a DCF-type analysis), offer_price (cash per share), fee_total, fee_opinion, fee_contingent.
 - `low`: Lower end of the stated range (equal to ``high`` for a point value).
 - `high`: Upper end of the stated range.
 - `unit`: pct (percent), x (multiple), usd (dollars per share) or usd_million.
@@ -33,11 +33,10 @@ One row per value or range that a filing states. A statement that recurs in an a
 - `is_point`: True if the filing states a single value.
 - `advisor`: Financial advisor performing the analysis (lexicon) or 'unattributed'.
 - `subject`: target, acquirer, pro_forma or unspecified (relative to the transaction).
-- `analysis`: dcf, ddm, pv_future_price, nav, comps (selected public companies), precedents (selected transactions), premiums (premiums paid), lbo, sotp (sum of the parts), other; empty for fees and the offer price.
+- `analysis`: dcf, ddm, pv_future_price, nav, other (valuation parameters only).
 - `region`: Section of the proxy: opinion, background or context.
 - `metric`: Metric of an exit multiple: EBITDA, P/E, book value, FCF, ... (if stated).
 - `valuation_date`: Discounting date stated in the same sentence (ISO), if any.
-- `layout`: sentence or table: where in the filing the value stands.
 - `flags`: Semicolon-separated soft consistency flags (see docs/methodology.md).
 - `n_filings`: Number of filings of the deal that contain the same statement.
 - `span_start`: Start of the value phrase in the normalised filing text.
