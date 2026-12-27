@@ -12,6 +12,8 @@ from fairness_ledger.analyses import (
     block_bootstrap_slope,
     implied_growth_check,
     market_practice,
+    offer_positions,
+    offer_vs_ranges,
     pairwise_differences,
     strip_private,
 )
@@ -154,3 +156,73 @@ def test_yield_lookup_uses_last_observation_on_or_before(tmp_path):
 def test_strip_private_removes_frames_and_nan():
     tree = {"a": 1.0, "_f": pd.DataFrame(), "b": {"c": math.nan, "_g": 3}, "d": [{"_h": 1, "e": 2}]}
     assert strip_private(tree) == {"a": 1.0, "b": {"c": None}, "d": [{"e": 2}]}
+
+
+def offer_case(deal, offer, *ranges):
+    rows = [fact(deal, "offer_price", offer, offer, advisor="", subject="", analysis="")]
+    for analysis, low, high, *advisor in ranges:
+        rows.append(
+            fact(
+                deal,
+                "value_per_share",
+                low,
+                high,
+                analysis=analysis,
+                advisor=(advisor or ["Lazard"])[0],
+            )
+        )
+    return [{**r, "region": "opinion"} for r in rows]
+
+
+def test_offer_against_the_range_of_each_analysis():
+    rows = [
+        *offer_case("below", 10.0, ("dcf", 12.0, 15.0), ("comps", 9.0, 11.0)),
+        *offer_case("edge", 12.0, ("dcf", 12.0, 15.0)),
+        # two advisors: medians 11 and 14, so 14.5 lies above although one range contains it
+        *offer_case("two", 14.5, ("dcf", 10.0, 13.0), ("dcf", 12.0, 15.0, "Evercore")),
+        # the same range stated again counts once
+        *offer_case("again", 9.0, ("precedents", 8.0, 10.0), ("precedents", 8.0, 10.0)),
+        # no single offer, a point value, an unnamed advisor
+        *offer_case("raised", 20.0, ("dcf", 18.0, 22.0)),
+        *offer_case("raised", 21.0),
+        *offer_case("point", 20.0, ("dcf", 18.0, 18.0)),
+        *offer_case("unnamed", 20.0, ("dcf", 18.0, 22.0, "unattributed")),
+    ]
+    facts = pd.DataFrame(rows)
+    table = offer_positions(facts).set_index(["deal_id", "analysis"])["position"].to_dict()
+    assert table == {
+        ("below", "dcf"): "below",
+        ("below", "comps"): "inside",
+        ("edge", "dcf"): "inside",
+        ("two", "dcf"): "above",
+        ("again", "precedents"): "inside",
+    }
+    result = offer_vs_ranges(facts, draws=200, seed=1)
+    assert result["n_deals_with_cash_offer"] == 7
+    assert result["n_deals_with_several_offers_excluded"] == 1
+    dcf = result["by_analysis"]["dcf"]
+    assert dcf["n_deals"] == 3
+    assert [dcf[k]["n"] for k in ("below", "inside", "above")] == [1, 1, 1]
+    assert result["single_range"]["dcf"]["n_deals"] == 2
+    assert result["all_three"]["dcf"]["n_deals"] == 0
+
+
+def test_offer_shares_and_intervals_against_a_plain_loop():
+    rng = np.random.default_rng(5)
+    rows = []
+    for i in range(60):
+        low = float(rng.uniform(8, 12))
+        rows += offer_case(f"d{i}", float(rng.uniform(7, 16)), ("dcf", low, low + 3.0))
+    facts = pd.DataFrame(rows)
+    result = offer_vs_ranges(facts, draws=3000, seed=2)["by_analysis"]["dcf"]
+    inside = []
+    for deal in facts["deal_id"].unique():
+        sub = facts[facts["deal_id"] == deal]
+        offer = sub.loc[sub["field"] == "offer_price", "low"].iloc[0]
+        value = sub[sub["field"] == "value_per_share"].iloc[0]
+        inside.append(value["low"] <= offer <= value["high"])
+    assert result["inside"]["n"] == sum(inside)
+    shares = sorted(np.mean(rng.choice(inside, size=60)) for _ in range(3000))
+    assert result["inside"]["ci_95"][0] == pytest.approx(shares[75], abs=0.03)
+    assert result["inside"]["ci_95"][1] == pytest.approx(shares[2924], abs=0.03)
+    assert sum(result[k]["share"] for k in ("below", "inside", "above")) == pytest.approx(1.0)

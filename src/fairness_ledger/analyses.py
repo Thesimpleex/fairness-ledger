@@ -1,15 +1,17 @@
 """Descriptive analyses of the extracted dataset.
 
-Three questions, all descriptive and none causal:
+Four questions, all descriptive and none causal:
 
 * how far apart are two advisors' discount rates and terminal growth rates when they value
   the same target in the same proxy (:func:`bank_disagreement`);
 * how often do exit-multiple DCFs imply perpetual growth above a nominal-growth bound
   (:func:`implied_growth_check`);
 * how do disclosed discount rates and terminal growth move with the ten-year Treasury yield
-  (:func:`market_practice`).
+  (:func:`market_practice`);
+* where does a cash offer lie relative to the value ranges in the advisors' opinions
+  (:func:`offer_vs_ranges`).
 
-Unit of observation: ``(filing, advisor, subject)`` for the first two, the deal for the third.
+Unit of observation: ``(filing, advisor, subject)`` for the first two, the deal for the others.
 """
 
 from __future__ import annotations
@@ -302,6 +304,98 @@ def market_practice(
     out["_by_year"] = by_year
     out["_deals"] = frame
     return out
+
+
+RANGE_ANALYSES = ("dcf", "comps", "precedents")
+POSITIONS = ("below", "inside", "above")
+
+
+def offer_positions(facts: pd.DataFrame) -> pd.DataFrame:
+    """One row per deal and analysis type: the cash offer against the advisors' value range.
+
+    Included are deals with exactly one cash offer price and at least one per-share range for
+    the target from the opinion section, attributed to a named advisor. Point values are left
+    out, equal ranges of one advisor count once. If a deal has several ranges of one analysis
+    type (two advisors, two sets of projections), its range runs from the median lower end to
+    the median upper end.
+    """
+    offers = facts[facts["field"] == "offer_price"].drop_duplicates(["deal_id", "low"])
+    single = offers.groupby("deal_id")["low"].agg(["size", "first"])
+    price = single.loc[single["size"] == 1, "first"].rename("offer")
+    ranges = facts[
+        (facts["field"] == "value_per_share")
+        & (facts["subject"] == "target")
+        & (facts["region"] == "opinion")
+        & facts["analysis"].isin(RANGE_ANALYSES)
+        & (facts["advisor"] != "unattributed")
+        & (facts["low"] < facts["high"])
+    ].drop_duplicates(["deal_id", "analysis", "advisor", "low", "high"])
+    grouped = (
+        ranges.groupby(["deal_id", "analysis"])
+        .agg(low=("low", "median"), high=("high", "median"), n_ranges=("low", "size"))
+        .reset_index()
+    )
+    out = grouped.merge(price, left_on="deal_id", right_index=True, how="inner")
+    out["position"] = np.select(
+        [out["offer"] < out["low"], out["offer"] > out["high"]], ["below", "above"], "inside"
+    )
+    out["to_midpoint"] = out["offer"] / ((out["low"] + out["high"]) / 2.0) - 1.0
+    return out.reset_index(drop=True)
+
+
+def _position_shares(frame: pd.DataFrame, draws: int, seed: int) -> dict[str, Any]:
+    n = len(frame)
+    out: dict[str, Any] = {"n_deals": n}
+    if n == 0:
+        return out
+    codes = frame["position"].to_numpy()
+    gaps = frame["to_midpoint"].to_numpy(dtype=float)
+    picks = np.random.default_rng(seed).integers(0, n, size=(draws, n))
+    for name in POSITIONS:
+        hit = codes == name
+        lo, hi = np.quantile(hit[picks].mean(axis=1), [0.025, 0.975])
+        out[name] = {
+            "n": int(hit.sum()),
+            "share": float(hit.mean()),
+            "ci_95": [float(lo), float(hi)],
+        }
+    lo, hi = np.quantile(np.median(gaps[picks], axis=1), [0.025, 0.975])
+    out["median_offer_to_midpoint_pct"] = float(100 * np.median(gaps))
+    out["median_offer_to_midpoint_ci_95"] = [float(100 * lo), float(100 * hi)]
+    return out
+
+
+def offer_vs_ranges(facts: pd.DataFrame, draws: int = 2000, seed: int = 0) -> dict[str, Any]:
+    """Share of deals whose cash offer lies below, inside or above the advisors' range.
+
+    Deals are counted once per analysis type (see :func:`offer_positions`); intervals come from
+    a bootstrap that resamples deals. ``single_range`` repeats the count for deals that state
+    exactly one range of the type, ``all_three`` for deals with a range of every type. The
+    shares describe disclosed opinions of completed proxies: an advisor that could not give a
+    fairness opinion does not appear in the data.
+    """
+    offers = facts[facts["field"] == "offer_price"]
+    per_deal = offers.groupby("deal_id")["low"].nunique()
+    frame = offer_positions(facts)
+    counts = frame.groupby("deal_id")["analysis"].nunique()
+    complete = frame[frame["deal_id"].isin(counts.index[counts == len(RANGE_ANALYSES)])]
+    result: dict[str, Any] = {
+        "n_deals_with_cash_offer": len(per_deal),
+        "n_deals_with_several_offers_excluded": int((per_deal > 1).sum()),
+        "n_deals": int(frame["deal_id"].nunique()),
+        "by_analysis": {},
+        "single_range": {},
+        "all_three": {},
+    }
+    for code in RANGE_ANALYSES:
+        sub = frame[frame["analysis"] == code]
+        result["by_analysis"][code] = _position_shares(sub, draws, seed)
+        result["single_range"][code] = _position_shares(sub[sub["n_ranges"] == 1], draws, seed)
+        result["all_three"][code] = _position_shares(
+            complete[complete["analysis"] == code], draws, seed
+        )
+    result["_deals"] = frame
+    return result
 
 
 def strip_private(obj: Any) -> Any:

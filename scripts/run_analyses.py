@@ -27,18 +27,18 @@ from fairness_ledger.analyses import (
     bank_disagreement,
     implied_growth_check,
     market_practice,
+    offer_vs_ranges,
     strip_private,
 )
 from fairness_ledger.dataset import CORE_FIELDS
-from fairness_ledger.evaluation import run_split
-from fairness_ledger.gold import bootstrap_precision, match_facts
+from fairness_ledger.evaluation import FROZEN, SPLITS, run_split
+from fairness_ledger.gold import KEY_FIELDS, bootstrap_scores, filing_counts
 from fairness_ledger.market import load_dgs10
 from fairness_ledger.report import advisor_table
 
 ROOT = Path(__file__).resolve().parents[1]
 SEED = 20261004
 DRAWS = 2000
-KEY_FIELDS = ("discount_rate", "terminal_growth", "exit_multiple")
 
 GORMSEN_HUBER = {
     "citation": (
@@ -60,22 +60,35 @@ GORMSEN_HUBER = {
 }
 
 
-def gold_block(split: str) -> dict[str, Any]:
-    run = run_split(ROOT, split)
-    result = {k: v for k, v in run.result.items() if k not in ("missed", "extra")}
-    pairs, _, extra = match_facts(run.gold, run.predicted)
-    per_filing: dict[str, list[int]] = {a: [0, 0] for a in run.accessions}
-    for g, _ in pairs:
-        if g.field in KEY_FIELDS:
-            per_filing[g.accession][0] += 1
-    for p in extra:
-        if p.field in KEY_FIELDS:
-            per_filing[p.accession][1] += 1
-    lo, hi = bootstrap_precision({a: (t, f) for a, (t, f) in per_filing.items()}, DRAWS, SEED)
-    result["key_fields_precision_filing_bootstrap_95"] = [lo, hi]
-    result["n_missed"] = len(run.result["missed"])
-    result["n_extra"] = len(run.result["extra"])
+def gold_block(split: str, workers: int | None) -> dict[str, Any]:
+    run = run_split(ROOT, split, workers)
+    private = ("missed", "extra")
+    result = {k: v for k, v in run.result.items() if k not in private and not k.startswith("_")}
+    matching = run.result["_matching"]
+    for name, fields in (("key_fields", KEY_FIELDS), ("overall", tuple(result["by_field"]))):
+        counts = filing_counts(matching, run.accessions, fields)
+        result[f"{name}_filing_bootstrap_95"] = bootstrap_scores(counts, DRAWS, SEED)
+    result["n_missed"] = len(matching.missed)
+    result["n_extra"] = len(matching.extra)
     return result
+
+
+def gold_blocks(old: dict[str, Any], workers: int | None) -> dict[str, Any]:
+    """Scores of every split with labels, and the published first run of version 0.1.0."""
+    out: dict[str, Any] = {}
+    published = old.get("holdout_v1_published") or old.get("holdout")
+    if published:
+        out["holdout_v1_published"] = published
+        digest = ROOT / "gold" / "holdout_v1" / "holdout.sha256"
+        out["holdout_v1_frozen_digest"] = digest.read_text().split()[0]
+    for split in SPLITS:
+        if split in FROZEN:
+            digest = ROOT / "gold" / FROZEN[split]
+            if not digest.exists():
+                continue
+            out[f"{split}_frozen_digest"] = digest.read_text().split()[0]
+        out[split] = gold_block(split, workers)
+    return out
 
 
 def corpus_block(facts: pd.DataFrame, filings: pd.DataFrame) -> dict[str, Any]:
@@ -136,6 +149,7 @@ def compute(facts: pd.DataFrame, filings: pd.DataFrame, yields: pd.Series) -> di
         "disagreement_single": bank_disagreement(facts, DRAWS, SEED, single_only=True),
         "implied": implied_growth_check(facts),
         "market": market_practice(facts, yields, DRAWS, SEED),
+        "offers": offer_vs_ranges(facts, DRAWS, SEED),
         "advisors": advisor_table(facts),
     }
 
@@ -152,6 +166,7 @@ def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--skip-verify", action="store_true")
     parser.add_argument("--skip-gold", action="store_true")
+    parser.add_argument("--workers", type=int, help="number of processes")
     parser.add_argument("--out", type=Path, default=ROOT / "docs" / "results.json")
     args = parser.parse_args()
 
@@ -182,23 +197,20 @@ def main() -> int:
             "implied_growth": strip_private(computed["implied"]),
             "market_practice": strip_private(market),
             "market_practice_by_year": json.loads(by_year.to_json(orient="records")),
+            "offer_vs_ranges": strip_private(computed["offers"]),
             "advisor_table": json.loads(computed["advisors"].to_json(orient="records")),
             "nuvasive_example": nuvasive_example(facts),
             "gormsen_huber_reference": GORMSEN_HUBER,
         },
     }
     if not args.skip_gold:
-        results["gold"] = {
-            "dev": gold_block("dev"),
-            "holdout": gold_block("holdout"),
-            "holdout_frozen_digest": (ROOT / "gold" / "holdout.sha256").read_text().split()[0],
-        }
+        results["gold"] = gold_blocks(old.get("gold", {}), args.workers)
     elif "gold" in old:
         results["gold"] = old["gold"]
     if not args.skip_verify:
         from fairness_ledger.verify import verify_dataset
 
-        report = verify_dataset(facts, ROOT / "data" / "raw")
+        report = verify_dataset(facts, ROOT / "data" / "raw", workers=args.workers)
         results["verification"] = {
             "checked": report.checked,
             "verified": report.verified,
