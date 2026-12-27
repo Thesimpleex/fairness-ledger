@@ -100,7 +100,7 @@ def test_advisor_table_counts_deals_by_hand(data):
         & (facts["field"] == "discount_rate")
         & (facts["subject"] == "target")
         & (facts["analysis"] == "dcf")
-        & ~facts["sic"].str.startswith(tuple(["60", "61", "62", "63", "64", "65", "66", "67"]))
+        & ~facts["sic"].str.startswith(("60", "61", "62", "63", "64", "65", "66", "67"))
     ]
     assert top["deals"] == mine["deal_id"].nunique()
 

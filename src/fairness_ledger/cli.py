@@ -699,7 +699,7 @@ def build_parser() -> argparse.ArgumentParser:
         "evaluate",
         _cmd_evaluate,
         "clone only: precision and recall on annotated proxies",
-        "Score the extractor against hand-annotated filings. Needs the directory gold/ of the\n"
+        "Score the extractor against annotated filings. Needs the directory gold/ of the\n"
         "repository and the filings that `fetch` downloads.",
         ["evaluate dev"],
     )
