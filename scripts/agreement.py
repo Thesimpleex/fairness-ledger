@@ -19,7 +19,7 @@ from pathlib import Path
 from fairness_ledger.catalog import read_catalog
 from fairness_ledger.document import html_to_document
 from fairness_ledger.edgar import read_cached_filing
-from fairness_ledger.gold import agreement, parse_labels
+from fairness_ledger.gold import GoldFact, agreement, parse_labels
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -44,7 +44,8 @@ def main() -> int:
         for d in read_catalog(ROOT / "data" / "release" / "filings.csv")
         for f in d.filings
     }
-    a, b = [], []
+    a: list[GoldFact] = []
+    b: list[GoldFact] = []
     for accession in sorted(names):
         path = ROOT / "data/raw/filings" / accession / f"{filings[accession].filename}.gz"
         text = html_to_document(accession, read_cached_filing(path)).text

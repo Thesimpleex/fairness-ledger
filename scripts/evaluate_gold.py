@@ -90,13 +90,13 @@ def main() -> int:
             tags = f"{p['advisor']}/{p['analysis']}/{p['subject']}"
             print(f"{p['accession']} {p['field']} {p['low']}-{p['high']} [{tags}] | {context!r}")
     if args.confusion:
-        table: dict[str, Counter] = defaultdict(Counter)
+        confusion: dict[str, Counter] = defaultdict(Counter)
         for g, p in res["_matching"].pairs:
             want = getattr(g, args.confusion)
             if want:
-                table[g.accession][(want, getattr(p, args.confusion))] += 1
-        for acc, counts in table.items():
-            print(acc, dict(counts))
+                confusion[g.accession][(want, getattr(p, args.confusion))] += 1
+        for acc, pairs in confusion.items():
+            print(acc, dict(pairs))
     if args.out:
         public = {k: v for k, v in res.items() if not k.startswith("_")}
         args.out.write_text(json.dumps(public, indent=1, default=float))
