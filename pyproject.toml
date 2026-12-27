@@ -55,7 +55,7 @@ packages = ["src/fairness_ledger"]
 "data/release/extraction_summary.json" = "fairness_ledger/data/extraction_summary.json"
 
 [tool.hatch.build.targets.sdist]
-exclude = ["/docs/figures", "/docs/animations", "/docs/*.png"]
+exclude = ["/docs/figures", "/docs/screenshots"]
 
 [tool.ruff]
 line-length = 100

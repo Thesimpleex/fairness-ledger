@@ -30,5 +30,28 @@ jobs:
         run: |
           ruff check .
           ruff format --check .
+      - name: Type check
+        run: mypy
       - name: Test
         run: pytest
+
+  wheel:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Build
+        run: |
+          python -m pip install --upgrade pip build
+          python -m build --wheel --outdir "$RUNNER_TEMP/dist"
+      - name: Run the installed package outside the repository
+        run: |
+          python -m venv "$RUNNER_TEMP/venv"
+          mkdir "$RUNNER_TEMP/empty" && cd "$RUNNER_TEMP/empty"
+          "$RUNNER_TEMP/venv/bin/pip" install "$RUNNER_TEMP"/dist/*.whl
+          "$RUNNER_TEMP/venv/bin/fairness-ledger"
+          "$RUNNER_TEMP/venv/bin/fairness-ledger" football twitter
+          "$RUNNER_TEMP/venv/bin/fairness-ledger" benchmark discount_rate --value 9.5 --sector software
+          "$RUNNER_TEMP/venv/bin/python" -c "import fairness_ledger; print(len(fairness_ledger.load(links=True)))"
