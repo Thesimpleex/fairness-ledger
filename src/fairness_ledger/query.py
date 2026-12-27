@@ -137,6 +137,12 @@ def sector_label(name: str) -> str:
     return f"{name} (SIC {spans})"
 
 
+def sector_title(name: str) -> str:
+    """Sector name for headings and tables: ``Oil and gas``."""
+    pairs = ("chemicals-materials", "leisure-restaurants", "oil-gas")
+    return name.replace("-", " and " if name in pairs else " ").capitalize()
+
+
 def in_sector(sic: pd.Series, name: str) -> pd.Series:
     """Which SIC codes belong to a sector (a missing code belongs to none)."""
     codes = pd.to_numeric(sic, errors="coerce")

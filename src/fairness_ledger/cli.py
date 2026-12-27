@@ -276,8 +276,9 @@ def _cmd_report(args: argparse.Namespace, console: Console) -> int:
 
     report = _plotting("report")
     facts, filings = _load(args)
-    data_dir = Path(args.data_dir) if args.data_dir else default_data_dir()
-    path = report.write_report(facts, filings, args.out, dgs10_path=data_dir / "dgs10.csv")
+    own = Path(args.data_dir or "") / "dgs10.csv"
+    yields = own if args.data_dir and own.exists() else default_data_dir() / "dgs10.csv"
+    path = report.write_report(facts, filings, args.out, dgs10_path=yields)
     console.print(f"report written to {path}", soft_wrap=True)
     return 0
 
