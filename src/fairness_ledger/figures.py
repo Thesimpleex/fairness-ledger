@@ -156,7 +156,13 @@ def fig_rates_by_year(
     fig, ax = plt.subplots(figsize=FIGSIZE)
     years = by_year["year"].to_numpy()
     ax.fill_between(
-        years, by_year["discount_q25"], by_year["discount_q75"], color=p["band"], lw=0, zorder=1
+        years,
+        by_year["discount_q25"],
+        by_year["discount_q75"],
+        color=p["context"],
+        alpha=0.3,
+        lw=0,
+        zorder=1,
     )
     ax.plot(years, by_year["y10_mean"], color=p["ink_secondary"], lw=1.4, zorder=3)
     ax.plot(years, by_year["discount_median"], color=p["accent"], lw=2.4, zorder=4)
@@ -385,7 +391,7 @@ def fig_gold_scores(
         p,
         kicker=kicker,
         title=title,
-        subtitle="Red: holdout filings. Grey: development filings. Black line: 95% Wilson interval",
+        subtitle="Red: holdout filings. Grey: development filings. Thin line: 95% Wilson interval",
         source=source,
         right_in=0.55,
         left_in=1.95,
