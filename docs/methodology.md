@@ -1,9 +1,9 @@
 # Methodology
 
 This note describes how a filing becomes rows of the dataset, what is checked on the way,
-and how the evaluation is set up. All numbers (counts, precision, recall, analysis
-results) are in `docs/results.json`; only the scores of the second holdout are repeated here
-(section 6).
+and how the evaluation is set up. The results of the analyses are described in
+`docs/findings.md`, and all numbers are in `docs/results.json`. This note repeats the scores of
+the second holdout (section 6) and gives counts where they are needed to describe a step.
 
 ## 1. Discovery
 
@@ -280,8 +280,10 @@ influence the extractor and are left out when a further holdout is drawn.
 
 **Labels.** Two automated readers, independent of each other and of the extractor, labelled each
 filing from its text; a third automated reader decided the differences against the filing and the
-written rulings (`gold/holdout2/rulings.md`). No person annotated the filings. One of the two
-readers knew the rulings when it labelled the seventeen replacements. The readers' own labels are in
+written rulings (`gold/holdout2/rulings.md`). No person annotated the filings. The readers are
+general-purpose text-reading programs that worked from the written guide, not rules written for this
+project. They rest on the same kind of technology, so errors common to them are possible and would
+not show in their agreement. One of the two readers knew the rulings when it labelled the seventeen replacements. The readers' own labels are in
 `gold/holdout2/reader_a` and `reader_b`. 475 facts are in both sets, 21 only in the first and 29
 only in the second: 90.5% of all facts were found by both. For the facts in both, the readers agree
 on the advisor and the valued company throughout and on the type of analysis in 96.4%. They agree

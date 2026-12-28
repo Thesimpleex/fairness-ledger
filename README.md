@@ -30,7 +30,7 @@ The data come with the package. Picture files and the report also need `pip inst
 - **Check an assumption against comparable deals:** `fairness-ledger benchmark discount_rate --value 9.5 --sector software`
 - **Read one deal, bank by bank:** `fairness-ledger show whole foods`
 - **Draw its football field** (all value ranges on one scale): `fairness-ledger football twitter --out twitter.svg`
-- **Quote a value with sentence and link:** `fairness-ledger cite <fact_id>`
+- **Quote a value with sentence and link:** `fairness-ledger cite 0001193125-22-202163:discount_rate:410123`
 - **Find a deal** by name, symbol or accession number: `fairness-ledger search tiffany`
 - **Export:** `fairness-ledger export --field discount_rate --years 2022-2025 --out rates.csv`
 - **Write a market-practice report** in HTML: `fairness-ledger report`
@@ -40,11 +40,11 @@ Output of every command: [docs/usage.md](docs/usage.md). Columns: [docs/data.md]
 
 ## Key results
 
-The data cover 2,967 merger proxies (form DEFM14A) filed 2012 to 2025: 2,925 deals and 46,045 facts. Shareholders receive the proxy before they vote; it summarises how the banks valued the company.
+The data cover 2,967 merger proxies (form DEFM14A) filed 2012 to 2025, with 46,045 facts from 2,620 of 2,925 deals. Shareholders receive the proxy before they vote; it summarises how the banks valued the company.
 
 - **Banks disagree.** The discount rates of two banks valuing the same company in the same proxy differ by 0.68 percentage points at the median; 40% of the pairs differ by 1 point or more (698 pairs in 465 deals).
 - **Cash offers sit high in the banks' ranges.** The offer lies inside the range of the discounted cash flow analyses (DCF) in 71% of 819 deals and above it in 28%. It is above the range from trading multiples of peers in 61% of 682 deals.
-- **Discount rates follow interest rates, partly.** A ten-year Treasury yield that is one percentage point higher goes with a discount rate that is 0.74 points higher (95% interval 0.44 to 0.95; 1,486 non-financial deals).
+- **Discount rates follow interest rates, partly.** A ten-year Treasury yield that is one percentage point higher goes with a discount rate that is 0.74 points higher (95% interval 0.44 to 0.95; 1,486 non-financial deals). The yield explains little of the variation between deals (R² 0.04).
 - **Exit multiples can imply high growth.** Only 118 of 1,801 DCFs that end with an exit multiple disclose the perpetual growth it implies. The high end is above 4% a year in 47% of them. 73 of the 118 disclosures are by Goldman Sachs, and 43 are not about the target.
 
 Exhibits, variants and literature: [docs/findings.md](docs/findings.md).

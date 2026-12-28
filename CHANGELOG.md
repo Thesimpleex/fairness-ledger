@@ -39,6 +39,8 @@ Documents and checks
 - Errors are one line on standard error. Exit code 2 stands for invalid input, 1 for no match.
 - `report` shows an example deal with links and benchmarks by sector and year.
 - Exhibits state their unit on every axis; decorative callouts are removed, and with them `fairness_ledger.viz.callout`.
+- `fetch` stops with status and reason at an HTTP error that does not pass, asks for a contact in `SEC_USER_AGENT`, and reports company records that could not be loaded.
+- SciPy is no longer needed for installation.
 - The README is shorter; the exhibits and secondary results are in `docs/findings.md`.
 
 ### Corrected
@@ -68,7 +70,7 @@ Published results that moved with the data. Definitions are unchanged; the sampl
 ### Fixed
 
 - `load()`, `show` and `report` found no data after an installation without a clone.
-- `report` stopped with a `TypeError`.
+- `report` stopped with a `TypeError`. It now also works for a few deals, prints without split tables and figures, and shows its progress.
 - Table titles in `show` were wrapped at the width of the table.
 - Output redirected on Windows could stop with an encoding error.
 

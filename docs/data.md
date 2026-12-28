@@ -50,7 +50,7 @@ One row per value or range that a filing states. A statement that recurs in an a
 - `doc_sha256`: SHA-256 of the normalised text the span refers to.
 <!-- /columns -->
 
-Column added by `load(links=True)`, by `export` and by every `--json` output:
+Column added by `load(links=True)`, by `export` and by the JSON output of `show`, `football` and `cite` (`search` and `benchmark` return no single facts):
 
 - `source_url`: Link to the filing on sec.gov. For values from sentences it has a text fragment, with which a browser opens the filing at the sentence. Most values from tables link to the top of the filing, because table cells are not contiguous text.
 
@@ -60,6 +60,7 @@ Reading notes:
 - `value_per_share` covers several kinds of analysis. Filter or group by `analysis` and `subject` before comparing values, and leave out the type `other`: many of its values are no valuation of the company, for example an assumed takeover price. `football` leaves them out unless `--all` is given.
 - `layout` says whether a value stands in a sentence or in a table. Only values per share are read from tables. `snippet` then holds the table row.
 - `offer_price` is given only if holders receive cash and nothing else.
+- Spreadsheets: a few snippets begin with "-", which a spreadsheet can take for a formula. Import the column `snippet` as text.
 - `flags` marks values to be read before use; it does not say that they are wrong. `wide_range`: a discount rate range wider than 10 percentage points, a growth range wider than 5, or a multiple or value per share whose upper end is more than four times the lower end. `far_from_offer`: a value per share of the target entirely below a third or above three times the cash offer. All flags: [methodology.md](methodology.md#5-consistency-algebra).
 
 ## Filings
@@ -75,5 +76,5 @@ Reading notes:
 
 ## Other files
 
-- `dgs10.csv`: Ten-year Treasury yield by day in percent (Federal Reserve Bank of St. Louis, FRED, series [DGS10](https://fred.stlouisfed.org/series/DGS10)), retrieved on 4 October 2026.
+- `dgs10.csv`: Ten-year Treasury yield by day in percent (Federal Reserve Bank of St. Louis, FRED, series [DGS10](https://fred.stlouisfed.org/series/DGS10)), retrieved on 4 October 2026. `fairness_ledger.market.fetch_dgs10(path)` downloads the current series in the same format.
 - `extraction_summary.json`: Number of facts by field and of rejected candidates by reason.

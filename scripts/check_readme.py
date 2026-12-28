@@ -41,6 +41,7 @@ CUT = "[...]"
 CLAIMS = (
     "{n_filings:,} merger proxies (form DEFM14A) filed {first} to {last}",
     "{n_deals:,} deals and {n_facts:,} facts",
+    "{n_facts:,} facts from {deals_with_facts:,} of {n_deals:,} deals",
     "differ by {pair_median:.2f} percentage points at the median",
     "{pair_ge1:.0%} of the pairs differ by 1 point or more",
     "{pair_ge2:.0%} by 2 points or more",
@@ -64,6 +65,7 @@ CLAIMS = (
     "{implied_main:,} of the {implied_n:,} disclosures are by Goldman Sachs, and "
     "{implied_other:,} are not about the target",
     "R² is {r2:.2f}",
+    "explains little of the variation between deals (R² {r2:.2f})",
     "{slope_early:.2f} for proxies filed up to 2021 and {slope_late:.2f} for those filed from 2022",
     # cash offers and ranges
     "in {dcf_inside:.0%} of {dcf_n:,} deals and above it in {dcf_above:.0%}",
@@ -154,6 +156,7 @@ def values(results: dict[str, Any]) -> dict[str, Any]:
         "last": corpus["filing_years"][1],
         "n_deals": corpus["n_deals"],
         "n_facts": corpus["n_facts"],
+        "deals_with_facts": corpus["n_deals_with_facts"],
         "pair_median": rate["median_pp"],
         "pair_ge1": rate["share_ge_1pp"],
         "pair_ge2": rate["share_ge_2pp"],
