@@ -51,9 +51,8 @@ COLUMNS: dict[str, str] = {
     "high": "Upper end of the stated range.",
     "unit": "pct (percent), x (multiple), usd (dollars per share) or usd_million.",
     "tier": (
-        "core (discount rate, terminal growth, exit multiple and their implied counterparts: "
-        "precision-validated) or auxiliary (per-share values, fees, offer price: lower measured "
-        "precision, see README)."
+        "core (discount rate, terminal growth, exit multiple and their implied counterparts) or "
+        "auxiliary (values per share, fees, offer price)."
     ),
     "is_point": "True if the filing states a single value.",
     "advisor": "Financial advisor performing the analysis (lexicon) or 'unattributed'.",

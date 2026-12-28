@@ -1,8 +1,9 @@
 # Annotation guide for the gold set
 
-Labels are written from the filing text without looking at extractor output. The reading
-pack of `scripts/annotation_pack.py` lists headings and every sentence with a valuation cue
-and a number; it never calls the extractor. Labels live in `gold/labels/<accession>.txt`,
+Labels are written from the filing text without looking at extractor output; the exceptions in
+the development splits are named under Splits. The reading pack of `scripts/annotation_pack.py`
+lists headings and every sentence with a valuation cue and a number; it never calls the extractor.
+Labels live in `gold/labels/<accession>.txt`,
 one fact per line:
 
 ```
@@ -57,9 +58,15 @@ board are not facts of this dataset.
   - for blank-check companies, a dollar merger-advisory fee of a financial advisor counts;
     fees linked to the proceeds of the public offering, placement and financing fees do not.
 
-Not labelled: discount rates, growth rates or multiples that appear in tables, in lists of
-inputs of other analyses, in descriptions of the Federal Reserve discount rate, or in a
-different sense (for example interest rates of financing).
+Values in tables are labelled like values in sentences. A rate or multiple that a table repeats in
+every row is labelled once per table; if it differs by row, each different range once. `dev` and
+`dev2` follow an older rule for rates and multiples: there, those in tables are not labelled. The
+extractor reads only values per share from tables, so a rate or multiple that stands in a table
+alone counts as missed in `holdout2`.
+
+Not labelled: discount rates, growth rates or multiples in lists of inputs of other analyses, in
+descriptions of the Federal Reserve discount rate, or in a different sense (for example interest
+rates of financing); multiples of the compared companies.
 
 ## Attributes
 
@@ -94,8 +101,12 @@ version 0.1.0 (one-to-one matching with overlapping spans) is reported next to i
 - `dev2`: 30 filings that were the holdout of version 0.1.0. They were annotated and hashed
   before their first evaluation; the first-run scores were published with 0.1.0. Their error
   audit was then used to improve the extractor, so they no longer measure it independently.
-- `holdout2`: filings outside the development pool, annotated from their text without the
-  extractor and hashed (`scripts/freeze_split.py`) before the only evaluation.
+- `holdout2`: 40 filings that were never read during development. Two automated readers,
+  independent of each other and of the extractor, labelled each filing from its text; a third
+  automated reader decided the differences against the filing and the written rulings
+  (`gold/holdout2/rulings.md`). No person annotated the filings. The labels were hashed
+  (`scripts/freeze_split.py`) before the only evaluation. The readers' own labels are in
+  `gold/holdout2/reader_a` and `gold/holdout2/reader_b`.
 
 The labels of `dev` and `dev2` were written once by the author of the extractor. For version 0.2.0
 they were revised to the definitions above. Values per share were taken over from the extractor's

@@ -7,7 +7,8 @@ A label file ``gold/labels/<accession>.txt`` has one fact per line::
 ``quote`` is a verbatim phrase of the filing text (whitespace-insensitive) that contains
 the value; ``#k`` selects the k-th occurrence when the phrase repeats. The span of a
 label is the location of its quote, so every label is anchored in the document.
-Labels are written from the filing text alone, never from extractor output.
+Labels are written from the filing text; docs/annotation_guide.md says for which splits and
+fields the extractor's output was used as well.
 """
 
 from __future__ import annotations

@@ -29,7 +29,7 @@ One row per value or range that a filing states. A statement that recurs in an a
 - `low`: Lower end of the stated range (equal to ``high`` for a point value).
 - `high`: Upper end of the stated range.
 - `unit`: pct (percent), x (multiple), usd (dollars per share) or usd_million.
-- `tier`: core (discount rate, terminal growth, exit multiple and their implied counterparts: precision-validated) or auxiliary (per-share values, fees, offer price: lower measured precision, see README).
+- `tier`: core (discount rate, terminal growth, exit multiple and their implied counterparts) or auxiliary (values per share, fees, offer price).
 - `is_point`: True if the filing states a single value.
 - `advisor`: Financial advisor performing the analysis (lexicon) or 'unattributed'.
 - `subject`: target, acquirer, pro_forma or unspecified (relative to the transaction).
@@ -52,13 +52,15 @@ One row per value or range that a filing states. A statement that recurs in an a
 
 Column added by `load(links=True)`, by `export` and by every `--json` output:
 
-- `source_url`: Link to the filing on sec.gov with a text fragment, so that a browser opens it at the sentence with the value. Values from table rows link to the top of the filing, because table cells are not contiguous text.
+- `source_url`: Link to the filing on sec.gov. For values from sentences it has a text fragment, with which a browser opens the filing at the sentence. Most values from tables link to the top of the filing, because table cells are not contiguous text.
 
 Reading notes:
 
 - Aggregate over deals, not over rows: a proxy can state one range several times and for several scenarios. `fairness-ledger benchmark` uses one value per deal, the median midpoint of the ranges its named advisors state.
-- `value_per_share` covers several kinds of analysis. Filter or group by `analysis` and `subject` before comparing values.
-- `offer_price` is a cash amount per share. In deals paid partly in shares it is only the cash part of the price.
+- `value_per_share` covers several kinds of analysis. Filter or group by `analysis` and `subject` before comparing values, and leave out the type `other`: many of its values are no valuation of the company, for example an assumed takeover price. `football` leaves them out unless `--all` is given.
+- `layout` says whether a value stands in a sentence or in a table. Only values per share are read from tables. `snippet` then holds the table row.
+- `offer_price` is given only if holders receive cash and nothing else.
+- `flags` marks values to be read before use; it does not say that they are wrong. `wide_range`: a discount rate range wider than 10 percentage points, a growth range wider than 5, or a multiple or value per share whose upper end is more than four times the lower end. `far_from_offer`: a value per share of the target entirely below a third or above three times the cash offer. All flags: [methodology.md](methodology.md#5-consistency-algebra).
 
 ## Filings
 
@@ -68,6 +70,8 @@ Reading notes:
 - `cik`, `company`: Filing company and its name at the time of the filing.
 - `sic`, `sic_description`: Industry code from the SEC record.
 - `tickers`, `current_name`: Present ticker and name in the SEC record; the ticker is empty for most acquired companies.
+- `symbol`: Trading symbol at the time of the filing, as the proxy states it; empty if it states none or if the company is not clear. `search`, `show` and `football` find a deal by it.
+- `symbol_snippet`, `symbol_start`, `symbol_end`: Sentence with the symbol and its span in the normalised text.
 
 ## Other files
 

@@ -28,7 +28,7 @@ $ fairness-ledger search tiffany
 
 ## See one deal in full
 
-`show` prints every advisor's assumptions and results side by side, the fees, and the sentence behind each column. In terminals that support links, a click on the sentence opens the filing there.
+`show` prints every advisor's assumptions and results side by side, the fees, and the sentence behind each column. In terminals that support links, a click on the sentence opens the filing at this place (values from tables: at the top).
 
 ```text
 $ fairness-ledger show whole foods
@@ -95,7 +95,14 @@ Lazard                                          │
 The cash offer of $83.50 lies inside 5 and above 4 of 9 ranges.
 ```
 
-What is not drawn is listed under the chart: ranges far outside the scale, preliminary ranges from the background section (`--all` includes them), and ranges for the shares of the other company (`--subject acquirer`). In deals paid partly in shares the cash amount is not the whole price, so it is not drawn.
+What is not drawn is listed under the chart:
+
+- Values of the type `other`. Many are no valuation of the company, for example a takeover price that a bank assumed for another calculation. `--all` includes them; in Python, `football_field(facts, filings, deal_id, everything=True)`.
+- Ranges of an earlier proxy of the same deal, also included by `--all`.
+- Ranges far outside the scale.
+- Ranges for the shares of the other company (`--subject acquirer`).
+
+The offer line appears only in deals paid entirely in cash, because only then does the proxy state the whole price in dollars.
 
 `--out kellanova.svg` (or `.png`, `.pdf`) writes a figure and needs matplotlib: `python -m pip install matplotlib`. `--theme dark` switches the colours.
 
@@ -204,5 +211,8 @@ export SEC_USER_AGENT="Your Name your.email@example.com"
 fairness-ledger fetch --years 2012-2025   # find and cache the proxies
 fairness-ledger extract                   # extract the facts, write data/release/
 fairness-ledger verify                    # check every value against the cached text
-fairness-ledger evaluate dev              # precision and recall on annotated proxies
+fairness-ledger evaluate holdout2         # precision and recall; also: dev, dev2
+python scripts/run_analyses.py            # recompute docs/results.json
+python scripts/make_figures.py            # redraw the exhibits
+python scripts/check_readme.py            # compare the documents with results and program
 ```
