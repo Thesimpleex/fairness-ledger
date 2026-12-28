@@ -4,7 +4,7 @@ import numpy as np
 import pandas as pd
 
 from fairness_ledger import figures
-from fairness_ledger.viz import save_figure
+from fairness_ledger.viz import save_figure, style
 
 TEXT = {"kicker": "Exhibit 1", "title": "A finding stated as a sentence", "source": "Source: test"}
 
@@ -56,3 +56,21 @@ def test_gold_exhibit_renders_with_missing_fields():
         lambda p: figures.fig_gold_scores(res, res, p, **TEXT), "light", dpi=40
     )
     assert png.startswith(b"\x89PNG")
+
+
+def test_offer_exhibit_draws_the_shares_counted_by_hand():
+    deals = pd.DataFrame(
+        {
+            "analysis": ["dcf"] * 4 + ["comps"] * 2,
+            "position": ["below", "inside", "inside", "above", "above", "above"],
+            "to_midpoint": [-0.3, 0.0, 0.1, 0.4, 0.2, 0.6],
+        }
+    )
+    with style("light") as p:
+        fig = figures.fig_offer_vs_ranges(deals, p, **TEXT)
+    left, right = fig.axes
+    bars = [(round(b.get_x()), round(b.get_width()), round(b.get_y() + 0.2)) for b in left.patches]
+    assert bars == [(0, 25, 1), (25, 50, 1), (75, 25, 1), (0, 0, 0), (0, 0, 0), (0, 100, 0)]
+    texts = [t.get_text() for t in right.texts]
+    assert texts == ["+5%", "Median", "+40%"]
+    assert next(t.get_text() for t in left.get_yticklabels()).endswith("4 deals")

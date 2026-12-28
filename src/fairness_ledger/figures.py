@@ -21,7 +21,7 @@ mpl.use("Agg")
 import matplotlib.pyplot as plt
 
 from .football import notes, row_label
-from .labels import FIELD_LABELS, advisor_label, fmt_range, fmt_value
+from .labels import ANALYSIS_LABELS, FIELD_LABELS, advisor_label, fmt_range, fmt_value
 from .viz import end_label, exhibit, style, wrap_title
 
 FIGSIZE = (8.0, 5.0)
@@ -55,7 +55,7 @@ def fig_football(
         f"Source: Form {field['form']} filed {field['filing_date']}, SEC accession no. "
         f"{field['accession']}; fairness-ledger (automatic extraction)."
     )
-    extra = [m for m in messages if m.startswith(("Not drawn", "Cash amount"))]
+    extra = [m for m in messages if m.startswith(("Not drawn", "Cash amount", "Left out"))]
     source_lines = [w for s in (source, *extra) for w in textwrap.wrap(s, 128)]
     n_title = len(wrap_title(title))
     height = 2.35 + 0.30 * n_title + 0.29 * len(lines) + 0.16 * (len(source_lines) - 1)
@@ -242,6 +242,7 @@ def fig_disagreement(
             va="bottom",
             fontsize=9,
             color=p["ink_secondary"],
+            bbox={"boxstyle": "square,pad=0.12", "fc": p["surface"], "ec": "none"},
         )
     ceiling = 10 * float(np.ceil((shares.max() * 1.08) / 10))
     share = 100.0 * float((d >= highlight).mean())
@@ -344,8 +345,114 @@ GOLD_FIELDS = (
 )
 
 
+def fig_offer_vs_ranges(
+    deals: pd.DataFrame,
+    p: dict[str, str],
+    *,
+    kicker: str,
+    title: str,
+    source: str,
+) -> Figure:
+    """Cash offers against the advisors' ranges, one row per type of analysis.
+
+    ``deals`` is the table of :func:`fairness_ledger.analyses.offer_positions`. Left: share of
+    deals with the offer below, inside or above the range. Right: offer relative to the
+    midpoint of the range (10th to 90th percentile, quartiles and median over deals).
+    """
+    fig, (left, right) = plt.subplots(1, 2, figsize=(8.0, 5.6), sharey=True)
+    codes = [c for c in ("dcf", "precedents", "comps") if (deals["analysis"] == c).any()]
+    rows = np.arange(len(codes))[::-1].astype(float)
+    colours = {"below": p["ink"], "inside": p["context"], "above": p["accent"]}
+    labels = []
+    for y, code in zip(rows, codes, strict=True):
+        sub = deals[deals["analysis"] == code]
+        labels.append(f"{ANALYSIS_LABELS[code]}\n{len(sub):,} deals")
+        start = 0.0
+        for position, colour in colours.items():
+            share = 100.0 * float((sub["position"] == position).mean())
+            left.barh(y, share, left=start, height=0.40, color=colour, zorder=3)
+            if position == "below":
+                left.text(
+                    0, y - 0.25, f"{share:.0f}% below", va="top", fontsize=8.5, color=p["muted"]
+                )
+            else:
+                left.text(
+                    start + share / 2,
+                    y,
+                    f"{share:.0f}",
+                    ha="center",
+                    va="center",
+                    fontsize=9.5,
+                    fontweight="bold",
+                    color=p["surface"] if position == "above" else p["ink"],
+                    zorder=4,
+                )
+            if y == rows[0] and position != "below":
+                left.text(
+                    start + share / 2,
+                    y + 0.27,
+                    position.capitalize(),
+                    ha="center",
+                    fontsize=9.5,
+                    fontweight="bold",
+                    color=colour if position == "above" else p["ink_secondary"],
+                )
+            start += share
+        q = np.percentile(100.0 * sub["to_midpoint"], [10, 25, 50, 75, 90])
+        right.barh(y, q[4] - q[0], left=q[0], height=0.40, color=p["context"], alpha=0.4, zorder=2)
+        right.barh(y, q[3] - q[1], left=q[1], height=0.40, color=p["context"], zorder=3)
+        right.plot([q[2]] * 2, [y - 0.20, y + 0.20], color=p["accent"], lw=2.4, zorder=4)
+        right.annotate(
+            f"{q[2]:+.0f}%",
+            (q[4], y),
+            xytext=(6, 0),
+            textcoords="offset points",
+            va="center",
+            fontsize=10,
+            fontweight="bold",
+            color=p["accent"],
+            bbox={"boxstyle": "square,pad=0.15", "fc": p["surface"], "ec": "none"},
+        )
+        if y == rows[0]:
+            right.annotate(
+                "Median",
+                (q[4], y),
+                xytext=(6, 13),
+                textcoords="offset points",
+                fontsize=9.5,
+                fontweight="bold",
+                color=p["accent"],
+            )
+    left.set_xlim(0, 100)
+    left.set_xticks([0, 25, 50, 75, 100])
+    left.set_xlabel("Share of deals, %")
+    left.set_yticks(rows)
+    left.set_yticklabels(labels, color=p["ink_secondary"])
+    left.set_ylim(-0.55, len(codes) - 0.45)
+    right.axvline(0, color=p["ink"], lw=0.8, zorder=1)
+    right.set_xlim(-32, 88)
+    right.set_xticks([-25, 0, 25, 50, 75])
+    right.set_xticklabels(["−25", "0", "+25", "+50", "+75"])
+    right.set_xlabel("Offer relative to the midpoint of the range, %")
+    for ax in (left, right):
+        ax.grid(axis="x", color=p["grid"])
+        ax.grid(axis="y", visible=False)
+    exhibit(
+        fig,
+        p,
+        kicker=kicker,
+        title=title,
+        subtitle="Left: offer below, inside or above the range. Right: quartiles (dark), 10th to 90th percentile (light)",
+        source=source,
+        left_in=2.15,
+        right_in=0.4,
+    )
+    fig.subplots_adjust(wspace=0.16)
+    return fig
+
+
 def fig_gold_scores(
-    dev: dict[str, Any],
+    reference: dict[str, Any],
     holdout: dict[str, Any],
     p: dict[str, str],
     *,
@@ -353,18 +460,22 @@ def fig_gold_scores(
     title: str,
     source: str,
     fields: Sequence[str] = GOLD_FIELDS,
+    subtitle: str = "Red: holdout filings. Grey: reference. Thin line: 95% Wilson interval",
 ) -> Figure:
-    """Precision and recall by field: holdout (red) above development filings (grey)."""
-    fig, axes = plt.subplots(1, 2, figsize=(8.0, 5.6), sharey=True)
+    """Precision and recall by field: ``holdout`` (red) above ``reference`` (grey).
+
+    The number of labelled values stands behind the name of each field.
+    """
+    fig, axes = plt.subplots(1, 2, figsize=(8.0, 2.7 + 0.42 * len(fields)), sharey=True)
     y = np.arange(len(fields))[::-1].astype(float)
-    parts = ((0.19, holdout, p["accent"]), (-0.19, dev, p["context"]))
+    parts = ((0.19, holdout, p["accent"]), (-0.19, reference, p["context"]))
     for ax, metric, name in zip(
         axes, ("precision", "recall"), ("Precision", "Recall"), strict=True
     ):
         for offset, res, colour in parts:
             for yi, name_ in zip(y, fields, strict=True):
                 s = res["by_field"].get(name_)
-                if s is None or s[metric] != s[metric]:
+                if s is None or s[metric] is None or s[metric] != s[metric]:
                     continue
                 v, lo, hi = (100 * s[k] for k in (metric, f"{metric}_lo", f"{metric}_hi"))
                 ax.barh(yi + offset, v, height=0.34, color=colour, zorder=2)
@@ -385,16 +496,23 @@ def fig_gold_scores(
         ax.grid(axis="x", color=p["grid"])
         ax.grid(axis="y", visible=False)
     axes[0].set_yticks(y)
-    axes[0].set_yticklabels([FIELD_LABELS[f] for f in fields], color=p["ink_secondary"])
+    counts = [holdout["by_field"].get(f, {}) for f in fields]
+    axes[0].set_yticklabels(
+        [
+            f"{FIELD_LABELS[f]} ({c['tp'] + c['fn']})" if "tp" in c else FIELD_LABELS[f]
+            for f, c in zip(fields, counts, strict=True)
+        ],
+        color=p["ink_secondary"],
+    )
     exhibit(
         fig,
         p,
         kicker=kicker,
         title=title,
-        subtitle="Red: holdout filings. Grey: development filings. Thin line: 95% Wilson interval",
+        subtitle=subtitle,
         source=source,
         right_in=0.55,
-        left_in=1.95,
+        left_in=2.2,
     )
     fig.subplots_adjust(wspace=0.2)
     return fig

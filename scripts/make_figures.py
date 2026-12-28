@@ -23,6 +23,18 @@ from fairness_ledger.viz import save_figure
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "docs" / "figures"
+ALL_FIELDS = (
+    "discount_rate",
+    "terminal_growth",
+    "exit_multiple",
+    "implied_growth",
+    "implied_multiple",
+    "value_per_share",
+    "offer_price",
+    "fee_total",
+    "fee_opinion",
+    "fee_contingent",
+)
 Build = Callable[[dict[str, str]], Any]
 
 
@@ -33,12 +45,12 @@ def exhibits(results: dict[str, Any], computed: dict[str, Any]) -> dict[str, Bui
     pairs = analyses["bank_disagreement"]["discount_rate"]
     implied = analyses["implied_growth"]
     market = analyses["market_practice"]
+    offers = analyses["offer_vs_ranges"]
     by_year = computed["market"]["_by_year"]
     year = by_year.set_index("year")
     bound = f"{NOMINAL_GROWTH_BOUND_PCT:g}"
     share = implied["bounds"][bound]["high_end_share"]
-    held_out, labels = held_out_scores(gold)
-    key = held_out["key_fields"]
+    scores = gold["holdout2"]
     low, high = 2021, 2023
     return {
         "disagreement": lambda p: figures.fig_disagreement(
@@ -84,34 +96,51 @@ def exhibits(results: dict[str, Any], computed: dict[str, Any]) -> dict[str, Bui
                 f"{implied['n_exit_multiple_dcfs']:,} exit-multiple DCFs disclose implied growth."
             ),
         ),
+        "offer-vs-ranges": lambda p: figures.fig_offer_vs_ranges(
+            computed["offers"]["_deals"],
+            p,
+            kicker="Cash offers and the advisors' ranges",
+            title=(
+                "The cash offer lies inside the DCF range in "
+                f"{100 * offers['by_analysis']['dcf']['inside']['share']:.0f}% of deals, but above "
+                "the range from trading multiples in "
+                f"{100 * offers['by_analysis']['comps']['above']['share']:.0f}%"
+            ),
+            source=(
+                f"{base}; {offers['n_deals']:,} deals with one cash offer price and a range for the "
+                "target.\nSeveral ranges of one type in a deal: median lower to median upper end. "
+                "Automatic extraction."
+            ),
+        ),
         "extraction-quality": lambda p: figures.fig_gold_scores(
-            gold["dev"],
-            held_out,
+            gold["holdout2_version_0_1_0"],
+            scores,
             p,
             kicker="Extraction quality",
             title=(
-                f"On held-out filings, {100 * key['precision']:.1f}% of the extracted discount "
-                "rates, growth rates and exit multiples are correct"
+                f"On {scores['n_filings']} held-out filings, "
+                f"{100 * scores['overall']['precision']:.1f}% of the extracted values are correct "
+                f"and {100 * scores['overall']['recall']:.1f}% of the stated values are found"
+            ),
+            subtitle=(
+                "Red: version 0.2.0. Grey: version 0.1.0 on the same filings. "
+                "Thin line: 95% Wilson interval"
             ),
             source=(
-                f"Source: annotated filings ({gold['dev']['n_filings']} development, "
-                f"{held_out['n_filings']} {labels}); labels frozen by hash before scoring."
+                f"Source: {scores['n_filings']} filings not read during development, "
+                f"{scores['n_gold']} values (by field in brackets) labelled by automated readers, "
+                "not by a person.\nPrecision: share of extracted values that are correct; recall: "
+                "share of stated values found. Version 0.1.0 read values per share\nof discounting "
+                "analyses only, not from multiples, precedents or premiums."
             ),
+            fields=ALL_FIELDS,
         ),
     }
 
 
-def held_out_scores(gold: dict[str, Any]) -> tuple[dict[str, Any], str]:
-    """Scores of the newest holdout set in ``docs/results.json`` and what to call it."""
-    for name in ("holdout2", "holdout_v1_published", "holdout"):
-        if gold.get(name):
-            return gold[name], "holdout"
-    raise KeyError("docs/results.json contains no holdout scores")
-
-
 def main() -> int:
     release = ROOT / "data" / "release"
-    results = json.loads((ROOT / "docs" / "results.json").read_text())
+    results = json.loads((ROOT / "docs" / "results.json").read_text(encoding="utf-8"))
     facts, filings = load(release), load(release, kind="filings")
     computed = compute(facts, filings, load_dgs10(release / "dgs10.csv"))
     builds = exhibits(results, computed)
