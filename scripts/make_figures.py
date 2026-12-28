@@ -17,7 +17,7 @@ from typing import Any
 from run_analyses import compute
 
 from fairness_ledger import figures, load
-from fairness_ledger.analyses import NOMINAL_GROWTH_BOUND_PCT
+from fairness_ledger.analyses import NOMINAL_GROWTH_BOUND_PCT, disclosure_note
 from fairness_ledger.market import load_dgs10
 from fairness_ledger.viz import save_figure
 
@@ -93,7 +93,8 @@ def exhibits(results: dict[str, Any], computed: dict[str, Any]) -> dict[str, Bui
             ),
             source=(
                 f"{base}; {implied['n_with_disclosed_implied_growth']} of "
-                f"{implied['n_exit_multiple_dcfs']:,} exit-multiple DCFs disclose implied growth."
+                f"{implied['n_exit_multiple_dcfs']:,} exit-multiple DCFs disclose implied growth.\n"
+                f"{disclosure_note(implied)}"
             ),
         ),
         "offer-vs-ranges": lambda p: figures.fig_offer_vs_ranges(

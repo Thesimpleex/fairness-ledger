@@ -209,6 +209,16 @@ def implied_growth_check(
     return result
 
 
+def disclosure_note(implied: dict[str, Any]) -> str:
+    """Who states the implied growth rates that :func:`implied_growth_check` found."""
+    by_advisor: dict[str, int] = implied["covered_by_advisor"]
+    advisor = max(by_advisor, key=lambda name: by_advisor[name])  # results.json sorts by name
+    n = by_advisor[advisor]
+    total = implied["n_with_disclosed_implied_growth"]
+    other = total - implied["covered_by_subject"].get("target", 0)
+    return f"{n} of the {total} disclosures are by {advisor}, and {other} are not about the target."
+
+
 def _counts(column: pd.Series) -> dict[str, int]:
     return {str(k): int(v) for k, v in column.value_counts().items()}
 

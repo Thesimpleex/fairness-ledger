@@ -17,6 +17,7 @@ from .analyses import (
     NOMINAL_GROWTH_BOUND_PCT,
     UNNAMED,
     bank_disagreement,
+    disclosure_note,
     implied_growth_check,
     market_practice,
     midpoints,
@@ -329,8 +330,8 @@ def write_report(
             _p(
                 f"{implied['n_with_disclosed_implied_growth']} of "
                 f"{implied['n_exit_multiple_dcfs']:,} exit-multiple DCFs disclose the perpetual "
-                "growth rate that their multiple implies. The subset is small and may not be "
-                "representative."
+                f"growth rate that their multiple implies. {disclosure_note(implied)} The subset "
+                "is small and may not be representative."
             ),
             _figure(
                 lambda p: fig_implied_growth(

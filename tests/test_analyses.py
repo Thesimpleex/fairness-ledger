@@ -10,6 +10,7 @@ from fairness_ledger.analyses import (
     advisor_values,
     bank_disagreement,
     block_bootstrap_slope,
+    disclosure_note,
     implied_growth_check,
     market_practice,
     offer_positions,
@@ -96,6 +97,10 @@ def test_implied_growth_counts_covered_units_by_advisor_and_company():
     result = implied_growth_check(pd.DataFrame(rows))
     assert result["covered_by_advisor"] == {"Lazard": 2, "UBS": 2}
     assert result["covered_by_subject"] == {"target": 3, "acquirer": 1}
+    text = "2 of the 4 disclosures are by Lazard, and 1 are not about the target."
+    assert disclosure_note(result) == text
+    by_name = {"Barclays": 1, "Lazard": 3}  # order of docs/results.json
+    assert disclosure_note({**result, "covered_by_advisor": by_name}).startswith("3 of the 4")
 
 
 def test_slope_by_period_and_r_squared():
