@@ -14,7 +14,7 @@ filings = fairness_ledger.load(kind="filings")  # one row per merger proxy
 
 ## Facts
 
-One row per value or range that a filing states. A statement that recurs in an amended proxy of the same deal is stored once.
+One row per value or range that a filing states. A statement that recurs in an amended proxy, or in the copy of a joint proxy that the other company files, is stored once.
 
 <!-- columns -->
 - `fact_id`: Unique identifier: accession number, field and span start; '-2', '-3' follow if several values share one span (members of an enumeration).
@@ -61,11 +61,13 @@ Reading notes:
 - `layout` says whether a value stands in a sentence or in a table. Only values per share are read from tables. `snippet` then holds the table row.
 - `offer_price` is given only if holders receive cash and nothing else.
 - Spreadsheets: a few snippets begin with "-", which a spreadsheet can take for a formula. Import the column `snippet` as text.
-- `flags` marks values to be read before use; it does not say that they are wrong. `wide_range`: a discount rate range wider than 10 percentage points, a growth range wider than 5, or a multiple or value per share whose upper end is more than four times the lower end. `far_from_offer`: a value per share of the target entirely below a third or above three times the cash offer. All flags: [methodology.md](methodology.md#5-consistency-algebra).
+- `current` is False for statements that only an earlier proxy of the deal contains. Use the rows with True if the present terms of the deal matter, for example to compare the cash offer with the ranges.
+- `corrected` names the extracted value of each attribute that was corrected after reading the filing, for example `subject=acquirer`; it is empty for all other facts.
+- `flags` marks values to be read before use; it does not say that they are wrong. `wide_range`: a discount rate range wider than 10 percentage points, a growth range wider than 5, or a multiple or value per share whose upper end is more than four times the lower end. `far_from_offer`: a value per share of the target entirely below a third or above three times the cash offer. `subject_doubtful`: the valued company may be another one. All flags: [methodology.md](methodology.md#5-consistency-algebra).
 
 ## Filings
 
-- `deal_id`: Accession number of the first proxy of the deal.
+- `deal_id`: Accession number of the first proxy of the deal. A joint proxy that both companies file has one `deal_id` and one row per filing; the rule is described in [methodology.md](methodology.md#joint-proxies).
 - `accession`, `filename`: Accession number and main document of the filing.
 - `form`, `file_date`: Form type and filing date (ISO).
 - `cik`, `company`: Filing company and its name at the time of the filing.
@@ -77,4 +79,6 @@ Reading notes:
 ## Other files
 
 - `dgs10.csv`: Ten-year Treasury yield by day in percent (Federal Reserve Bank of St. Louis, FRED, series [DGS10](https://fred.stlouisfed.org/series/DGS10)), retrieved on 4 October 2026. `fairness_ledger.market.fetch_dgs10(path)` downloads the current series in the same format.
-- `extraction_summary.json`: Number of facts by field and of rejected candidates by reason.
+- `extraction_summary.json`: Number of facts by field, of corrected and removed facts, and of rejected candidates by reason.
+- `removed_facts.csv`: Facts that the list of corrections removes, with the reason. It is in the repository, not in the package.
+- `data/corrections.csv`: The list of corrections: `fact_id`, `attribute` (or `remove`), `old`, `new`, `reason`. It is applied after the extraction; see [methodology.md](methodology.md#corrections).

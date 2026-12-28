@@ -23,10 +23,41 @@ main documents of the form type are kept. Every response is cached under `data/r
 
 Filings are resolved to deals: filings of the same CIK within 270 days of each other form
 one deal (a revised definitive proxy repeats the same analyses). The deal id is the first
-accession number. Facts identical in field, values, advisor, analysis, subject, metric,
-valuation date and snippet are stored once per deal, with `n_filings` counting the filings
-that contain them. CIK, SIC and tickers come from the SEC submissions API; the company
+accession number. CIK, SIC and tickers come from the SEC submissions API; the company
 name is the name at the time of the filing.
+
+### Joint proxies
+
+In many mergers of two listed companies both file the same document, the joint proxy, under their
+own CIK. Two deals are joined if filings of different companies are at most seven days apart and
+agree in at least 80% of their long paragraphs: the paragraphs of more than 200 characters are
+hashed, and the similarity is the number of common hashes divided by the number of all hashes
+(`deals.py`, `join_deals`). This joins 149 deals into 73, so that 2,925 deals become 2,849. The rule
+separates clearly: every joined pair has a similarity of at least 0.89, the next pair has 0.65.
+
+- Partnerships of one sponsor that are taken over at the same time with separate proxies of similar
+  wording stay separate deals, for example the Southwest Royalties partnerships, Kinder Morgan
+  Energy Partners and El Paso Pipeline Partners, or Enbridge Energy Partners and Enbridge Energy
+  Management. Each has its own price. Passages that the proxies share are then counted in each deal.
+- Companies that file one identical document count as one deal even if each has its own vote: the
+  three Empire State partnerships, and FS Investment Corporation III and IV with Corporate Capital
+  Trust II.
+
+`show`, `search` and `football` find a joint proxy under each company name and symbol.
+
+### Statements in several filings
+
+A statement that several filings of a deal contain is stored once, with `n_filings` counting the
+filings. It is the same statement if field, values and snippet agree. The attributes of the first
+filing are kept, because target and acquirer can be read differently in the two copies of a joint
+proxy (298 facts in 22 deals). Within one filing two facts are the same only if the attributes agree
+as well.
+
+The current proxy of a deal is the latest one, where the copies of a joint proxy count as one
+version. The column `current` marks the facts that it contains (`versions.py`). Outputs and analyses
+that compare a cash offer with value ranges use the current proxy only. A price that only an earlier
+proxy states is named as such: the offer for LaSalle Hotel Properties was $33.50 in cash in the
+proxy of July 2018, and the proxy of October 2018 proposes another merger.
 
 The submissions API knows present tickers only, so most acquired companies have none. The
 column `symbol` therefore holds the trading symbol that the proxy itself states ('listed on
@@ -190,6 +221,40 @@ sentence: three have no fragment, and for four the browser did not find the text
 tables, 9 opened at the row; the others link to the top of the filing by design. The links were not
 tested on sec.gov.
 
+### Corrections
+
+The extractor reads every filing with the same rules and makes errors. Errors that were found while
+the finished dataset was read are corrected in a separate step, so that the output of the extractor
+and the change stay visible:
+
+- [`data/corrections.csv`](../data/corrections.csv) lists each correction with the fact, the
+  attribute, the old value, the new value and the reason. Every entry was read in the filing, by an
+  automated reader; no person checked the list.
+- `fairness-ledger extract` applies the list after the extraction. The build stops if a listed fact
+  does not exist or if its old value differs. `--no-corrections` writes the facts as extracted.
+- Values are never changed. A fact whose value is wrong is removed and listed with the reason in
+  `data/release/removed_facts.csv`. Corrected facts name the extracted value in the column
+  `corrected`, for example `subject=acquirer`. `fairness-ledger verify` checks them against the field
+  that was extracted.
+
+The list has 978 entries for 974 facts in 328 filings: 538 change the valued company, 173 the type of
+analysis, 12 the field, 4 the advisor and 3 the metric, and 248 facts are removed. Most of the removed
+facts are amounts filed as values per share: equity values in millions, values per square foot or
+per barrel, share counts, closing prices. Six corrected facts turned out to repeat another fact and
+are stored once.
+
+The filings were not reread completely. The corrections come from checks of suspicious patterns and
+from samples, so similar errors remain. Known ones:
+
+- the valued company in proxies whose tables show both parties side by side;
+- values of parts of a company (segments, tax assets) stated per share, which are listed like values
+  of the whole company;
+- total fees in wordings that leave open whether an amount is the total or the opinion fee.
+
+The 40 filings of the second holdout are not corrected. Their errors are listed in
+[`gold/holdout2/audit.md`](../gold/holdout2/audit.md) and remain in the data. The scores in
+section 6 are computed from the output of the extractor and do not use the corrections.
+
 ## 5. Consistency algebra
 
 Hard checks (`low <= high`, units, bounds) are applied at extraction. Soft flags are added
@@ -203,10 +268,20 @@ to admitted facts and kept in the `flags` column:
 - `wide_range`: a discount rate range wider than 10 percentage points, a growth range wider than
   5, or a multiple or value per share whose upper end is more than four times the lower end;
 - `far_from_offer`: a value per share of the target that lies entirely below a third or above
-  three times the cash offer price of the deal.
+  three times the cash offer price of the current proxy;
+- `subject_doubtful`: the valued company may be another one. The flag marks facts about the acquirer
+  in deals without any fact about the target, and values per share of the acquirer or the combined
+  company whose midpoint lies between half and twice the cash offer price.
 
 A flag marks a value for reading, not an error. Reserve-based valuations of oil and gas companies,
 for example, state discount rates of 8% to 35% by reserve category.
+
+`subject_doubtful` marked 939 facts in 142 deals before the corrections. Outside the second holdout
+all of them were read in the filing (924 facts in 137 deals): the valued company was wrong for 425
+facts (46%), in 53 deals for all marked facts and in 36 for some. The first pattern was wrong for 43%
+of its facts, the second for 74%. These facts are corrected. The flag still marks 259 facts in 49
+deals: 15 facts in 5 deals of the second holdout, which are not corrected, and 244 facts that were
+read and left as they are, mostly in proxies filed by the acquirer, whose bank values the acquirer.
 
 ### Implied perpetuity growth
 
@@ -275,8 +350,8 @@ sixteen had been read during development in the meantime, and of one another fil
 had been read. `gold/holdout2/draw.csv` lists every drawn filing with its use, and
 `scripts/draw_holdout2.py` repeats the draw. The holdout therefore represents filings outside the
 development; 962 of the 2,967 filings had been read by then (`gold/dev_pool.txt`). Filings read
-later, to check the finished release, are listed in `gold/read_after_freeze.txt`; they did not
-influence the extractor and are left out when a further holdout is drawn.
+later, to check and correct the finished release, are listed in `gold/read_after_freeze.txt`; they did
+not influence the extractor and are left out when a further holdout is drawn.
 
 **Labels.** Two automated readers, independent of each other and of the extractor, labelled each
 filing from its text; a third automated reader decided the differences against the filing and the
@@ -352,7 +427,7 @@ midpoint of its target-standalone DCF facts; the statistic is the absolute diffe
 two advisors' values within a deal, one row per advisor pair. The interval for the median
 resamples deals.
 
-**Implied growth.** An analysis unit is a (filing, advisor, subject) with an exit-multiple
+**Implied growth.** An analysis unit is a (deal, advisor, subject) with an exit-multiple
 DCF. It is covered if an implied-growth fact of the same filing and advisor lies within
 6,000 characters of one of its exit multiples. The share above a bound is computed over
 covered units only and reported next to the coverage. The reference bound of 4% is
@@ -370,7 +445,7 @@ descriptive: deal selection, composition and the timing of disclosure all vary w
 rates.
 
 **Offer against the advisors' ranges.** The unit is (deal, analysis type) for the types `dcf`,
-`comps` and `precedents`. Included are deals with exactly one cash offer price and at least one
+`comps` and `precedents`. Offer and ranges come from the current proxy of the deal. Included are deals with exactly one cash offer price and at least one
 range of values per share for the target alone, from an opinion section and attributed to a named
 advisor. Point values are left out, and the same range of the same advisor counts once. A deal with
 several ranges of one type (two advisors, two sets of projections) is represented by the range from
