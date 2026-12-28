@@ -1,21 +1,21 @@
 {
   "facts_by_field": {
     "discount_rate": 9054,
-    "exit_multiple": 3288,
+    "exit_multiple": 3306,
     "fee_contingent": 797,
-    "fee_opinion": 2533,
-    "fee_total": 3584,
+    "fee_opinion": 2531,
+    "fee_total": 3579,
     "implied_growth": 157,
-    "implied_multiple": 138,
-    "offer_price": 1030,
+    "implied_multiple": 120,
+    "offer_price": 1029,
     "terminal_growth": 2192,
-    "value_per_share": 20307
+    "value_per_share": 20223
   },
-  "n_corrected": 720,
+  "n_corrected": 852,
   "n_deals": 2849,
-  "n_facts": 43080,
+  "n_facts": 42988,
   "n_filings": 2967,
-  "n_removed": 248,
+  "n_removed": 340,
   "rejections_by_reason": {
     "bid": 26,
     "executive_benefits": 15,

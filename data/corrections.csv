@@ -1,4 +1,9 @@
 fact_id,attribute,old,new,reason
+0000010254-18-000071:discount_rate:315221,subject,acquirer,target,"the analysis values Sabalo, the company acquired"
+0000010254-18-000071:discount_rate:315338,subject,acquirer,target,"the analysis values Sabalo, the company acquired"
+0000010254-18-000071:discount_rate:315460,subject,acquirer,target,"the analysis values Sabalo, the company acquired"
+0000010254-18-000071:discount_rate:315570,subject,acquirer,target,"the analysis values Sabalo, the company acquired"
+0000010254-18-000071:discount_rate:315670,subject,acquirer,target,"the analysis values Sabalo, the company acquired"
 0000891092-12-004757:value_per_share:201898,analysis,dcf,premiums,"range from the premiums paid analysis, not from the discounted cash flow analysis before it"
 0000908834-13-000029:value_per_share:175402,remove,66.7 to 89,,"total amount, not a value per share: implied equity value in millions of dollars"
 0000908834-13-000029:value_per_share:175474,remove,68.6 to 102.8,,"total amount, not a value per share: implied equity value in millions of dollars"
@@ -19,6 +24,8 @@ fact_id,attribute,old,new,reason
 0000950123-15-003078:exit_multiple:226990,subject,acquirer,target,"the analysis values Starbuck, the company acquired"
 0000950170-25-035541:discount_rate:730218,subject,acquirer,target,"the analysis values Flybondi, the company acquired"
 0000950170-25-035541:terminal_growth:730237,subject,acquirer,target,"the analysis values Flybondi, the company acquired"
+0001031029-18-000046:offer_price:28901,remove,12,,"price of newly issued shares, not of the offer"
+0001047469-12-006784:value_per_share:138440,remove,8.45 to 9.85,,"value of the merger consideration, not of the company"
 0001047469-12-007719:discount_rate:261479,subject,acquirer,target,"the analysis values Central Parking, the company acquired"
 0001047469-12-007719:exit_multiple:261037,subject,acquirer,target,"the analysis values Central Parking, the company acquired"
 0001047469-12-009347:value_per_share:222716,analysis,dcf,premiums,"range from the premiums paid analysis, not from the discounted cash flow analysis before it"
@@ -44,10 +51,13 @@ fact_id,attribute,old,new,reason
 0001047469-14-008476:value_per_share:299397,subject,acquirer,target,"the analysis values KMP, the company acquired"
 0001047469-14-008476:value_per_share:299487,subject,acquirer,target,"the analysis values KMP, the company acquired"
 0001047469-14-008476:value_per_share:299588,subject,acquirer,target,"the analysis values KMP, the company acquired"
+0001047469-14-008477:value_per_share:299429,remove,23 to 47.93,,"value of the merger consideration, not of the company"
+0001047469-14-008477:value_per_share:299450,remove,23.57 to 48.85,,"value of the merger consideration, not of the company"
 0001047469-14-008626:fee_total:181483,remove,174,,all transaction costs of the merger
 0001047469-14-009912:value_per_share:259555,subject,target,acquirer,"the table values Ventas, the acquirer"
 0001047469-14-009912:value_per_share:259575,subject,target,acquirer,"the table values Ventas, the acquirer"
 0001047469-14-009912:value_per_share:259595,subject,target,acquirer,"the table values Ventas, the acquirer"
+0001047469-15-000545:fee_total:176800,remove,0.02,,"fee for the review of a business plan, not for the merger"
 0001047469-15-001593:value_per_share:183597,subject,acquirer,target,"the analysis values Advent Software, the company acquired"
 0001047469-15-001593:value_per_share:183705,subject,acquirer,target,"the analysis values Advent Software, the company acquired"
 0001047469-15-001593:value_per_share:185312,subject,acquirer,target,"the analysis values Advent Software, the company acquired"
@@ -96,15 +106,35 @@ fact_id,attribute,old,new,reason
 0001047469-16-012821:terminal_growth:202986,field,terminal_growth,implied_growth,"rate implied by terminal multiples, not an assumption"
 0001047469-16-013208:fee_total:386225,remove,1.2,,compensation for other work in earlier years
 0001047469-16-016148:fee_total:808422,remove,275,,payment to stockholders
+0001047469-16-016408:value_per_share:255960,remove,47.54 to 50.87,,"value of the merger consideration, not of the company"
+0001047469-16-016408:value_per_share:260161,remove,49.24 to 55.56,,"value of the merger consideration, not of the company"
+0001047469-16-016408:value_per_share:262370,remove,44.71 to 49.58,,"value of the merger consideration, not of the company"
 0001047469-16-017129:value_per_share:508184,analysis,dcf,premiums,"range from the premiums paid analysis, not from the discounted cash flow analysis before it"
 0001047469-17-002089:value_per_share:237184,analysis,dcf,premiums,"range from the premiums paid analysis, not from the discounted cash flow analysis before it"
+0001047469-17-002540:fee_total:370264,remove,0.036784,,"fee for the sale of loans, not for the merger"
 0001047469-17-002540:fee_total:889854,remove,0.036784,,fee for a sale of loans
+0001047469-17-002540:value_per_share:295982,remove,61.34 to 65.46,,"value of the merger consideration, not of the company"
+0001047469-17-002540:value_per_share:300185,remove,64.1 to 71.65,,"value of the merger consideration, not of the company"
+0001047469-17-002540:value_per_share:302665,remove,62.01 to 67.53,,"value of the merger consideration, not of the company"
+0001047469-17-002540:value_per_share:304006,remove,57.98 to 62.91,,"value of the merger consideration, not of the company"
 0001047469-17-002861:value_per_share:340515,analysis,dcf,other,"price targets of research analysts, not a discounted cash flow value"
+0001047469-17-004631:implied_multiple:363872,field,implied_multiple,exit_multiple,"multiple applied to derive the terminal value, not implied by it"
+0001047469-17-004631:implied_multiple:364498,field,implied_multiple,exit_multiple,"multiple applied to derive the terminal value, not implied by it"
+0001047469-17-004631:implied_multiple:369407,field,implied_multiple,exit_multiple,"multiple applied to derive the terminal value, not implied by it"
 0001047469-17-005072:value_per_share:260642,analysis,dcf,premiums,"range from the premiums paid analysis, not from the discounted cash flow analysis before it"
 0001047469-17-006453:offer_price:722235,remove,93.2,,proceeds in millions from the sale of a business
 0001047469-17-007349:fee_total:166551,remove,100,,synergies
+0001047469-17-007349:value_per_share:332389,remove,36.52 to 58.06,,"value of the merger consideration, not of the company"
 0001047469-18-001965:terminal_growth:294364,remove,10 to 15,,"growth of dividends until 2020, not a terminal rate"
 0001047469-18-001965:value_per_share:273232,analysis,dcf,comps,the filing names the comparable companies analysis for this range
+0001047469-18-004118:value_per_share:371291,subject,acquirer,pro_forma,the analysis values the combined company
+0001047469-18-004118:value_per_share:373436,subject,acquirer,pro_forma,the analysis values the combined company
+0001047469-18-004118:value_per_share:373510,subject,acquirer,pro_forma,the analysis values the combined company
+0001047469-18-004118:value_per_share:378591,subject,acquirer,pro_forma,the analysis values the combined company
+0001047469-18-004118:value_per_share:378613,subject,acquirer,pro_forma,the analysis values the combined company
+0001047469-18-004118:value_per_share:378635,subject,acquirer,pro_forma,the analysis values the combined company
+0001047469-18-004118:value_per_share:379286,subject,acquirer,pro_forma,the analysis values the combined company
+0001047469-18-004118:value_per_share:379385,subject,acquirer,pro_forma,the analysis values the combined company
 0001047469-18-004637:value_per_share:258722,subject,pro_forma,target,"the analysis values QCP, the company acquired"
 0001047469-18-004637:value_per_share:258768,subject,pro_forma,target,"the analysis values QCP, the company acquired"
 0001047469-18-004781:fee_total:242037,remove,0.1,,"limit on reimbursed expenses, not the fee"
@@ -116,6 +146,8 @@ fact_id,attribute,old,new,reason
 0001047469-18-006655:discount_rate:423158,subject,acquirer,target,"the analysis values UHS, the company acquired"
 0001047469-18-006655:exit_multiple:424023,subject,acquirer,target,"the analysis values UHS, the company acquired"
 0001047469-18-006655:implied_growth:424166,subject,acquirer,target,"the analysis values UHS, the company acquired"
+0001047469-18-007059:discount_rate:629177,subject,acquirer,target,"the analysis values Millendo, the private company that merges with OvaScience"
+0001047469-18-007059:discount_rate:642084,subject,acquirer,target,"the analysis values Millendo, the private company that merges with OvaScience"
 0001047469-18-007270:value_per_share:246950,analysis,dcf,premiums,"range from the premiums paid analysis, not from the discounted cash flow analysis before it"
 0001047469-19-000232:value_per_share:185289,subject,acquirer,target,"the analysis values TransMontaigne, the company acquired"
 0001047469-19-002945:fee_total:267591,remove,0.05,,"limit on reimbursed expenses, not the fee"
@@ -131,6 +163,8 @@ fact_id,attribute,old,new,reason
 0001047469-19-006321:value_per_share:216304,analysis,dcf,premiums,"range from the premiums paid analysis, not from the discounted cash flow analysis before it"
 0001047469-19-006933:value_per_share:340400,analysis,dcf,nav,range from the net asset value analysis
 0001047469-19-006933:value_per_share:340446,analysis,dcf,nav,range from the net asset value analysis
+0001047469-20-000698:value_per_share:343378,subject,acquirer,pro_forma,the analysis values the combined company
+0001047469-20-000698:value_per_share:343443,subject,acquirer,pro_forma,the analysis values the combined company
 0001047469-20-005692:fee_total:485960,remove,166,,amount in a forecast
 0001103969-13-000003:offer_price:19212,remove,7.94,,"amount per share after a recapitalisation, not per present share"
 0001104659-15-069663:value_per_share:178502,analysis,dcf,premiums,"range from the premiums paid analysis, not from the discounted cash flow analysis before it"
@@ -139,16 +173,21 @@ fact_id,attribute,old,new,reason
 0001104659-21-094235:value_per_share:642054,remove,5.555 to 6.665,,"total amount, not a value per share: aggregate equity value in billions of dollars"
 0001104659-22-071245:fee_total:821418,remove,29.6,,part of a purchase price
 0001104659-22-071245:fee_total:822854,remove,3.3,,part of a purchase price
+0001104659-22-080265:value_per_share:494079,remove,1.54 to 2.66,,"value of the merger consideration, not of the company"
 0001104659-22-104506:fee_total:997743,remove,40,,threshold for proceeds
 0001104659-23-047840:value_per_share:349538,analysis,dcf,premiums,"range from the premiums paid analysis, not from the discounted cash flow analysis before it"
 0001104659-23-047892:value_per_share:405584,remove,0.42 to 1.6,,"dividends per share of two years, not a value of the share"
 0001104659-23-071820:exit_multiple:266722,metric,P/E,book value,multiples of adjusted book value per share
+0001104659-23-082040:value_per_share:554554,remove,9.6 to 13.41,,"value of the merger consideration, not of the company"
+0001104659-23-082040:value_per_share:556053,remove,15.46 to 18.01,,"value of the merger consideration, not of the company"
 0001104659-23-098309:value_per_share:521411,analysis,dcf,nav,the filing names the net asset value analysis for this range
 0001104659-23-098309:value_per_share:530275,analysis,dcf,nav,the filing names the net asset value analysis for this range
 0001104659-23-126524:value_per_share:277174,analysis,dcf,premiums,"range from the premiums paid analysis, not from the discounted cash flow analysis before it"
 0001104659-23-126524:value_per_share:277467,analysis,dcf,premiums,"range from the premiums paid analysis, not from the discounted cash flow analysis before it"
 0001104659-23-126524:value_per_share:278179,analysis,dcf,premiums,"range from the premiums paid analysis, not from the discounted cash flow analysis before it"
 0001104659-23-126524:value_per_share:278377,analysis,dcf,premiums,"range from the premiums paid analysis, not from the discounted cash flow analysis before it"
+0001104659-24-006293:value_per_share:483357,remove,7.63 to 9.33,,"value of the merger consideration, not of the company"
+0001104659-24-047364:implied_multiple:357148,field,implied_multiple,exit_multiple,"multiple applied to derive the terminal value, not implied by it"
 0001104659-24-053001:exit_multiple:608821,remove,0.824 to 1.664,,exchange ratio
 0001104659-24-099971:value_per_share:242514,analysis,dcf,premiums,"range from the premiums paid analysis, not from the discounted cash flow analysis before it"
 0001104659-24-100688:value_per_share:316689,remove,250 to 390,,"total amount, not a value per share: implied enterprise value in millions of dollars"
@@ -159,6 +198,11 @@ fact_id,attribute,old,new,reason
 0001104659-25-020037:discount_rate:318503,subject,acquirer,target,"the analysis values the acquired companies, the company acquired"
 0001104659-25-020037:exit_multiple:318398,subject,acquirer,target,"the analysis values the acquired companies, the company acquired"
 0001104659-25-047992:value_per_share:226061,remove,1.02 to 1.12,,"estimated earnings per share of two years, not a value of the share"
+0001104659-25-079472:value_per_share:305765,remove,57.25 to 100.7,,range per American depositary share of eight ordinary shares; the range per ordinary share is kept
+0001104659-25-079472:value_per_share:310751,remove,90.2 to 140,,range per American depositary share of eight ordinary shares; the range per ordinary share is kept
+0001104659-25-079472:value_per_share:313823,remove,91.35 to 102.5,,range per American depositary share of eight ordinary shares; the range per ordinary share is kept
+0001104659-25-079472:value_per_share:315897,remove,114 to 168.7,,range per American depositary share of eight ordinary shares; the range per ordinary share is kept
+0001104659-25-079472:value_per_share:316622,remove,102.85 to 129.5,,range per American depositary share of eight ordinary shares; the range per ordinary share is kept
 0001140361-18-032612:value_per_share:622187,analysis,dcf,premiums,"range from the premiums paid analysis, not from the discounted cash flow analysis before it"
 0001140361-18-036197:discount_rate:247590,subject,acquirer,target,"the analysis values EdR, the company acquired"
 0001140361-18-036197:exit_multiple:247294,subject,acquirer,target,"the analysis values EdR, the company acquired"
@@ -192,6 +236,10 @@ fact_id,attribute,old,new,reason
 0001140361-19-016429:value_per_share:434695,remove,42.9 to 53.6,,"total amount, not a value per share: aggregate equity value in billions of dollars"
 0001140361-19-016429:value_per_share:434758,remove,48.2 to 57.9,,"total amount, not a value per share: aggregate equity value in billions of dollars"
 0001140361-19-018311:value_per_share:506728,analysis,dcf,premiums,"range from the premiums paid analysis, not from the discounted cash flow analysis before it"
+0001140361-19-018311:value_per_share:553300,remove,12.29 to 18.22,,"value of the merger consideration, not of the company"
+0001140361-19-018311:value_per_share:556561,remove,13.23 to 19.04,,"value of the merger consideration, not of the company"
+0001140361-19-018311:value_per_share:606061,remove,17.06 to 22.7,,"value of the merger consideration, not of the company"
+0001140361-19-018311:value_per_share:609360,remove,15.85 to 20.88,,"value of the merger consideration, not of the company"
 0001140361-19-018701:value_per_share:467141,subject,acquirer,target,"the analysis values the Broadmark funds, the company acquired"
 0001140361-19-018701:value_per_share:467226,subject,acquirer,target,"the analysis values the Broadmark funds, the company acquired"
 0001140361-19-018701:value_per_share:467319,subject,acquirer,target,"the analysis values the Broadmark funds, the company acquired"
@@ -232,15 +280,21 @@ fact_id,attribute,old,new,reason
 0001140361-20-023041:fee_opinion:643192,advisor,Roth,unattributed,"the fee is that of another firm, which gave the opinion"
 0001140361-20-023041:fee_total:643192,advisor,Roth,unattributed,"the fee is that of another firm, which gave the opinion"
 0001140361-20-023041:fee_total:643451,remove,0.03,,fee of another firm for a quality of earnings report
+0001140361-20-023041:value_per_share:621503,remove,0.69 to 0.79,,"value of the merger consideration, not of the company"
 0001140361-20-024536:discount_rate:473604,subject,acquirer,target,"the analysis values REIT III, the company acquired"
 0001140361-20-024536:discount_rate:476911,subject,acquirer,target,"the analysis values REIT III, the company acquired"
 0001140361-20-027354:discount_rate:286853,remove,32,,discount of a peer to its net asset value
 0001140361-21-005535:fee_total:209848,remove,0.15,,"limit on reimbursed expenses, not the fee"
+0001140361-21-011212:value_per_share:295208,remove,16.93 to 67.73,,"cash part and stock part of the consideration, not a range of values"
 0001140361-21-013417:fee_total:178853,remove,0.02,,compensation of committee members
+0001140361-21-014639:value_per_share:481207,subject,target,pro_forma,the analysis values the combined company
+0001140361-21-014639:value_per_share:481225,remove,169.46 to 180.24,,"value of the merger consideration, not of the company"
 0001140361-21-020672:terminal_growth:397105,field,terminal_growth,implied_growth,"rate implied by terminal multiples, not an assumption"
 0001140361-21-020672:terminal_growth:399451,field,terminal_growth,implied_growth,"rate implied by terminal multiples, not an assumption"
 0001140361-21-020672:terminal_growth:406484,field,terminal_growth,implied_growth,"rate implied by terminal multiples, not an assumption"
 0001140361-21-020672:terminal_growth:408987,field,terminal_growth,implied_growth,"rate implied by terminal multiples, not an assumption"
+0001140361-21-022328:value_per_share:212385,remove,2.89 to 27.7,,"cash part and stock part of the consideration, not a range of values"
+0001140361-21-023608:value_per_share:358965,remove,20.85 to 21.6,,"two average market prices, not a range of values"
 0001140361-21-025517:value_per_share:395919,subject,acquirer,target,"the analysis values Monmouth, the company acquired"
 0001140361-21-025517:value_per_share:402103,subject,acquirer,target,"the analysis values Monmouth, the company acquired"
 0001140361-21-030520:value_per_share:346888,remove,7 to 1604.4,,a price per barrel of oil equivalent paired with an enterprise value in millions of dollars
@@ -279,6 +333,16 @@ fact_id,attribute,old,new,reason
 0001140361-23-050211:value_per_share:238128,analysis,dcf,precedents,"value from the selected transactions section, which only names the discounted cash flow analysis to describe the method"
 0001140361-23-050211:value_per_share:238842,analysis,dcf,precedents,"value from the selected transactions section, which only names the discounted cash flow analysis to describe the method"
 0001140361-23-055244:offer_price:148423,remove,8,,price of an earlier proposal; the agreed price is $7.60
+0001140361-24-001904:implied_multiple:395983,field,implied_multiple,exit_multiple,"multiple applied to derive the terminal value, not implied by it"
+0001140361-24-001904:implied_multiple:397971,field,implied_multiple,exit_multiple,"multiple applied to derive the terminal value, not implied by it"
+0001140361-24-007420:value_per_share:1177112,remove,0.39 to 0.57,,"value of the merger consideration, not of the company"
+0001140361-24-007420:value_per_share:1177196,remove,0.76 to 1.04,,"value of the merger consideration, not of the company"
+0001140361-24-007420:value_per_share:1177466,remove,0.62 to 0.85,,"value of the merger consideration, not of the company"
+0001140361-24-007420:value_per_share:1177706,remove,0.58 to 0.86,,"value of the merger consideration, not of the company"
+0001140361-24-007420:value_per_share:367381,remove,0.39 to 0.57,,"value of the merger consideration, not of the company"
+0001140361-24-007420:value_per_share:367465,remove,0.76 to 1.04,,"value of the merger consideration, not of the company"
+0001140361-24-007420:value_per_share:367742,remove,0.62 to 0.85,,"value of the merger consideration, not of the company"
+0001140361-24-007420:value_per_share:367989,remove,0.58 to 0.86,,"value of the merger consideration, not of the company"
 0001140361-24-020334:value_per_share:403824,analysis,dcf,precedents,"value from the selected transactions section, which only names the discounted cash flow analysis to describe the method"
 0001140361-24-029939:value_per_share:256444,analysis,dcf,comps,"value from the comparable companies section, which only names the discounted cash flow analysis to describe the method"
 0001140361-24-029939:value_per_share:256576,analysis,dcf,comps,"value from the comparable companies section, which only names the discounted cash flow analysis to describe the method"
@@ -300,6 +364,7 @@ fact_id,attribute,old,new,reason
 0001140361-25-045199:discount_rate:274148,remove,1,,"change of the rate in a sensitivity, not a rate"
 0001140361-25-045199:discount_rate:274549,remove,36.7,,share of debt in the capital structure; the rates are 12.2% and higher
 0001140361-25-045199:fee_total:421624,remove,10,,"fee paid to an affiliate of a stockholder, not to the bank"
+0001140361-25-045607:value_per_share:560452,remove,22.41 to 33.99,,"value of the merger consideration, not of the company"
 0001144204-13-003301:discount_rate:369563,subject,acquirer,target,"the analysis values ARCT III, the company acquired"
 0001144204-13-003301:discount_rate:409381,subject,acquirer,target,"the analysis values ARCT III, the company acquired"
 0001144204-13-003301:exit_multiple:369409,subject,acquirer,target,"the analysis values ARCT III, the company acquired"
@@ -321,6 +386,7 @@ fact_id,attribute,old,new,reason
 0001144204-13-065634:value_per_share:572532,subject,acquirer,target,"the analysis values ARCT IV, the company acquired"
 0001144204-13-065634:value_per_share:575209,subject,acquirer,target,"the analysis values ARCT IV, the company acquired"
 0001144204-13-065634:value_per_share:577269,subject,acquirer,target,"the analysis values ARCT IV, the company acquired"
+0001144204-13-068740:value_per_share:600305,remove,10.67 to 16.01,,"value of the merger consideration, not of the company"
 0001144204-14-022195:discount_rate:370853,subject,acquirer,target,"the analysis values Home Federal, the company acquired"
 0001144204-14-022195:discount_rate:371282,subject,acquirer,target,"the analysis values Home Federal, the company acquired"
 0001144204-14-022195:discount_rate:416962,subject,acquirer,target,"the analysis values Home Federal, the company acquired"
@@ -356,6 +422,7 @@ fact_id,attribute,old,new,reason
 0001144204-18-054087:offer_price:745613,remove,21.64,,price paid for shares of Ply Gem in an earlier transaction
 0001144204-18-054087:value_per_share:293607,subject,acquirer,pro_forma,value of a share of the combined company
 0001144204-18-054087:value_per_share:293947,subject,acquirer,pro_forma,value of a share of the combined company
+0001144204-18-065906:value_per_share:154955,remove,12.12 to 13.28,,"value of the merger consideration, not of the company"
 0001144204-19-046279:fee_total:193227,remove,0.01,,"limit on reimbursed expenses, not the fee"
 0001185185-16-004996:discount_rate:340350,subject,acquirer,target,"the analysis values Apple Ten, the company acquired"
 0001185185-16-004996:discount_rate:340656,subject,acquirer,target,"the analysis values Apple Ten, the company acquired"
@@ -371,6 +438,7 @@ fact_id,attribute,old,new,reason
 0001185185-16-004996:value_per_share:384948,subject,acquirer,target,"the analysis values Apple Ten, the company acquired"
 0001193125-12-003820:fee_total:502461,remove,0.05,,retainer of an earlier engagement
 0001193125-12-032399:value_per_share:536745,remove,1.5 to 2.5,,"price per thousand cubic feet equivalent of proved reserves, not a value per share"
+0001193125-12-032399:value_per_share:604201,remove,23.46 to 28.73,,"value of the merger consideration, not of the company"
 0001193125-12-032399:value_per_share:646595,remove,1.25 to 3,,"value per warrant, not per share"
 0001193125-12-063969:fee_total:158251,remove,0.05,,fees for other transactions
 0001193125-12-248404:discount_rate:427454,remove,25,,share of debt in the capital structure
@@ -423,6 +491,12 @@ fact_id,attribute,old,new,reason
 0001193125-13-167611:value_per_share:271613,subject,acquirer,target,"the analysis values Clearwire, the company acquired"
 0001193125-13-167611:value_per_share:275971,subject,acquirer,target,"the analysis values Clearwire, the company acquired"
 0001193125-13-167611:value_per_share:316972,subject,acquirer,target,"the analysis values Clearwire, the company acquired"
+0001193125-13-192924:value_per_share:493101,remove,6.44 to 7.33,,"value of the merger consideration, not of the company"
+0001193125-13-192924:value_per_share:498586,remove,6.44 to 7.33,,"value of the merger consideration, not of the company"
+0001193125-13-192924:value_per_share:501292,remove,6.44 to 7.33,,"value of the merger consideration, not of the company"
+0001193125-13-192924:value_per_share:505508,remove,6.44 to 7.33,,"value of the merger consideration, not of the company"
+0001193125-13-192924:value_per_share:507621,remove,6.44 to 7.33,,"value of the merger consideration, not of the company"
+0001193125-13-192924:value_per_share:511468,remove,6.44 to 7.33,,"value of the merger consideration, not of the company"
 0001193125-13-198247:value_per_share:304694,remove,2.5 to 3.5,,"price per thousand cubic feet equivalent of proved reserves, not a value per share"
 0001193125-13-198247:value_per_share:304944,remove,2.5 to 4,,"price per thousand cubic feet equivalent of proved reserves, not a value per share"
 0001193125-13-242115:value_per_share:315152,subject,acquirer,target,"the analysis values Dell, the company acquired"
@@ -452,6 +526,7 @@ fact_id,attribute,old,new,reason
 0001193125-13-344642:value_per_share:305245,remove,2.5 to 3.25,,"price per thousand cubic feet equivalent of proved reserves, not a value per share"
 0001193125-13-344642:value_per_share:312844,remove,3 to 4,,"price per thousand cubic feet equivalent of proved reserves, not a value per share"
 0001193125-13-352908:value_per_share:177370,analysis,dcf,premiums,"range from the premiums paid analysis, not from the discounted cash flow analysis before it"
+0001193125-13-358289:value_per_share:223224,remove,23.5 to 28,,"value of the merger consideration, not of the company"
 0001193125-13-358289:value_per_share:244495,analysis,dcf,precedents,the filing names the selected transactions analysis for this range
 0001193125-13-358289:value_per_share:244617,analysis,comps,premiums,the filing names the premiums paid analysis for this range
 0001193125-13-358289:value_per_share:247429,analysis,dcf,precedents,the filing names the selected transactions analysis for this range
@@ -505,8 +580,24 @@ fact_id,attribute,old,new,reason
 0001193125-14-035065:value_per_share:623007,analysis,dcf,premiums,"range from the premiums paid analysis, not from the discounted cash flow analysis before it"
 0001193125-14-089738:value_per_share:136234,analysis,dcf,premiums,"range from the premiums paid analysis, not from the discounted cash flow analysis before it"
 0001193125-14-135580:offer_price:82329,remove,10,,first proposal; the agreed price is $12.39
-0001193125-14-144330:discount_rate:351077,subject,acquirer,target,"the analysis values Syntroleum, the company acquired"
-0001193125-14-144330:terminal_growth:351396,subject,acquirer,target,"the analysis values Syntroleum, the company acquired"
+0001193125-14-144330:discount_rate:351077,subject,acquirer,target,"the analysis values Dynamic Fuels, a joint venture of Syntroleum, the company acquired"
+0001193125-14-144330:terminal_growth:351396,subject,acquirer,target,"the analysis values Dynamic Fuels, a joint venture of Syntroleum, the company acquired"
+0001193125-14-150945:value_per_share:331972,subject,target,acquirer,"the analysis values EXXI, the acquirer"
+0001193125-14-150945:value_per_share:332013,subject,target,acquirer,"the analysis values EXXI, the acquirer"
+0001193125-14-150945:value_per_share:332078,subject,target,acquirer,"the analysis values EXXI, the acquirer"
+0001193125-14-150945:value_per_share:332148,subject,target,acquirer,"the analysis values EXXI, the acquirer"
+0001193125-14-150945:value_per_share:332213,subject,target,acquirer,"the analysis values EXXI, the acquirer"
+0001193125-14-150945:value_per_share:332283,subject,target,acquirer,"the analysis values EXXI, the acquirer"
+0001193125-14-150945:value_per_share:332367,subject,target,acquirer,"the analysis values EXXI, the acquirer"
+0001193125-14-150945:value_per_share:332456,subject,target,acquirer,"the analysis values EXXI, the acquirer"
+0001193125-14-150945:value_per_share:422437,remove,39.17 to 43.32,,"value of the merger consideration, not of the company"
+0001193125-14-150945:value_per_share:422505,remove,41.53 to 46.02,,"value of the merger consideration, not of the company"
+0001193125-14-150945:value_per_share:422573,remove,43.97 to 48.78,,"value of the merger consideration, not of the company"
+0001193125-14-150945:value_per_share:422644,remove,40.19 to 44.28,,"value of the merger consideration, not of the company"
+0001193125-14-150945:value_per_share:430349,remove,33.71 to 41.07,,"value of the merger consideration, not of the company"
+0001193125-14-150945:value_per_share:436854,remove,37.02 to 49.9,,"value of the merger consideration, not of the company"
+0001193125-14-150945:value_per_share:439367,remove,42.47 to 52.37,,"value of the merger consideration, not of the company"
+0001193125-14-150945:value_per_share:441827,remove,43.05 to 54.72,,"value of the merger consideration, not of the company"
 0001193125-14-210045:discount_rate:180783,subject,acquirer,target,"the analysis values United Bancorp, the company acquired"
 0001193125-14-210045:discount_rate:180927,subject,acquirer,target,"the analysis values United Bancorp, the company acquired"
 0001193125-14-210045:exit_multiple:180327,subject,acquirer,target,"the analysis values United Bancorp, the company acquired"
@@ -551,6 +642,7 @@ fact_id,attribute,old,new,reason
 0001193125-15-124608:value_per_share:227987,subject,acquirer,target,"the analysis values Orbitz, the company acquired"
 0001193125-15-124608:value_per_share:228067,subject,acquirer,target,"the analysis values Orbitz, the company acquired"
 0001193125-15-149470:value_per_share:192095,analysis,dcf,premiums,"range from the premiums paid analysis, not from the discounted cash flow analysis before it"
+0001193125-15-177823:terminal_growth:422124-2,subject,acquirer,target,"the analysis values the Communications Business, the business acquired"
 0001193125-15-210645:offer_price:1045323,remove,72.5,,price paid for Heinz in 2013
 0001193125-15-243295:offer_price:53128,remove,4.521,,"consideration paid in shares, not in cash"
 0001193125-15-297454:value_per_share:786504,subject,target,pro_forma,value or rate of the combined company
@@ -568,7 +660,12 @@ fact_id,attribute,old,new,reason
 0001193125-15-324460:value_per_share:332534,analysis,dcf,premiums,"range from the premiums paid analysis, not from the discounted cash flow analysis before it"
 0001193125-15-324460:value_per_share:334131,remove,65.06 to 80.9,,"closing prices of two companies, not a range of values"
 0001193125-15-328222:offer_price:142166,remove,130,,first proposal; the agreed price is $137.50 plus a dividend of $3.00
+0001193125-15-344763:discount_rate:222581,subject,acquirer,target,the analysis values the company acquired
 0001193125-15-355335:value_per_share:582312,analysis,dcf,premiums,"range from the premiums paid analysis, not from the discounted cash flow analysis before it"
+0001193125-15-376853:value_per_share:519884,remove,22.75 to 31.15,,"value of the consideration for the internalization, not of a company"
+0001193125-15-376853:value_per_share:522490,remove,22.75 to 31.15,,"value of the consideration for the internalization, not of a company"
+0001193125-15-376853:value_per_share:648740,subject,acquirer,pro_forma,the analysis values the combined company
+0001193125-15-376853:value_per_share:650345,subject,acquirer,pro_forma,the analysis values the combined company
 0001193125-15-396411:discount_rate:207262,subject,acquirer,target,"the analysis values Landmark, the company acquired"
 0001193125-15-396411:exit_multiple:206959,subject,acquirer,target,"the analysis values Landmark, the company acquired"
 0001193125-15-396411:value_per_share:207711,subject,acquirer,target,"the analysis values Landmark, the company acquired"
@@ -582,11 +679,20 @@ fact_id,attribute,old,new,reason
 0001193125-15-416222:value_per_share:177445,analysis,dcf,premiums,"range from the premiums paid analysis, not from the discounted cash flow analysis before it"
 0001193125-15-416222:value_per_share:177866,analysis,dcf,premiums,"range from the premiums paid analysis, not from the discounted cash flow analysis before it"
 0001193125-16-508590:fee_total:305283,remove,0.015,,"limit on reimbursed expenses, not the fee"
+0001193125-16-510338:fee_opinion:504387,remove,35,,the whole fee; the fee for the opinion is $3 million
+0001193125-16-510338:fee_total:504277,remove,3,,fee for the opinion; the whole fee is $35 million
 0001193125-16-514046:fee_total:314574,remove,24,,compensation for other work in earlier years
 0001193125-16-530920:value_per_share:165353,remove,1.47 to 1.55,,"estimated earnings per share of two years, not a value of the share"
+0001193125-16-536960:value_per_share:423187,remove,54.75 to 66.25,,"value of the merger consideration, not of the company"
+0001193125-16-536960:value_per_share:428917,remove,53.75 to 60.5,,"value of the merger consideration, not of the company"
+0001193125-16-536960:value_per_share:430599,remove,52.5 to 62.25,,"value of the merger consideration, not of the company"
 0001193125-16-564262:value_per_share:198908,analysis,dcf,premiums,"range from the premiums paid analysis, not from the discounted cash flow analysis before it"
 0001193125-16-564262:value_per_share:199040,analysis,dcf,premiums,"range from the premiums paid analysis, not from the discounted cash flow analysis before it"
 0001193125-16-592641:value_per_share:254695,remove,2.38 to 2.4,,"distributable cash flow per share of two years, not a value of the share"
+0001193125-16-599101:value_per_share:279231,remove,29 to 32,,"value of the merger consideration, not of the company"
+0001193125-16-599101:value_per_share:289620,remove,29 to 32,,"value of the merger consideration, not of the company"
+0001193125-16-599101:value_per_share:295795,remove,29 to 32,,"value of the merger consideration, not of the company"
+0001193125-16-599101:value_per_share:297735,remove,29 to 32,,"value of the merger consideration, not of the company"
 0001193125-16-614138:value_per_share:860236,remove,0.47 to 0.5,,"dividends per share of two years, not a value of the share"
 0001193125-16-618408:fee_total:522834,advisor,Lazard,M. Klein,the fee is that of M. Klein and Company
 0001193125-16-650381:fee_total:219620,remove,0.025,,"limit on reimbursed expenses, not the fee"
@@ -612,11 +718,15 @@ fact_id,attribute,old,new,reason
 0001193125-17-008919:value_per_share:297153,analysis,dcf,premiums,"range from the premiums paid analysis, not from the discounted cash flow analysis before it"
 0001193125-17-211288:fee_total:1231113,remove,0.075,,"limit on reimbursed expenses, not the fee"
 0001193125-17-220761:value_per_share:359339,analysis,dcf,premiums,"range from the premiums paid analysis, not from the discounted cash flow analysis before it"
+0001193125-17-225253:discount_rate:193548,subject,acquirer,target,"the analysis values the Clayton Banks, the companies acquired"
+0001193125-17-225253:exit_multiple:193595,subject,acquirer,target,"the analysis values the Clayton Banks, the companies acquired"
 0001193125-17-258029:fee_total:230300,remove,0.02,,"limit on reimbursed expenses, not the fee"
 0001193125-17-265999:value_per_share:205747,subject,acquirer,target,"the analysis values First Potomac, the company acquired"
 0001193125-17-265999:value_per_share:208859,subject,acquirer,target,"the analysis values First Potomac, the company acquired"
 0001193125-17-265999:value_per_share:209897,subject,acquirer,target,"the analysis values First Potomac, the company acquired"
 0001193125-17-265999:value_per_share:210977,subject,acquirer,target,"the analysis values First Potomac, the company acquired"
+0001193125-17-274949:implied_multiple:229743,field,implied_multiple,exit_multiple,"multiple applied to derive the terminal value, not implied by it"
+0001193125-17-274949:implied_multiple:230072,field,implied_multiple,exit_multiple,"multiple applied to derive the terminal value, not implied by it"
 0001193125-17-326609:value_per_share:303462,analysis,dcf,premiums,"range from the premiums paid analysis, not from the discounted cash flow analysis before it"
 0001193125-17-335781:fee_opinion:321150,remove,2.2,,one-time expenses in a forecast
 0001193125-17-335781:fee_total:321150,remove,2.2,,one-time expenses in a forecast
@@ -630,6 +740,8 @@ fact_id,attribute,old,new,reason
 0001193125-17-351649:exit_multiple:282700,subject,acquirer,target,"the analysis values Worldpay, the company acquired"
 0001193125-17-352688:terminal_growth:247734,field,terminal_growth,implied_growth,"rate implied by terminal multiples, not an assumption"
 0001193125-17-352688:terminal_growth:247734-2,field,terminal_growth,implied_growth,"rate implied by terminal multiples, not an assumption"
+0001193125-17-355921:value_per_share:308098,remove,12.21 to 12.43,,"value of the merger consideration, not of the company"
+0001193125-17-355921:value_per_share:308754,remove,12.21 to 12.43,,"value of the merger consideration, not of the company"
 0001193125-17-362938:fee_total:476122,remove,0.06,,compensation of committee members
 0001193125-17-368366:value_per_share:191052,analysis,dcf,premiums,"range from the premiums paid analysis, not from the discounted cash flow analysis before it"
 0001193125-17-376584:discount_rate:283196,subject,acquirer,target,"the analysis values 99 Restaurants, the company acquired"
@@ -667,6 +779,7 @@ fact_id,attribute,old,new,reason
 0001193125-18-186002:value_per_share:321984,remove,22.6 to 31,,"price per barrel of oil equivalent of proved reserves, not a value per share"
 0001193125-18-186002:value_per_share:326324,remove,20 to 30,,"price per barrel of oil equivalent of proved reserves, not a value per share"
 0001193125-18-186002:value_per_share:326936,remove,20 to 30,,"price per barrel of oil equivalent of proved reserves, not a value per share"
+0001193125-18-204333:value_per_share:461570,remove,22.31 to 25.8,,"value of the merger consideration, not of the company"
 0001193125-18-207624:discount_rate:699675,subject,target,acquirer,"the analysis values Disney, the acquirer"
 0001193125-18-207624:terminal_growth:700452,subject,target,acquirer,"the analysis values Disney, the acquirer"
 0001193125-18-207624:value_per_share:698665,subject,target,acquirer,"the analysis values Disney, the acquirer"
@@ -697,19 +810,32 @@ fact_id,attribute,old,new,reason
 0001193125-19-017818:fee_total:286827,remove,500,,size threshold of comparable deals
 0001193125-19-029734:discount_rate:408618,subject,acquirer,target,"the analysis values Paradigm, the company acquired"
 0001193125-19-029734:exit_multiple:408113,subject,acquirer,target,"the analysis values Paradigm, the company acquired"
-0001193125-19-061580:value_per_share:482182,analysis,precedents,comps,the filing names the comparable companies analysis for this range
+0001193125-19-061580:value_per_share:482161,remove,65.01 to 99.83,,"value of the merger consideration, not of the company"
+0001193125-19-061580:value_per_share:482182,remove,60.27 to 93.52,,"value of the merger consideration, not of the company"
 0001193125-19-171527:discount_rate:136790,subject,acquirer,target,"the analysis values Stabilis, called the target in the filing"
 0001193125-19-171527:exit_multiple:136651,subject,acquirer,target,"the analysis values Stabilis, called the target in the filing"
 0001193125-19-176596:fee_total:320383,remove,1.5,,compensation for other work in earlier years
+0001193125-19-176596:value_per_share:289361,remove,57.66 to 59.69,,"two average market prices, not a range of values"
+0001193125-19-207112:implied_multiple:178434,field,implied_multiple,exit_multiple,"multiple applied to derive the terminal value, not implied by it"
+0001193125-19-212459:discount_rate:188772,subject,acquirer,target,"the analysis values the Master Trust, the business sold"
+0001193125-19-212459:terminal_growth:188368,subject,acquirer,target,"the analysis values the Master Trust, the business sold"
 0001193125-19-243425:value_per_share:218480,analysis,dcf,premiums,"range from the premiums paid analysis, not from the discounted cash flow analysis before it"
+0001193125-19-252403:fee_total:313617,remove,0.025,,"retainer, not the whole fee"
 0001193125-19-266776:fee_total:214559,remove,0.3,,"monthly fee, not the total"
 0001193125-19-297694:value_per_share:211755,analysis,dcf,premiums,"range from the premiums paid analysis, not from the discounted cash flow analysis before it"
 0001193125-19-304724:value_per_share:250713,analysis,dcf,premiums,"range from the premiums paid analysis, not from the discounted cash flow analysis before it"
+0001193125-19-311669:value_per_share:796092,remove,9.52 to 11.46,,"value of the merger consideration, not of the company"
+0001193125-19-311669:value_per_share:799199,remove,9.52 to 11.46,,"value of the merger consideration, not of the company"
+0001193125-19-311669:value_per_share:801168,remove,9.52 to 11.46,,"value of the merger consideration, not of the company"
+0001193125-19-311669:value_per_share:802030,remove,9.52 to 11.46,,"value of the merger consideration, not of the company"
 0001193125-19-311669:value_per_share:833623,analysis,other,comps,the filing names the comparable companies analysis for this range
 0001193125-19-311669:value_per_share:833706,analysis,comps,ddm,the filing names the dividend discount analysis for this range
+0001193125-20-023927:value_per_share:444844,remove,3.15 to 4.32,,"value of the merger consideration, not of the company"
 0001193125-20-151640:value_per_share:349441,remove,1.12 to 1.71,,"cumulative dividends per share at two dates, not a value of the share"
 0001193125-20-151640:value_per_share:359453,remove,1.12 to 1.71,,"cumulative dividends per share at two dates, not a value of the share"
+0001193125-20-172503:discount_rate:206547,subject,acquirer,target,the analysis values the business sold
 0001193125-20-182786:fee_total:727926,remove,0.5,,fees of earlier engagements
+0001193125-20-195558:discount_rate:605806,subject,acquirer,target,"the analysis values Pacific Oak SOR II, the company acquired"
 0001193125-20-195558:value_per_share:607600,remove,220 to 240,,"price per square foot of a property, not a value per share"
 0001193125-20-195558:value_per_share:607668,remove,175 to 195,,"price per square foot of a property, not a value per share"
 0001193125-20-195558:value_per_share:607732,remove,170 to 190,,"price per square foot of a property, not a value per share"
@@ -722,6 +848,16 @@ fact_id,attribute,old,new,reason
 0001193125-20-195558:value_per_share:608676,remove,450 to 500,,"price per square foot of a property, not a value per share"
 0001193125-20-195558:value_per_share:608751,remove,475 to 525,,"price per square foot of a property, not a value per share"
 0001193125-20-195558:value_per_share:608823,remove,110 to 130,,"price per square foot of a property, not a value per share"
+0001193125-20-237294:implied_multiple:305528,field,implied_multiple,exit_multiple,"multiple applied to derive the terminal value, not implied by it"
+0001193125-20-237294:implied_multiple:307565,field,implied_multiple,exit_multiple,"multiple applied to derive the terminal value, not implied by it"
+0001193125-20-280414:discount_rate:418499,subject,acquirer,pro_forma,the analysis values the combined company
+0001193125-20-280414:exit_multiple:419280,subject,acquirer,pro_forma,the analysis values the combined company
+0001193125-20-280414:value_per_share:421085,subject,acquirer,pro_forma,the analysis values the combined company
+0001193125-20-280414:value_per_share:421143,subject,acquirer,pro_forma,the analysis values the combined company
+0001193125-20-280414:value_per_share:421217,subject,acquirer,pro_forma,the analysis values the combined company
+0001193125-20-280414:value_per_share:424061,subject,acquirer,pro_forma,the analysis values the combined company
+0001193125-20-280414:value_per_share:424115,subject,acquirer,pro_forma,the analysis values the combined company
+0001193125-20-280414:value_per_share:424184,subject,acquirer,pro_forma,the analysis values the combined company
 0001193125-20-305675:value_per_share:315232,analysis,dcf,premiums,"range from the premiums paid analysis, not from the discounted cash flow analysis before it"
 0001193125-20-315943:discount_rate:743640,subject,acquirer,target,"the analysis values CCIT II, the company acquired"
 0001193125-20-315943:discount_rate:744462,subject,acquirer,target,"the analysis values CCIT II, the company acquired"
@@ -733,17 +869,22 @@ fact_id,attribute,old,new,reason
 0001193125-20-315943:terminal_growth:744509,subject,acquirer,target,"the analysis values CCIT II, the company acquired"
 0001193125-20-315943:terminal_growth:778843,subject,acquirer,target,"the analysis values CCIT II, the company acquired"
 0001193125-20-320944:value_per_share:332576,remove,3 to 7,,"price per barrel of oil equivalent of proved reserves, not a value per share"
+0001193125-21-033897:fee_total:351721,remove,0.01,,"separate fee for the engagement, not the whole fee"
 0001193125-21-038486:discount_rate:165220,subject,acquirer,target,"the analysis values the oncology business, which is sold"
 0001193125-21-038486:terminal_growth:167237,subject,acquirer,target,"the analysis values the oncology business, which is sold"
 0001193125-21-038486:terminal_growth:167582,subject,acquirer,target,"the analysis values the oncology business, which is sold"
 0001193125-21-048255:value_per_share:250724,remove,10 to 20,,"illustrative offer prices, not a valuation result"
+0001193125-21-060961:exit_multiple:570379,analysis,precedents,other,"returns to an investor at an assumed exit multiple, not a transaction comparison"
 0001193125-21-063624:fee_total:283015,remove,90,,waiver of incentive fees of the manager
 0001193125-21-081425:value_per_share:387325,remove,20 to 33,,"effect of a changed assumption on the value per share, not a value"
 0001193125-21-113239:value_per_share:431208,remove,2.28 to 3.12,,"cumulative dividends per share at two dates, not a value of the share"
 0001193125-21-175488:discount_rate:1556350,remove,3.8 to 11.2,,discount rate for the fair value of share awards in the notes to the accounts
 0001193125-21-183010:value_per_share:353465,remove,697 to 1408,,"total amount, not a value per share: implied equity value in millions of dollars"
+0001193125-21-194709:discount_rate:438816,subject,acquirer,target,"the analysis values Welbilt, the company acquired"
 0001193125-21-194709:value_per_share:427359,subject,acquirer,target,"the analysis values Welbilt, the company acquired"
 0001193125-21-195776:discount_rate:3570856,subject,acquirer,target,"the analysis values OppFi, the company acquired"
+0001193125-21-207026:value_per_share:390852,remove,10.03 to 11.59,,"value of the merger consideration, not of the company"
+0001193125-21-215350:value_per_share:354302,remove,43.57 to 52.64,,"value of the merger consideration, not of the company"
 0001193125-21-227419:discount_rate:618107,subject,acquirer,target,"the analysis values ReNew Power, the company acquired"
 0001193125-21-265531:discount_rate:605130,subject,acquirer,target,"the analysis values LumiraDx, the company acquired"
 0001193125-21-265531:exit_multiple:605083,subject,acquirer,target,"the analysis values LumiraDx, the company acquired"
@@ -753,6 +894,8 @@ fact_id,attribute,old,new,reason
 0001193125-21-328178:discount_rate:738110,subject,acquirer,target,"the analysis values Satellogic, the company acquired"
 0001193125-21-346754:value_per_share:458380,remove,0.88 to 1.24,,"estimated earnings per share of two years, not a value of the share"
 0001193125-22-075550:fee_total:659016,remove,10,,underwriting fee of a public offering
+0001193125-22-098903:value_per_share:500148,remove,9.5 to 13.1,,"value of the merger consideration, not of the company"
+0001193125-22-098903:value_per_share:506208,remove,9.5 to 17.3,,"value of the merger consideration, not of the company"
 0001193125-22-101780:discount_rate:1206795,subject,target,acquirer,"the analysis values Quidel, the acquirer"
 0001193125-22-101780:discount_rate:1207220,subject,acquirer,target,"the analysis values Ortho, the company acquired"
 0001193125-22-101780:discount_rate:1207774,subject,acquirer,target,"the analysis values Ortho, the company acquired"
@@ -795,13 +938,24 @@ fact_id,attribute,old,new,reason
 0001193125-22-101780:value_per_share:1250358,subject,acquirer,target,"the analysis values Ortho, the company acquired"
 0001193125-22-101780:value_per_share:1250415,subject,target,acquirer,"the analysis values Quidel, the acquirer"
 0001193125-22-113224:value_per_share:207562,remove,130 to 160,,"price per square foot, not a value per share"
+0001193125-22-140546:value_per_share:236560,subject,acquirer,pro_forma,the analysis values the combined company
+0001193125-22-140546:value_per_share:236740,subject,acquirer,pro_forma,the analysis values the combined company
+0001193125-22-140546:value_per_share:240401,subject,acquirer,pro_forma,the analysis values the combined company
+0001193125-22-140546:value_per_share:240582,subject,acquirer,pro_forma,the analysis values the combined company
+0001193125-22-147242:value_per_share:421461,remove,2.13 to 23.7,,"cash part and stock part of the consideration, not a range of values"
+0001193125-22-159748:discount_rate:943382,subject,acquirer,pro_forma,the analysis values the listed company after the combination
+0001193125-22-159748:exit_multiple:942819,subject,acquirer,pro_forma,the analysis values the listed company after the combination
 0001193125-22-189643:value_per_share:239018,subject,acquirer,target,"the analysis values Blueknight, the company acquired"
 0001193125-22-189643:value_per_share:239034,subject,acquirer,target,"the analysis values Blueknight, the company acquired"
 0001193125-22-240989:value_per_share:241887,analysis,dcf,premiums,"range from the premiums paid analysis, not from the discounted cash flow analysis before it"
 0001193125-22-240989:value_per_share:242533,analysis,dcf,premiums,"range from the premiums paid analysis, not from the discounted cash flow analysis before it"
 0001193125-22-248832:value_per_share:239497,analysis,dcf,premiums,"range from the premiums paid analysis, not from the discounted cash flow analysis before it"
 0001193125-22-248832:value_per_share:239528,analysis,dcf,premiums,"range from the premiums paid analysis, not from the discounted cash flow analysis before it"
+0001193125-22-295523:implied_multiple:337988,field,implied_multiple,exit_multiple,"multiple applied to derive the terminal value, not implied by it"
 0001193125-22-315371:discount_rate:797239,subject,acquirer,target,"the analysis values Hammerhead, the company acquired"
+0001193125-23-012102:implied_multiple:291410,field,implied_multiple,exit_multiple,"multiple applied to derive the terminal value, not implied by it"
+0001193125-23-012102:implied_multiple:293399,field,implied_multiple,exit_multiple,"multiple applied to derive the terminal value, not implied by it"
+0001193125-23-012549:fee_opinion:209102,remove,80,,the whole fee; no separate fee for the opinion is stated
 0001193125-23-012656:value_per_share:278613,analysis,dcf,comps,"value from the comparable companies section, which only names the discounted cash flow analysis to describe the method"
 0001193125-23-012656:value_per_share:278764,analysis,dcf,comps,"value from the comparable companies section, which only names the discounted cash flow analysis to describe the method"
 0001193125-23-012656:value_per_share:285763,analysis,dcf,precedents,"value from the selected transactions section, which only names the discounted cash flow analysis to describe the method"
@@ -862,6 +1016,17 @@ fact_id,attribute,old,new,reason
 0001193125-25-012197:value_per_share:394440,remove,13.8 to 97,,"total amount, not a value per share: implied enterprise value in millions of dollars"
 0001193125-25-012197:value_per_share:397497,remove,13.9 to 25.2,,"total amount, not a value per share: implied enterprise value in millions of dollars"
 0001193125-25-018470:fee_total:86991,remove,100,,purchase price
+0001193125-25-029668:discount_rate:273408,analysis,dcf,ddm,net present value of a future share value plus dividends
+0001193125-25-029668:discount_rate:275651,analysis,precedents,ddm,net present value of a future share value plus dividends
+0001193125-25-029668:discount_rate:279589,analysis,precedents,ddm,net present value of a future share value plus dividends
+0001193125-25-029668:exit_multiple:273094,analysis,dcf,ddm,net present value of a future share value plus dividends
+0001193125-25-029668:exit_multiple:275584,analysis,precedents,ddm,net present value of a future share value plus dividends
+0001193125-25-029668:exit_multiple:279522,analysis,precedents,ddm,net present value of a future share value plus dividends
+0001193125-25-029668:value_per_share:273729,analysis,precedents,ddm,net present value of a future share value plus dividends
+0001193125-25-029668:value_per_share:273786,analysis,precedents,ddm,net present value of a future share value plus dividends
+0001193125-25-029668:value_per_share:277675,analysis,precedents,ddm,net present value of a future share value plus dividends
+0001193125-25-029668:value_per_share:277732,analysis,precedents,ddm,net present value of a future share value plus dividends
+0001193125-25-059838:discount_rate:270744,subject,acquirer,target,"the analysis values Playa Hotels, the company acquired"
 0001193125-25-067943:discount_rate:202126,subject,acquirer,target,the analysis values the mineral interests acquired
 0001193125-25-067943:discount_rate:205507,subject,acquirer,target,the analysis values the mineral interests acquired
 0001193125-25-067943:exit_multiple:204408,subject,acquirer,target,the analysis values the mineral interests acquired
@@ -913,6 +1078,7 @@ fact_id,attribute,old,new,reason
 0001213900-18-017744:value_per_share:558031,subject,acquirer,target,"the analysis values MDLY, the company acquired"
 0001213900-18-017744:value_per_share:560994,subject,acquirer,target,"the analysis values MDLY, the company acquired"
 0001213900-18-017744:value_per_share:564051,subject,acquirer,target,"the analysis values MDLY, the company acquired"
+0001213900-19-018757:discount_rate:418706,subject,acquirer,target,"the analysis values BiomX, the company acquired"
 0001213900-21-048450:discount_rate:519860,subject,acquirer,target,"the analysis values NextNav, the company acquired"
 0001213900-21-048450:discount_rate:519911,subject,acquirer,target,"the analysis values NextNav, the company acquired"
 0001213900-21-048450:exit_multiple:521134,subject,acquirer,target,"the analysis values NextNav, the company acquired"
@@ -933,15 +1099,31 @@ fact_id,attribute,old,new,reason
 0001213900-25-024290:discount_rate:743890,subject,acquirer,target,"the analysis values How Mining Company, the company acquired"
 0001213900-25-024290:discount_rate:746066,subject,acquirer,target,"the analysis values How Mining Company, the company acquired"
 0001213900-25-024290:discount_rate:747482,subject,acquirer,target,"the analysis values How Mining Company, the company acquired"
+0001213900-25-063331:discount_rate:756849,subject,acquirer,pro_forma,the analysis values the combined company
+0001213900-25-063331:exit_multiple:756720,subject,acquirer,pro_forma,the analysis values the combined company
 0001354488-14-005547:offer_price:766776,remove,100,,amount from a sale of acreage
+0001437749-16-036543:value_per_share:144597,subject,acquirer,pro_forma,the analysis values the combined company
 0001437749-18-004982:fee_total:361526,remove,240,,purchase price
 0001437749-21-023756:value_per_share:150822,subject,pro_forma,target,"the analysis values JMP, the company acquired"
 0001437749-21-023756:value_per_share:155765,subject,pro_forma,target,"the analysis values JMP, the company acquired"
 0001437749-24-031358:value_per_share:220465,remove,4.68 to 5.93,,"total amount, not a value per share: invested capital value in millions of dollars"
 0001493152-18-006365:discount_rate:478968,subject,acquirer,target,"the analysis values the target companies, the company acquired"
 0001493152-18-006365:terminal_growth:478683,subject,acquirer,target,"the analysis values the target companies, the company acquired"
+0001493152-19-005706:discount_rate:312674,subject,acquirer,target,"the analysis values Maison, the business sold"
+0001493152-19-005706:discount_rate:314322,subject,acquirer,target,"the analysis values Maison, the business sold"
+0001493152-19-005706:exit_multiple:312425,subject,acquirer,target,"the analysis values Maison, the business sold"
+0001493152-19-005706:exit_multiple:314005,subject,acquirer,target,"the analysis values Maison, the business sold"
 0001493152-19-019684:value_per_share:195351,analysis,dcf,premiums,"range from the premiums paid analysis, not from the discounted cash flow analysis before it"
 0001493152-19-019684:value_per_share:195865,analysis,dcf,premiums,"range from the premiums paid analysis, not from the discounted cash flow analysis before it"
+0001493152-22-028312:discount_rate:394391,subject,acquirer,target,"the analysis values EUDA Health, the company acquired"
+0001493152-22-028312:discount_rate:452572,subject,acquirer,target,"the analysis values EUDA Health, the company acquired"
+0001493152-22-028312:terminal_growth:394537,subject,acquirer,target,"the analysis values EUDA Health, the company acquired"
+0001493152-22-028312:terminal_growth:394574,subject,acquirer,target,"the analysis values EUDA Health, the company acquired"
+0001493152-22-028312:terminal_growth:452204,subject,acquirer,target,"the analysis values EUDA Health, the company acquired"
+0001493152-23-032152:discount_rate:556029,subject,acquirer,target,"the analysis values SVH, the company acquired"
+0001493152-23-032152:terminal_growth:556047,subject,acquirer,target,"the analysis values SVH, the company acquired"
+0001493152-24-009757:discount_rate:592255,subject,acquirer,target,"the analysis values LLP, the company acquired"
+0001493152-24-009757:terminal_growth:592273,subject,acquirer,target,"the analysis values LLP, the company acquired"
 0001516551-22-000028:value_per_share:1284758,remove,1 to 8,,"impairment losses, not a value per share"
 0001558370-16-008532:discount_rate:232491,subject,acquirer,target,"the analysis values Transocean Partners, the company acquired"
 0001558370-16-008532:discount_rate:234118,subject,acquirer,target,"the analysis values Transocean Partners, the company acquired"
@@ -961,7 +1143,39 @@ fact_id,attribute,old,new,reason
 0001567619-17-000443:value_per_share:201144,analysis,dcf,premiums,"range from the premiums paid analysis, not from the discounted cash flow analysis before it"
 0001567619-17-000443:value_per_share:201384,analysis,dcf,premiums,"range from the premiums paid analysis, not from the discounted cash flow analysis before it"
 0001567619-17-001725:value_per_share:425059,remove,14 to 356,,"price per square foot, not a value per share"
+0001567619-17-001844:discount_rate:404331,subject,acquirer,target,"the analysis values TerraForm Power, the company acquired"
+0001567619-17-001844:discount_rate:410979,subject,acquirer,target,"the analysis values TerraForm Power, the company acquired"
+0001567619-17-001844:discount_rate:413794,subject,acquirer,target,"the analysis values TerraForm Power, the company acquired"
+0001567619-17-001844:discount_rate:414511,subject,acquirer,target,"the analysis values TerraForm Power, the company acquired"
+0001567619-17-001844:discount_rate:415638,subject,acquirer,target,"the analysis values TerraForm Power, the company acquired"
+0001567619-17-001844:discount_rate:416248,subject,acquirer,target,"the analysis values TerraForm Power, the company acquired"
+0001567619-17-001844:discount_rate:446457,subject,acquirer,target,"the analysis values TerraForm Power, the company acquired"
+0001567619-17-001844:discount_rate:448628,subject,acquirer,target,"the analysis values TerraForm Power, the company acquired"
+0001567619-17-001844:discount_rate:449956,subject,acquirer,target,"the analysis values TerraForm Power, the company acquired"
 0001567619-17-001844:fee_total:463691,remove,0.5,,"monthly fee, not the total"
+0001567619-17-001844:terminal_growth:413943,subject,acquirer,target,"the analysis values TerraForm Power, the company acquired"
+0001567619-17-001844:terminal_growth:416397,subject,acquirer,target,"the analysis values TerraForm Power, the company acquired"
+0001567619-17-001844:terminal_growth:445067,subject,acquirer,target,"the analysis values TerraForm Power, the company acquired"
+0001567619-17-001844:value_per_share:405302,subject,acquirer,target,"the analysis values TerraForm Power, the company acquired"
+0001567619-17-001844:value_per_share:407754,subject,acquirer,target,"the analysis values TerraForm Power, the company acquired"
+0001567619-17-001844:value_per_share:408056,subject,acquirer,target,"the analysis values TerraForm Power, the company acquired"
+0001567619-17-001844:value_per_share:411982,subject,acquirer,target,"the analysis values TerraForm Power, the company acquired"
+0001567619-17-001844:value_per_share:412528,subject,acquirer,target,"the analysis values TerraForm Power, the company acquired"
+0001567619-17-001844:value_per_share:412937,subject,acquirer,target,"the analysis values TerraForm Power, the company acquired"
+0001567619-17-001844:value_per_share:414100,subject,acquirer,target,"the analysis values TerraForm Power, the company acquired"
+0001567619-17-001844:value_per_share:415276,subject,acquirer,target,"the analysis values TerraForm Power, the company acquired"
+0001567619-17-001844:value_per_share:415890,subject,acquirer,target,"the analysis values TerraForm Power, the company acquired"
+0001567619-17-001844:value_per_share:416554,subject,acquirer,target,"the analysis values TerraForm Power, the company acquired"
+0001567619-17-001844:value_per_share:441277,subject,acquirer,target,"the analysis values TerraForm Power, the company acquired"
+0001567619-17-001844:value_per_share:441315,subject,acquirer,target,"the analysis values TerraForm Power, the company acquired"
+0001567619-17-001844:value_per_share:442212,subject,acquirer,target,"the analysis values TerraForm Power, the company acquired"
+0001567619-17-001844:value_per_share:442250,subject,acquirer,target,"the analysis values TerraForm Power, the company acquired"
+0001567619-17-001844:value_per_share:447193,subject,acquirer,target,"the analysis values TerraForm Power, the company acquired"
+0001567619-17-001844:value_per_share:447230,subject,acquirer,target,"the analysis values TerraForm Power, the company acquired"
+0001567619-17-001844:value_per_share:448847,subject,acquirer,target,"the analysis values TerraForm Power, the company acquired"
+0001567619-17-001844:value_per_share:459002,remove,11.5 to 12.5,,"value of the merger consideration, not of the company"
+0001567619-17-001844:value_per_share:459108,remove,12 to 13.25,,"value of the merger consideration, not of the company"
+0001567619-17-001844:value_per_share:459214,remove,11.5 to 13.25,,"value of the merger consideration, not of the company"
 0001571049-16-019576:value_per_share:480243,analysis,dcf,premiums,"range from the premiums paid analysis, not from the discounted cash flow analysis before it"
 0001571049-16-019576:value_per_share:480375,analysis,dcf,premiums,"range from the premiums paid analysis, not from the discounted cash flow analysis before it"
 0001626129-16-000907:fee_total:232355,remove,0.125,,"limit on reimbursed expenses, not the fee"
@@ -969,10 +1183,22 @@ fact_id,attribute,old,new,reason
 0001628280-19-008343:value_per_share:164761,subject,acquirer,target,"the analysis values Cray, the company acquired"
 0001628280-19-008343:value_per_share:164933,subject,acquirer,target,"the analysis values Cray, the company acquired"
 0001628280-24-030396:exit_multiple:621152,remove,1.806 to 5.194,,exchange ratio
+0001628280-24-043210:implied_multiple:315594,field,implied_multiple,exit_multiple,"multiple applied to derive the terminal value, not implied by it"
+0001628280-24-043210:implied_multiple:322678,field,implied_multiple,exit_multiple,"multiple applied to derive the terminal value, not implied by it"
+0001628280-24-043210:implied_multiple:322678,subject,target,acquirer,"the analysis values OBDC, the acquirer"
+0001628280-24-043210:implied_multiple:372849,field,implied_multiple,exit_multiple,"multiple applied to derive the terminal value, not implied by it"
+0001628280-24-043210:implied_multiple:374879,field,implied_multiple,exit_multiple,"multiple applied to derive the terminal value, not implied by it"
+0001628280-24-043210:implied_multiple:374879,subject,target,acquirer,"the analysis values OBDC, the acquirer"
 0001628280-25-024322:discount_rate:274885,subject,acquirer,target,"the analysis values Edge Autonomy, the company acquired"
 0001628280-25-024322:exit_multiple:276147,subject,acquirer,target,"the analysis values Edge Autonomy, the company acquired"
 0001628280-25-024322:terminal_growth:274565,subject,acquirer,target,"the analysis values Edge Autonomy, the company acquired"
 0001628280-25-033825:fee_total:504460,remove,145.6,,EBITDA figure
+0001641172-25-022816:discount_rate:164685,subject,acquirer,target,"the analysis values SKNY, the company acquired"
+0001683168-19-001882:discount_rate:257579,subject,acquirer,target,the analysis values the business to be acquired
+0001683168-19-001882:discount_rate:257947,subject,acquirer,target,the analysis values the business to be acquired
+0001683168-19-001882:exit_multiple:257516,subject,acquirer,target,the analysis values the business to be acquired
+0001683168-19-001882:exit_multiple:257883,subject,acquirer,target,the analysis values the business to be acquired
+0001753926-21-000131:exit_multiple:154231,subject,acquirer,target,"the analysis values Houston Wire & Cable, the company acquired"
 0001753926-21-000131:value_per_share:154494,subject,acquirer,target,"the analysis values Houston Wire & Cable, the company acquired"
 0001753926-21-000131:value_per_share:154536,subject,acquirer,target,"the analysis values Houston Wire & Cable, the company acquired"
 0001753926-21-000131:value_per_share:154585,subject,acquirer,target,"the analysis values Houston Wire & Cable, the company acquired"
