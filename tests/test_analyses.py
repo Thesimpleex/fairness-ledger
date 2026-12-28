@@ -274,3 +274,20 @@ def test_offer_shares_and_intervals_against_a_plain_loop():
     assert result["inside"]["ci_95"][0] == pytest.approx(shares[75], abs=0.03)
     assert result["inside"]["ci_95"][1] == pytest.approx(shares[2924], abs=0.03)
     assert sum(result[k]["share"] for k in ("below", "inside", "above")) == pytest.approx(1.0)
+
+
+@pytest.mark.parametrize("n", [0, 1, 2])
+def test_small_selections_give_no_estimate_instead_of_an_error(tmp_path, n):
+    path = tmp_path / "dgs10.csv"
+    path.write_text("date,dgs10\n2019-01-02,2.0\n", encoding="utf-8")
+    rows = [fact(f"d{i}", "discount_rate", 8 + i, 9 + i) for i in range(n)]
+    facts = pd.DataFrame([*rows, fact("x", "discount_rate", 1, 2)]).iloc[:n]
+    market = market_practice(facts, load_dgs10(path), draws=20)
+    assert market["n_deals"] == n
+    for model in ("pooled", "sic2_fixed_effects"):
+        result = market["pass_through"][model]
+        assert all(
+            map(math.isnan, [result["slope_pp_per_pp"], *result["ci_95_year_block_bootstrap"]])
+        )
+    implied = implied_growth_check(facts)
+    assert implied["n_with_disclosed_implied_growth"] == 0

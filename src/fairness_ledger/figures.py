@@ -20,7 +20,7 @@ from matplotlib.figure import Figure
 mpl.use("Agg")
 import matplotlib.pyplot as plt
 
-from .football import notes, row_label
+from .football import notes
 from .labels import ANALYSIS_LABELS, FIELD_LABELS, advisor_label, fmt_range, fmt_value
 from .viz import end_label, exhibit, style, wrap_title
 
@@ -42,8 +42,8 @@ def fig_football(
         name = advisor_label(r["advisor"])
         if not lines or all(name != text for text, row in lines if row is None):
             lines.append((name, None))
-        lines.append((row_label(r), r))
-    messages = notes(field)
+        lines.append((r["label"], r))
+    messages = notes(field, options=False)
     offer = field["offer"]
     if title is None and offer and offer["drawn"]:
         title = f"{field['company']}: {messages[0][0].lower()}{messages[0][1:].rstrip('.')}"
@@ -55,7 +55,7 @@ def fig_football(
         f"Source: Form {field['form']} filed {field['filing_date']}, SEC accession no. "
         f"{field['accession']}; fairness-ledger (automatic extraction)."
     )
-    extra = [m for m in messages if m.startswith(("Not drawn", "Cash amount", "Left out"))]
+    extra = messages[1:] if offer and offer["drawn"] else messages  # the first is the title
     source_lines = [w for s in (source, *extra) for w in textwrap.wrap(s, 128)]
     n_title = len(wrap_title(title))
     height = 2.35 + 0.30 * n_title + 0.29 * len(lines) + 0.16 * (len(source_lines) - 1)

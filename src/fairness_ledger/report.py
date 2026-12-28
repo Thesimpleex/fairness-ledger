@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import base64
 import html
+import math
 import sys
 from collections.abc import Callable, Iterable, Sequence
 from pathlib import Path
@@ -18,7 +19,6 @@ from .analyses import (
     NOMINAL_GROWTH_BOUND_PCT,
     UNNAMED,
     bank_disagreement,
-    deal_level_rates,
     disclosure_note,
     implied_growth_check,
     market_practice,
@@ -33,7 +33,7 @@ from .figures import (
     fig_rates_by_year,
     render_png,
 )
-from .football import football_field, notes, row_label
+from .football import football_field, notes
 from .labels import advisor_label, fmt_range
 from .links import filing_url
 from .market import load_dgs10
@@ -131,25 +131,6 @@ def _say(text: str) -> None:
     print(f"report: {text} ...", file=sys.stderr, flush=True)
 
 
-def _field_notes(field: dict[str, Any]) -> str:
-    """What is not drawn in the football field. The only place where the report asks for it."""
-    return " ".join(notes(field))
-
-
-def _slope_can_be_estimated(rates: pd.DataFrame) -> bool:
-    """At least :data:`MIN_DEALS` non-financial deals, and different yields within an industry."""
-    industrial = rates[~rates["financial"]]
-    within = industrial.groupby("sic2")["y10"].nunique()
-    return len(industrial) >= MIN_DEALS and bool((within > 1).any())
-
-
-def _implied_growth(facts: pd.DataFrame) -> dict[str, Any]:
-    exits = (facts["field"] == "exit_multiple") & (facts["analysis"] == "dcf")
-    if not (exits & ~facts["advisor"].isin(UNNAMED)).any():
-        return {"n_with_disclosed_implied_growth": 0}
-    return implied_growth_check(facts)
-
-
 def advisor_table(facts: pd.DataFrame, top: int = 12) -> pd.DataFrame:
     """Per-advisor summary of target standalone DCFs."""
     dcf = (
@@ -210,7 +191,7 @@ def _example_section(facts: pd.DataFrame, filings: pd.DataFrame, deal_id: str) -
     rows = [
         (
             html.escape(advisor_label(r["advisor"])),
-            html.escape(row_label(r)),
+            html.escape(r["label"]),
             fmt_range(r["low"], r["high"], "usd"),
             f"<a href='{html.escape(r['source_url'])}'>sentence</a>",
         )
@@ -220,7 +201,7 @@ def _example_section(facts: pd.DataFrame, filings: pd.DataFrame, deal_id: str) -
         f"<h2>One deal in detail: {html.escape(field['company'])}</h2>",
         _p(
             "A football field puts every advisor's value per share on one scale. "
-            + _field_notes(field)
+            + " ".join(notes(field, options=False))
         ),
         _figure(lambda p: fig_football(field, p), f"Football field of {field['company']}"),
         _table(("Advisor", "Analysis", "Value per share", "Source"), rows, text=(1,)),
@@ -338,13 +319,10 @@ def write_report(
         raise ValueError("there are no facts to report on")
     path = Path(dgs10_path) if dgs10_path else default_data_dir() / "dgs10.csv"
     yields = load_dgs10(path)
-    rates = deal_level_rates(facts, yields)
-    market = None
-    if _slope_can_be_estimated(rates):
-        _say(f"computing intervals from {RESULTS_DRAWS:,} resamples")
-        market = market_practice(facts, yields, draws=RESULTS_DRAWS, seed=seed)
+    _say(f"computing intervals from {RESULTS_DRAWS:,} resamples")
+    market = market_practice(facts, yields, draws=RESULTS_DRAWS, seed=seed)
     disagreement = bank_disagreement(facts, draws=RESULTS_DRAWS, seed=seed)["discount_rate"]
-    implied = _implied_growth(facts)
+    implied = implied_growth_check(facts)
     first, last = str(filings["file_date"].min())[:4], str(filings["file_date"].max())[:4]
     corpus = f"{filings['accession'].nunique():,} DEFM14A proxies filed {first} to {last}"
     source = f"Source: {corpus} (SEC EDGAR); fairness-ledger {__version__}, automatic extraction."
@@ -352,7 +330,7 @@ def write_report(
     figures_kpi = (
         (f"{facts['deal_id'].nunique():,}", "deals with extracted facts"),
         (f"{len(facts):,}", "facts, each with its sentence"),
-        (f"{int((~rates['financial']).sum()):,}", "non-financial deals with a DCF of the target"),
+        (f"{market['n_deals']:,}", "non-financial deals with a DCF of the target"),
         (f"{facts.loc[~facts['advisor'].isin(UNNAMED), 'advisor'].nunique()}", "advisors named"),
     )
     _say("drawing the figures")
@@ -375,7 +353,10 @@ def write_report(
         *_sector_section(facts),
     ]
 
-    if market is not None:
+    slopes = [
+        market["pass_through"][k]["slope_pp_per_pp"] for k in ("pooled", "sic2_fixed_effects")
+    ]
+    if market["n_deals"] >= MIN_DEALS and not any(map(math.isnan, slopes)):
         parts += _year_section(market, source)
     if disagreement.get("n_pairs"):
         parts += [

@@ -179,7 +179,7 @@ def implied_growth_check(
             "implied_mid",
         ],
     )
-    covered = frame[frame["covered"]]
+    covered = frame[frame["covered"].astype(bool)]
     n, k = len(frame), len(covered)
     lo, hi = wilson_interval(k, n)
     result: dict[str, Any] = {
@@ -248,6 +248,8 @@ PERIOD_SPLIT = 2022  # first year in which the ten-year yield rose above its ran
 
 
 def _slope(frame: pd.DataFrame, y: str, fixed_effects: bool) -> float:
+    if frame.empty:
+        return math.nan
     x = frame["y10"].to_numpy(dtype=float)
     v = frame[y].to_numpy(dtype=float)
     if fixed_effects:
@@ -262,13 +264,20 @@ def _slope(frame: pd.DataFrame, y: str, fixed_effects: bool) -> float:
 
 def r_squared(frame: pd.DataFrame, y: str) -> float:
     """Share of the variance of ``y`` that a straight line in the Treasury yield explains."""
+    if frame["y10"].nunique() < 2 or frame[y].nunique() < 2:
+        return math.nan
     return float(np.corrcoef(frame["y10"], frame[y])[0, 1] ** 2)
 
 
 def block_bootstrap_slope(
     frame: pd.DataFrame, y: str, fixed_effects: bool, draws: int = 2000, seed: int = 0
 ) -> tuple[float, float]:
-    """Percentile interval of the slope under a bootstrap that resamples filing years."""
+    """Percentile interval of the slope under a bootstrap that resamples filing years.
+
+    Both ends are NaN if no slope can be computed, for example with one deal.
+    """
+    if math.isnan(_slope(frame, y, fixed_effects)):
+        return math.nan, math.nan
     years = sorted(frame["year"].unique())
     by_year = {yr: frame[frame["year"] == yr] for yr in years}
     rng = np.random.default_rng(seed)

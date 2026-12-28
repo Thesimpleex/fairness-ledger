@@ -7,14 +7,14 @@ Selection rules, all reported in the result instead of applied silently:
 
 * ranges of one subject (the target by default), because the shares of the two companies
   have different prices;
-* ranges from the opinion section; earlier, preliminary ranges told in the background
-  section are counted but left out unless ``everything=True``;
-* if the proxy was amended, the ranges of the latest version;
+* if the deal has several proxies, the ranges of the current one;
 * values of the type ``other`` are counted but left out unless ``everything=True``: many of
   them are no valuation of the company, for example an assumed takeover price in the analysis
   of a hedge;
 * a range far away from the others (:data:`OUTLIER_FACTOR`) would squeeze the scale: it is
   listed with its value, not drawn.
+
+Ranges of one advisor with the same label are numbered in the order of the filing.
 
 The cash offer exists only for deals paid entirely in cash (field ``offer_price``).
 """
@@ -24,6 +24,7 @@ from __future__ import annotations
 import math
 import re
 import textwrap
+from collections import Counter
 from typing import Any
 
 import numpy as np
@@ -84,9 +85,8 @@ def football_field(
 ) -> dict[str, Any]:
     """Per-share ranges of a deal as plain data (see the module description for the rules).
 
-    ``everything=True`` adds what is left out by default: values of the type ``other``,
-    preliminary ranges from the background section, and ranges of earlier proxies. The number
-    of values left out for each reason is in ``left_out``.
+    ``everything=True`` adds what is left out by default: values of the type ``other`` and
+    ranges of earlier proxies. The number of values left out for each reason is in ``left_out``.
     """
     deal_filings = filings[filings["deal_id"] == deal_id]
     if deal_filings.empty:
@@ -103,14 +103,11 @@ def football_field(
     for other in ("target", "acquirer", "pro_forma", "unspecified"):
         if other != subject:
             left_out[f"subject_{other}"] = int((values["subject"] == other).sum())
-    left_out["background_section"] = 0
-    if not everything and (chosen["region"] == "opinion").any():
-        left_out["background_section"] = int((chosen["region"] != "opinion").sum())
-        chosen = chosen[chosen["region"] == "opinion"]
     rows = _rows(add_links(chosen, deal_filings))
     if not everything:
         left_out["other_analysis"] = sum(r["analysis"] == "other" for r in rows)
         rows = [r for r in rows if r["analysis"] != "other"]
+    _label(rows)
     offer = cash_offer(all_facts)
     earlier_offer = None
     if offer is not None and offer["earlier_proxy"] and not current.empty:
@@ -197,13 +194,37 @@ def nice_ticks(low: float, high: float, target: int = 6) -> list[float]:
     return [round(i * step, 10) for i in range(first, last + 1)]
 
 
-def row_label(row: dict[str, Any]) -> str:
-    label = analysis_label(row["analysis"])
-    return f"{label}, {row['case']}" if row["case"] else label
+def _label(rows: list[dict[str, Any]]) -> None:
+    """Name every row; rows of one advisor that would have the same name are numbered."""
+    names = [
+        f"{analysis_label(r['analysis'])}, {r['case']}"
+        if r["case"]
+        else analysis_label(r["analysis"])
+        for r in rows
+    ]
+    total = Counter(zip((r["advisor"] for r in rows), names, strict=True))
+    seen: Counter[tuple[str, str]] = Counter()
+    for row, name in zip(rows, names, strict=True):
+        key = (row["advisor"], name)
+        seen[key] += 1
+        row["label"] = f"{name} ({seen[key]})" if total[key] > 1 else name
 
 
-def notes(field: dict[str, Any]) -> list[str]:
-    """What a reader has to know about the picture: ranges and prices that are not drawn."""
+def _series(parts: list[str]) -> str:
+    """``inside 4, above 5 and below 1``."""
+    return " and ".join([", ".join(parts[:-1]), parts[-1]] if len(parts) > 1 else parts)
+
+
+def notes(field: dict[str, Any], options: bool = True) -> list[str]:
+    """What a reader has to know about the picture: ranges and prices that are not drawn.
+
+    ``options=False`` leaves out the hints to options of the command line, for figures and
+    the report.
+    """
+
+    def shows(n: int) -> str:
+        return f" (--all shows {'it' if n == 1 else 'them'})" if options else ""
+
     out: list[str] = []
     offer = field["offer"]
     drawn = [r for r in field["rows"] if r["in_scale"]]
@@ -223,7 +244,7 @@ def notes(field: dict[str, Any]) -> list[str]:
         where = (
             f"{places[0].split()[0]} the only range"
             if len(drawn) == 1
-            else f"{' and '.join(places)} of {len(drawn)} ranges"
+            else f"{_series(places)} of {len(drawn)} ranges"
         )
         out.append(f"The cash offer of {price} lies {where}.")
     else:
@@ -239,24 +260,20 @@ def notes(field: dict[str, Any]) -> list[str]:
         if not r["in_scale"]:
             out.append(
                 f"Not drawn, far outside the scale: {advisor_label(r['advisor'])}, "
-                f"{row_label(r)}, {fmt_range(r['low'], r['high'], 'usd')}."
+                f"{r['label']}, {fmt_range(r['low'], r['high'], 'usd')}."
             )
     left = field["left_out"]
     if left.get("other_analysis"):
         n = left["other_analysis"]
-        what, them = ("value", "it") if n == 1 else ("values", "them")
         out.append(
-            f"Left out: {n} {what} of the type 'other analysis', {OTHER_NOTE} (--all shows {them})."
-        )
-    if left.get("background_section"):
-        out.append(
-            f"Left out: {left['background_section']} preliminary ranges from the background "
-            "section (--all shows them)."
+            f"Left out: {n} {'value' if n == 1 else 'values'} of the type 'other analysis', "
+            f"{OTHER_NOTE}{shows(n)}."
         )
     if left.get("earlier_proxy"):
+        n = left["earlier_proxy"]
         out.append(
-            f"Left out: {left['earlier_proxy']} ranges that only the earlier version of the "
-            "proxy contains (--all shows them)."
+            f"Left out: {n} {'range' if n == 1 else 'ranges'} that only an earlier proxy of the "
+            f"deal contains{shows(n)}."
         )
     subjects = {
         "subject_acquirer": ("the acquirer's shares", "acquirer"),
@@ -267,7 +284,8 @@ def notes(field: dict[str, Any]) -> list[str]:
     for key, (what, code) in subjects.items():
         if left.get(key):
             noun = "range" if left[key] == 1 else "ranges"
-            out.append(f"Not shown: {left[key]} {noun} for {what} (--subject {code}).")
+            option = f" (--subject {code})" if options else ""
+            out.append(f"Not shown: {left[key]} {noun} for {what}{option}.")
     return out
 
 
@@ -299,7 +317,7 @@ def _draw(console: Console, field: dict[str, Any], drawn: list[dict[str, Any]]) 
     total = min(console.width, 110)
     ranges = [fmt_range(r["low"], r["high"], "usd") for r in drawn]
     right = max(len(r) for r in ranges)
-    labels = [row_label(r) for r in drawn]
+    labels = [r["label"] for r in drawn]
     label_width = min(max(len(s) for s in labels) + 2, max(26, total - right - 34))
     width = total - label_width - right - 4
     ticks = field["ticks"]

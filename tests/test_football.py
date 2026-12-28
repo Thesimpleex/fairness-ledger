@@ -64,7 +64,7 @@ def test_offer_position_is_counted_by_hand():
     field = _field([_value(20, 30), _value(26, 40), _value(10, 24), _offer(25.0)])
     offer = field["offer"]
     assert (offer["inside"], offer["above"], offer["below"]) == (1, 1, 1)
-    assert "The cash offer of $25.00 lies inside 1 and above 1 and below 1 of 3 ranges." in notes(
+    assert "The cash offer of $25.00 lies inside 1, above 1 and below 1 of 3 ranges." in notes(
         field
     )
 
@@ -82,18 +82,18 @@ def test_equal_rows_merge_but_different_ranges_of_one_analysis_stay_apart():
 def test_what_is_left_out_is_counted():
     rows = [
         _value(20, 30),
-        _value(18, 28, region="background"),
         _value(70, 90, subject="acquirer"),
         _value(400, 600, analysis="lbo"),
         _offer(24.0),
     ]
     field = _field(rows)
-    assert field["left_out"] == {"subject_acquirer": 1, "background_section": 1}
+    assert field["left_out"] == {"subject_acquirer": 1}
     text = _text(field)
-    assert "Left out: 1 preliminary ranges from the background section" in text.replace("\n", " ")
+    assert "Not shown: 1 range for the acquirer's shares (--subject acquirer)." in " ".join(
+        text.split()
+    )
     assert "Not drawn, far outside the scale: Lazard, Leveraged buyout, $400.00–$600.00." in text
     assert field["ticks"][-1] < 100  # the outlier does not stretch the scale
-    assert len(_field(rows, everything=True)["rows"]) == 3
     assert _field(rows, subject="acquirer")["rows"][0]["low"] == 70
 
 
@@ -232,3 +232,30 @@ def test_offer_line_runs_through_every_row():
     rows = [line for line in text.splitlines() if "│" in line]
     assert len(rows) == 4  # two advisor lines, two bars
     assert len({line.index("│") for line in rows}) == 1
+
+
+def test_notes_for_figures_name_no_options():
+    field = _field(
+        [_value(20, 30), _value(70, 90, subject="acquirer"), _value(1, 2, analysis="other")]
+    )
+    assert sum("--" in note for note in notes(field)) == 2
+    plain = notes(field, options=False)
+    assert len(plain) == len(notes(field)) and not any("--" in note for note in plain)
+
+
+def test_rows_with_the_same_name_are_numbered_per_advisor():
+    rows = [_value(20, 30), _value(22, 33), _value(21, 31, advisor="Evercore")]
+    labels = [(r["advisor"], r["label"]) for r in _field(rows)["rows"]]
+    assert labels == [
+        ("Evercore", "Discounted cash flow"),
+        ("Lazard", "Discounted cash flow (1)"),
+        ("Lazard", "Discounted cash flow (2)"),
+    ]
+
+
+def test_no_released_deal_has_two_rows_with_the_same_name():
+    facts, filings = load(), load(kind="filings")
+    values = facts[(facts["field"] == "value_per_share") & (facts["subject"] == "target")]
+    for deal_id in values.groupby("deal_id").size().nlargest(60).index:
+        rows = football_field(facts, filings, deal_id)["rows"]
+        assert len({(r["advisor"], r["label"]) for r in rows}) == len(rows)

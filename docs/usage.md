@@ -78,20 +78,20 @@ A football field puts all ranges of value per share on one dollar scale, with th
 $ fairness-ledger football kellanova
 Kellanova  DEFM14A filed 2024-09-26
 Implied value per share, US dollars
-                                        cash offer $83.50
-Goldman Sachs                                   │
-  Precedent transactions               ▐████████│█████████████▌  $58.81–$118.63
-  Premiums paid                             ▐███│                 $71.80–$83.13
-  Discounted cash flow                     █████│                 $68.42–$83.82
-  Discounted future share price         ████████│██▌              $60.93–$90.01
-Lazard                                          │
-  Trading multiples of peers          ▐██████   │                 $57.20–$73.80
-  Trading multiples of peers          ████████  │                 $55.90–$75.70
-  Precedent transactions                       █│██▌              $78.10–$90.20
-  Premiums paid                               ██│▌                $75.60–$85.10
-  Discounted cash flow                     ▐███ │                 $69.60–$79.10
-                                ┴───────┴───────┴──────┴──────┴
-                                $40    $60     $80   $100   $120
+                                         cash offer $83.50
+Goldman Sachs                                    │
+  Precedent transactions                █████████│████████████▌  $58.81–$118.63
+  Premiums paid                              ████│                $71.80–$83.13
+  Discounted cash flow                     ▐█████│                $68.42–$83.82
+  Discounted future share price          ████████│██              $60.93–$90.01
+Lazard                                           │
+  Trading multiples of peers (1)       ▐█████▌   │                $57.20–$73.80
+  Trading multiples of peers (2)       ███████▌  │                $55.90–$75.70
+  Precedent transactions                       ▐█│██              $78.10–$90.20
+  Premiums paid                               ▐██│                $75.60–$85.10
+  Discounted cash flow                      ███▌ │                $69.60–$79.10
+                                 ┴───────┴──────┴──────┴──────┴
+                                 $40    $60    $80   $100   $120
 
 The cash offer of $83.50 lies inside 5 and above 4 of 9 ranges.
 ```
@@ -184,7 +184,7 @@ fairness-ledger export --field fee_total --advisor lazard --out fees.parquet
 - `search`, a list with one object per deal: `deal_id`, `filing_date`, `company`, `present_name`, `symbol`, `tickers`, `advisors`, `n_facts`, `matched_by`, `joint_with` (the other companies of a joint proxy)
 - `football`, one object: `deal_id`, `company`, `form`, `filing_date`, `accession`, `subject`, `unit`, `offer`, `earlier_offer`, `rows`, `ticks`, `left_out`, `amended`
 - `offer` in `football` (`null` if the current proxy states no cash offer): `value`, `filing_date`, `fact_ids`, `other_values`, `earlier_proxy`, `earlier_values`, `drawn`, `inside`, `above`, `below`
-- each of `rows` in `football`: `advisor`, `analysis`, `case`, `low`, `high`, `fact_ids`, `source_url`, `sentence`, `in_scale`
+- each of `rows` in `football`: `advisor`, `analysis`, `case`, `low`, `high`, `fact_ids`, `source_url`, `sentence`, `label`, `in_scale`
 - `benchmark`, one object: `field`, `unit`, `unit_of_observation`, `filters`, `n_deals`, `n_facts`, `p10`, `q25`, `median`, `q75`, `p90`, `histogram`
 - `benchmark` with `--value` adds: `value`, `percentile`, `share_below`, `share_equal`, `share_above`
 
