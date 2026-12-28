@@ -271,11 +271,12 @@ computed on matched facts.
 **Filings.** A simple random draw within five periods (seed 20261227), 8 filings from each and at
 most one per deal, from the filings that had not been read. Seventeen of the first 40 drawn filings
 were replaced before the scoring by the next filings of the same period in the order of the draw:
-sixteen had been read during development in the meantime, and of one another filing of the same
-deal had been read. The holdout therefore represents filings outside the development; 962 of
-the 2,967 filings had been read by then (`gold/dev_pool.txt`). Filings read later, to check the
-finished release, are listed in `gold/read_after_freeze.txt`; they did not influence the extractor
-and are left out when a further holdout is drawn.
+sixteen had been read during development in the meantime, and of one another filing of the same deal
+had been read. `gold/holdout2/draw.csv` lists every drawn filing with its use, and
+`scripts/draw_holdout2.py` repeats the draw. The holdout therefore represents filings outside the
+development; 962 of the 2,967 filings had been read by then (`gold/dev_pool.txt`). Filings read
+later, to check the finished release, are listed in `gold/read_after_freeze.txt`; they did not
+influence the extractor and are left out when a further holdout is drawn.
 
 **Labels.** Two automated readers, independent of each other and of the extractor, labelled each
 filing from its text; a third automated reader decided the differences against the filing and the
