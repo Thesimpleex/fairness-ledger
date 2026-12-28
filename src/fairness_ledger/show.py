@@ -375,13 +375,16 @@ def render_citation(console: Console, fact: dict[str, Any]) -> None:
     console.print()
     sentence = _sentence(fact["snippet"], fact["raw_low"], len(fact["snippet"]))
     sentence.stylize("not dim")
-    console.print(Text("Sentence in the filing", "dim"))
+    table = fact.get("layout") == "table"
+    console.print(Text(f"{'Table row' if table else 'Sentence'} in the filing", "dim"))
     console.print(sentence)
     console.print()
-    console.print(Text("Open at the sentence", "dim"))
+    at_text = "#" in fact["source_url"]
+    place = "at the table row" if table else "at the sentence"
+    console.print(
+        Text(f"Open {place if at_text else 'the filing (the link leads to its top)'}", "dim")
+    )
     console.print(Text(fact["source_url"]), soft_wrap=True)
-    if "#" not in fact["source_url"]:
-        console.print(Text("The value stands in a table row: the link opens the filing.", "dim"))
     console.print()
     console.print(Text("Citation", "dim"))
     console.print(Text(fact["citation"]), soft_wrap=True)

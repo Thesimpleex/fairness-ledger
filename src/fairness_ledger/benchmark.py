@@ -141,6 +141,8 @@ def benchmark(
     span = list(years) if years is not None else None
     analysis = resolve_name(analysis, facts["analysis"].unique(), "analysis")
     subject = resolve_name(subject, SUBJECTS, "subject")
+    if metric is not None:
+        metric = resolve_name(metric, facts["metric"].unique(), "metric")
     deals = deal_values(
         facts,
         field,

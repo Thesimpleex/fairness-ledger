@@ -14,7 +14,7 @@ from rich.console import Console
 
 from conftest import excerpt_html
 from fairness_ledger import __version__, load
-from fairness_ledger.catalog import write_catalog
+from fairness_ledger.catalog import read_catalog, write_catalog
 from fairness_ledger.cli import build_parser, main
 from fairness_ledger.dataset import build_dataset, write_dataset
 from fairness_ledger.deals import Deal, Filing
@@ -194,6 +194,13 @@ def test_ambiguous_query_lists_the_deals_and_exits_2(capsys):
         (["benchmark", "discont_rate"], 2, "did you mean 'discount_rate'?"),
         (["benchmark", "discount_rate", "--sector", "sofware"], 2, "did you mean 'software'?"),
         (["benchmark", "discount_rate", "--value", "abc"], 2, "'abc' is not a number"),
+        (["benchmark", "discount_rate", "--value", "nan"], 2, "'nan' is not a number"),
+        (["benchmark", "discount_rate", "--value", "inf"], 2, "'inf' is not a number"),
+        (["search", "tiffany", "--limit", "-1"], 2, "'-1' is not a positive whole number; 0 lists all"),
+        (["show", "twitter", "--snippet-width", "0"], 2, "'0' is not a positive whole number"),
+        (["show", "twitter", "--json=out.txt"], 2, "use a name ending in .json"),
+        (["show", "tiffany", "--year", "2015"], 1, "filed in 2015; it matches in 2020"),
+        (["search", "tiffany", "--year", "2015"], 1, "filed in 2015; it matches in 2020"),
         (["benchmark", "discount_rate", "--years", "20x"], 2, "write 2024 or 2022-2025"),
         (["export", "--out", "facts.xlsx"], 2, "use a name ending in .csv, .parquet or .json"),
         (["export", "--years", "1999", "--out", "facts.csv"], 1, "nothing was written"),
@@ -351,3 +358,91 @@ def test_data_on_a_western_code_page_stay_exact():
     rows = pd.read_csv(io.BytesIO(done.stdout), dtype=str)
     chosen = facts[(facts["field"] == "offer_price") & (facts["year"] == 2022)]
     assert rows["snippet"].tolist() == chosen["snippet"].tolist()
+
+
+def test_positions_are_integers_in_json(capsys):
+    _, out, _ = run(capsys, "show", "twitter", "--json")
+    filing = json.loads(out)["filings"][0]
+    assert isinstance(filing["symbol_start"], int) and isinstance(filing["symbol_end"], int)
+
+
+@pytest.mark.parametrize("layout", ["sentence", "table"])
+def test_cite_names_a_table_row_only_for_a_value_from_a_table(capsys, layout):
+    facts = load(links=True)
+    plain = ~facts["source_url"].str.contains("#", regex=False)
+    fact = facts[plain & (facts["layout"] == layout)].iloc[0]
+    _, out, _ = run(capsys, "cite", fact["fact_id"])
+    assert ("Table row in the filing" in out) == (layout == "table")
+    assert ("Sentence in the filing" in out) == (layout == "sentence")
+    assert "the link leads to its top" in out
+
+
+@pytest.mark.skipif(sys.platform == "win32", reason="pipes close differently on Windows")
+@pytest.mark.parametrize(
+    "command",
+    [
+        ["export", "--out", "-"],
+        ["show", "twitter"],
+        ["show", "twitter", "--json"],
+        ["search", "energy", "--limit", "0"],
+        ["football", "twitter"],
+        ["benchmark", "discount_rate"],
+        ["export", "--help"],
+        [],
+    ],
+)
+def test_a_closed_pipe_ends_the_command_quietly(command):
+    reader, writer = os.pipe()
+    os.close(reader)
+    argv = [sys.executable, "-m", "fairness_ledger.cli", *command]
+    done = subprocess.run(argv, stdout=writer, stderr=subprocess.PIPE, check=False)
+    os.close(writer)
+    assert (done.returncode, done.stderr) == (141, b"")
+
+
+def test_an_interrupt_gives_exit_code_130_and_no_traceback(capsys, monkeypatch):
+    def interrupted(*args, **kwargs):
+        raise KeyboardInterrupt
+
+    monkeypatch.setattr("fairness_ledger.dataset.load", interrupted)
+    assert run(capsys, "show", "twitter") == (130, "", "")
+
+
+def test_extract_does_not_shrink_a_dataset_without_force(release, tmp_path, capsys):
+    out, raw = release
+    target = tmp_path / "data"
+    argv = ["extract", "--raw-dir", str(raw), "--out", str(target), "--workers", "1", "--catalog"]
+    assert run(capsys, *argv, str(out / "filings.csv"))[0] == 0
+    before = (target / "facts.parquet").read_bytes()
+    one = tmp_path / "one.csv"
+    lines = (out / "filings.csv").read_text(encoding="utf-8").splitlines(keepends=True)
+    one.write_text("".join(lines[:2]), encoding="utf-8")
+    code, _, err = run(capsys, *argv, str(one))
+    assert code == 2 and "nothing was written" in err and "--force" in err
+    assert (target / "facts.parquet").read_bytes() == before
+    assert run(capsys, *argv, str(one), "--force")[0] == 0
+    assert (target / "facts.parquet").read_bytes() != before
+
+
+def test_fetch_does_not_replace_a_catalog_that_covers_more(release, tmp_path, capsys, monkeypatch):
+    out, _ = release
+    catalog = tmp_path / "filings.csv"
+    known = (out / "filings.csv").read_bytes()
+    catalog.write_bytes(known)
+    monkeypatch.setenv("SEC_USER_AGENT", "Test test@example.org")
+    found = read_catalog(out / "filings.csv")
+    answers = []
+    monkeypatch.setattr("fairness_ledger.catalog.build_catalog", lambda *a, **k: answers.pop())
+    argv = ["fetch", "--raw-dir", str(tmp_path / "raw"), "--catalog", str(catalog), "--years"]
+
+    code, _, err = run(capsys, *argv, "2023-2024")  # refused before anything is downloaded
+    assert code == 2 and "also covers 2022, which --years 2023-2024 would drop" in err
+    answers.append(found[:1])
+    code, _, err = run(capsys, *argv, "2022")  # same years, but a filing is missing
+    assert code == 2 and "1 filings of" in err and "nothing was written" in err
+    assert catalog.read_bytes() == known
+    answers.append(found)
+    assert run(capsys, *argv, "2022")[0] == 0
+    answers.append(found[:1])
+    assert run(capsys, *argv, "2023", "--force")[0] == 0
+    assert len(read_catalog(catalog)) == 1

@@ -79,3 +79,25 @@ def test_the_second_filing_of_a_joint_proxy_does_not_replace_the_first(released)
     joint = companies.index[(companies > 1) & (companies == versions)]
     assert len(joint) > 60
     assert facts.loc[facts["deal_id"].isin(joint), "current"].all()
+
+
+def test_show_and_football_state_the_same_cash_offer(released):
+    """In every deal with several proxies and a cash price, among them the three named ones."""
+    facts, filings = released
+    versions = filings.groupby("deal_id")["accession"].nunique()
+    several = versions[versions > 1].index
+    offers = facts[(facts["field"] == "offer_price") & facts["deal_id"].isin(several)]
+    named = {
+        "0001047469-18-005282": 33.5,  # LaSalle Hotel Properties
+        "0001193125-16-599026": 30.0,  # Carmike Cinemas
+        "0001193125-20-000960": 93.5,  # Anixter
+    }
+    deals = set(offers["deal_id"])
+    assert set(named) <= deals
+    for deal in deals:
+        shown = deal_to_dict(facts, filings, deal)["offer"]
+        field = football_field(facts, filings, deal)
+        drawn = field["offer"] or field["earlier_offer"]
+        assert {k: drawn[k] for k in shown} == shown
+        if deal in named:
+            assert (shown["value"], shown["earlier_proxy"]) == (named[deal], True)

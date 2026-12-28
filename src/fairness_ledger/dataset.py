@@ -8,8 +8,8 @@ can re-derive the span from the SEC filing (``fairness-ledger verify``).
 from __future__ import annotations
 
 import os
+import tomllib
 from collections.abc import Callable, Collection, Iterable, Sequence
-from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
 import pandas as pd
@@ -21,6 +21,7 @@ from .document import html_to_document
 from .edgar import read_cached_filing
 from .extract import Extraction, Fact, extract_document
 from .versions import mark_current
+from .workers import process_pool
 
 CORE_FIELDS = (
     "discount_rate",
@@ -129,7 +130,7 @@ def build_dataset(
     meta = {f.accession: f for d in deals for f in d.filings}
     rows: list[dict[str, object]] = []
     totals: dict[str, int] = {}
-    with ProcessPoolExecutor(workers) as pool:
+    with process_pool(workers) as pool:
         for i, (accession, deal_id, facts, reasons) in enumerate(
             pool.map(_process, jobs, chunksize=4), 1
         ):
@@ -227,19 +228,29 @@ def _has_facts(directory: Path) -> bool:
     return any((directory / name).is_file() for name in DATA_FILES)
 
 
+def _is_clone(directory: Path) -> bool:
+    """Whether ``directory`` is the root of a clone of this project."""
+    try:
+        text = (directory / "pyproject.toml").read_text(encoding="utf-8")
+        return tomllib.loads(text).get("project", {}).get("name") == "fairness-ledger"
+    except (OSError, ValueError):
+        return False
+
+
 def default_data_dir() -> Path:
     """Directory of the released dataset if no path is given.
 
     In this order: ``$FAIRNESS_LEDGER_DATA``; ``data/release`` of a clone (the working
     directory or the repository the package is installed from); the copy inside the package.
+    A directory ``data/release`` of another project is not used.
     """
     env = os.environ.get("FAIRNESS_LEDGER_DATA")
     if env:
         return Path(env)
     package = Path(__file__).resolve().parent
-    for candidate in (Path("data/release"), package.parents[1] / "data" / "release"):
-        if _has_facts(candidate):
-            return candidate
+    for root in (Path(), package.parents[1]):
+        if _is_clone(root) and _has_facts(root / "data" / "release"):
+            return root / "data" / "release"
     return package / "data"
 
 
@@ -270,21 +281,34 @@ def load(path: str | Path | None = None, kind: str = "facts", links: bool = Fals
     return frame
 
 
+def _expected(kind: str) -> list[str]:
+    """Columns a table must have; those added in version 0.2.0 may be missing."""
+    if kind == "facts":
+        return [c for c in COLUMNS if c not in ("layout", "corrected", "current")]
+    return ["deal_id", *(k for k in Filing.__dataclass_fields__ if not k.startswith("symbol"))]
+
+
 def _read_kind(base: Path, kind: str) -> pd.DataFrame:
-    text_columns = {"cik": str, "sic": str}
-    if base.is_file():
-        if base.suffix == ".parquet":
-            return pd.read_parquet(base)
-        return pd.read_csv(base, dtype=text_columns)
-    parquet = base / f"{kind}.parquet"
-    if parquet.exists():
-        return pd.read_parquet(parquet)
-    csv = base / f"{kind}.csv"
-    if csv.exists():
-        return pd.read_csv(csv, dtype=text_columns)
-    hint = (
-        "$FAIRNESS_LEDGER_DATA points there; unset it to use the installed copy"
-        if str(base) == os.environ.get("FAIRNESS_LEDGER_DATA")
-        else "expected a directory with facts.parquet and filings.csv"
-    )
-    raise FileNotFoundError(f"no {kind} dataset found in {base} ({hint})")
+    names = [base] if base.is_file() else [base / f"{kind}.parquet", base / f"{kind}.csv"]
+    path = next((p for p in names if p.is_file()), None)
+    if path is None:
+        hint = (
+            "$FAIRNESS_LEDGER_DATA points there; unset it to use the installed copy"
+            if str(base) == os.environ.get("FAIRNESS_LEDGER_DATA")
+            else "expected a directory with facts.parquet and filings.csv"
+        )
+        raise FileNotFoundError(f"no {kind} dataset found in {base} ({hint})")
+    if path.suffix == ".parquet":
+        frame = pd.read_parquet(path)
+    else:
+        # the positions of the symbol are whole numbers and empty for some filings
+        types = {"cik": "str", "sic": "str", "symbol_start": "Int64", "symbol_end": "Int64"}
+        frame = pd.read_csv(path, dtype=types)
+    missing = [c for c in _expected(kind) if c not in frame]
+    if missing:
+        more = f" and {len(missing) - 3} more" if len(missing) > 3 else ""
+        raise ValueError(
+            f"{path} is no {kind} table of fairness-ledger: "
+            f"missing {'column' if len(missing) == 1 else 'columns'} {', '.join(missing[:3])}{more}"
+        )
+    return frame

@@ -13,6 +13,7 @@ from __future__ import annotations
 
 from collections.abc import Collection
 from pathlib import Path
+from typing import Any
 
 import pandas as pd
 
@@ -91,6 +92,7 @@ def apply_corrections(
     """
     out = facts.copy()
     out["corrected"] = ""
+    cell: Any = out.at
     row_of = {fact_id: index for index, fact_id in out["fact_id"].items()}
     reasons: dict[object, str] = {}
     for entry in corrections.itertuples(index=False):
@@ -100,14 +102,14 @@ def apply_corrections(
             raise CorrectionError(f"{entry.fact_id}: no such fact")
         index = row_of[entry.fact_id]
         if entry.attribute == REMOVE:
-            found = stated(float(out.at[index, "low"]), float(out.at[index, "high"]))
+            found = stated(float(cell[index, "low"]), float(cell[index, "high"]))
             reasons[index] = str(entry.reason)
         else:
-            found = str(out.at[index, entry.attribute])
-            before = str(out.at[index, "corrected"])
+            found = str(cell[index, entry.attribute])
+            before = str(cell[index, "corrected"])
             mark = f"{entry.attribute}={found}"
-            out.at[index, entry.attribute] = entry.new
-            out.at[index, "corrected"] = f"{before};{mark}" if before else mark
+            cell[index, entry.attribute] = entry.new
+            cell[index, "corrected"] = f"{before};{mark}" if before else mark
         if found != entry.old:
             raise CorrectionError(
                 f"{entry.fact_id}: {entry.attribute} should be {entry.old!r} but is {found!r}"

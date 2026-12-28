@@ -88,6 +88,11 @@ def test_default_data_directory_order(tmp_path, monkeypatch):
     # an unrelated data/release directory without facts does not hide the installed data
     assert dataset.default_data_dir().resolve() != (tmp_path / "data" / "release").resolve()
     pd.DataFrame({"fact_id": ["a"]}).to_parquet(tmp_path / "data" / "release" / "facts.parquet")
+    # and neither does the data directory of another project
+    (tmp_path / "pyproject.toml").write_text('[project]\nname = "other"\n', encoding="utf-8")
+    assert dataset.default_data_dir().resolve() != (tmp_path / "data" / "release").resolve()
+    project = '[project]\nname = "fairness-ledger"\n'
+    (tmp_path / "pyproject.toml").write_text(project, encoding="utf-8")
     assert dataset.default_data_dir().resolve() == (tmp_path / "data" / "release").resolve()
     monkeypatch.setenv("FAIRNESS_LEDGER_DATA", str(tmp_path / "elsewhere"))
     assert dataset.default_data_dir() == tmp_path / "elsewhere"

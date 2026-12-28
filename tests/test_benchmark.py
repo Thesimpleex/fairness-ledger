@@ -222,3 +222,10 @@ def test_exported_table_reads_back(facts, tmp_path, suffix):
     assert reader(path)["low"].tolist() == facts["low"].tolist()
     with pytest.raises(QueryError, match=r"\.csv, \.parquet or \.json"):
         write_table(facts, tmp_path / "out.xlsx")
+
+
+def test_the_metric_is_echoed_as_the_data_write_it():
+    facts = load(ROOT / "data" / "release")
+    result = benchmark(facts, "exit_multiple", metric="ebitda")
+    assert result["filters"]["metric"] == "EBITDA"
+    assert result["n_deals"] == benchmark(facts, "exit_multiple")["n_deals"]

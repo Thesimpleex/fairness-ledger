@@ -13,7 +13,7 @@ from __future__ import annotations
 
 import re
 import zlib
-from collections.abc import Iterable, Mapping, Sequence
+from collections.abc import Iterable, Mapping
 from dataclasses import asdict, dataclass, field
 from datetime import date
 from typing import Any
@@ -211,8 +211,3 @@ def join_deals(deals: Iterable[Deal], prints: Mapping[str, frozenset[int]]) -> l
 
 def _gap_days(earlier: str, later: str) -> int:
     return (date.fromisoformat(later) - date.fromisoformat(earlier)).days
-
-
-def deal_index(deals: Sequence[Deal]) -> dict[str, str]:
-    """Map every accession number to its deal id."""
-    return {f.accession: d.deal_id for d in deals for f in d.filings}

@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import json
-from concurrent.futures import ProcessPoolExecutor
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -13,6 +12,7 @@ from .document import html_to_document
 from .edgar import read_cached_filing
 from .extract import extract_document
 from .gold import GoldFact, PredictedFact, evaluate, labels_digest, parse_labels
+from .workers import process_pool
 
 
 @dataclass
@@ -105,7 +105,7 @@ def run_split(root: str | Path, split: str, workers: int | None = None) -> Split
         (str(root), m["accession"], by_acc[m["accession"]].filename, by_acc[m["accession"]].company)
         for m in manifest
     ]
-    with ProcessPoolExecutor(workers) as pool:
+    with process_pool(workers) as pool:
         outputs = list(pool.map(_run_one, jobs))
     texts = {acc: text for acc, _, text, _ in outputs}
     predicted = [p for _, preds, _, _ in outputs for p in preds]

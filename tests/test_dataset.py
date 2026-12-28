@@ -76,7 +76,7 @@ def test_verification_detects_tampering(corpus, tmp_path):
     assert report.hash_mismatch > 0 and not report.ok
 
 
-def test_every_released_fact_passes_the_span_check(corpus):
+def test_built_facts_pass_the_span_check(corpus):
     raw, deals = corpus
     frame, _ = build_dataset(deals, raw, workers=1)
     doc = html_to_document("x", excerpt_html("lazard_chenergy"))
@@ -134,3 +134,16 @@ def test_load_validates_kind_and_missing_directory(tmp_path):
         load(tmp_path, kind="nope")
     with pytest.raises(FileNotFoundError):
         load(tmp_path)
+
+
+def test_a_table_without_the_expected_columns_is_named(tmp_path):
+    (tmp_path / "facts.csv").write_text("fact_id,low\na,1\n", encoding="utf-8")
+    with pytest.raises(
+        ValueError, match=r"facts\.csv is no facts table .* deal_id, accession, cik and"
+    ):
+        load(tmp_path)
+
+
+def test_positions_of_the_symbol_are_whole_numbers():
+    filings = load(kind="filings")
+    assert str(filings["symbol_start"].dtype) == str(filings["symbol_end"].dtype) == "Int64"

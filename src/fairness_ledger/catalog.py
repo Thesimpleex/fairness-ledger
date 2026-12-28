@@ -5,7 +5,7 @@ from __future__ import annotations
 import csv
 import sys
 from collections.abc import Callable, Iterable, Sequence
-from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import replace
 from pathlib import Path
 from typing import Any
@@ -14,6 +14,7 @@ from .deals import Deal, Filing, filing_from_hit, group_deals, join_deals, parag
 from .document import html_to_document
 from .edgar import DEFAULT_QUERIES, FetchError, SecClient, read_cached_filing
 from .symbols import Symbol, find_symbol
+from .workers import process_pool
 
 CATALOG_FIELDS = [
     "deal_id",
@@ -159,7 +160,7 @@ def join_proxies(
     """
     deals = list(deals)
     filings = [f for d in deals for f in d.filings]
-    with ProcessPoolExecutor(workers) as pool:
+    with process_pool(workers) as pool:
         prints = pool.map(_prints_of, [(f, str(raw_dir)) for f in filings], chunksize=8)
         return join_deals(deals, dict(zip((f.accession for f in filings), prints, strict=True)))
 
@@ -178,7 +179,7 @@ def add_symbols(
     """
     deals = list(deals)
     filings = [f for d in deals for f in d.filings]
-    with ProcessPoolExecutor(workers) as pool:
+    with process_pool(workers) as pool:
         found = list(pool.map(_symbol_of, [(f, str(raw_dir)) for f in filings], chunksize=8))
     filled = {
         f.accession: replace(

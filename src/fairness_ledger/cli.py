@@ -6,6 +6,8 @@ import argparse
 import codecs
 import difflib
 import json
+import math
+import os
 import sys
 from collections.abc import Callable, Sequence
 from pathlib import Path
@@ -69,9 +71,32 @@ def _years(text: str | None) -> range | None:
 
 def _number(text: str) -> float:
     try:
-        return float(text.strip().lstrip("$").rstrip("%xX").replace(",", ""))
+        number = float(text.strip().lstrip("$").rstrip("%xX").replace(",", ""))
     except ValueError:
-        raise argparse.ArgumentTypeError(f"{text!r} is not a number; write 9.5") from None
+        number = math.nan
+    if not math.isfinite(number):
+        raise argparse.ArgumentTypeError(f"{text!r} is not a number; write 9.5")
+    return number
+
+
+def _whole(least: int, zero: str = "") -> Callable[[str], int]:
+    """Parser of a whole number that is at least ``least``."""
+
+    def parse(text: str) -> int:
+        if text.strip().isdecimal() and int(text) >= least:
+            return int(text)
+        raise argparse.ArgumentTypeError(f"{text!r} is not a positive whole number{zero}")
+
+    return parse
+
+
+_positive = _whole(1)
+
+
+def _json_target(text: str) -> str:
+    if text != STDOUT and not text.lower().endswith(".json"):
+        raise argparse.ArgumentTypeError(f"cannot write {text!r}; use a name ending in .json")
+    return text
 
 
 _STAND_INS = str.maketrans(
@@ -125,13 +150,13 @@ def _query(args: argparse.Namespace) -> str:
 
 def _one_deal(args: argparse.Namespace, facts: Any, filings: Any, console: Console) -> str | None:
     """The deal a query stands for, or ``None`` after listing several."""
-    from .lookup import find_deals, suggest
+    from .lookup import find_deals
     from .show import render_matches
 
     query = _query(args)
     matches = find_deals(query, facts, filings, years=_years(args.year))
     if not matches:
-        raise NotFound(_no_match(query, suggest(query, filings), args.year))
+        raise NotFound(_no_match(args, query, facts, filings))
     if len(matches) == 1 or args.latest:
         return matches[0].deal_id
     out = Console(stderr=True, highlight=False) if args.json == STDOUT else console
@@ -143,18 +168,28 @@ def _one_deal(args: argparse.Namespace, facts: Any, filings: Any, console: Conso
     return None
 
 
-def _no_match(query: str, close: list[str], year: str | None = None) -> str:
-    when = f" filed in {year}" if year else ""
-    hint = f"; close names: {', '.join(close)}" if close else ""
-    more = "" if close else " (the data cover merger proxies, form DEFM14A, filed 2012 to 2025)"
-    return f"no deal matches {query!r}{when}{hint}{more}"
+def _no_match(args: argparse.Namespace, query: str, facts: Any, filings: Any) -> str:
+    from .lookup import find_deals, suggest
+
+    if args.year:
+        elsewhere = {m.filing_date[:4] for m in find_deals(query, facts, filings)}
+        if elsewhere:
+            found = ", ".join(sorted(elsewhere))
+            return f"no deal matches {query!r} filed in {args.year}; it matches in {found}"
+    close = suggest(query, filings)
+    if close:
+        return f"no deal matches {query!r}; close names: {', '.join(close)}"
+    return (
+        f"no deal matches {query!r} "
+        "(the data cover merger proxies, form DEFM14A, filed 2012 to 2025)"
+    )
 
 
 # -- commands that work on the released data -------------------------------
 
 
 def _cmd_search(args: argparse.Namespace, console: Console) -> int:
-    from .lookup import find_deals, suggest
+    from .lookup import find_deals
     from .show import render_matches
 
     query = _query(args)
@@ -164,7 +199,7 @@ def _cmd_search(args: argparse.Namespace, console: Console) -> int:
         _emit_json([m.to_dict() for m in matches], args.json, console)
         return 0 if matches else 1
     if not matches:
-        raise NotFound(_no_match(query, suggest(query, filings), args.year))
+        raise NotFound(_no_match(args, query, facts, filings))
     render_matches(console, matches, args.limit)
     return 0
 
@@ -336,6 +371,40 @@ def _need(path: Path, what: str, remedy: str) -> None:
         raise CommandError(f"{what} not found at {path}; {remedy}")
 
 
+_KEEP_OR_FORCE = "nothing was written. {option} writes elsewhere, --force replaces it"
+
+
+def _filings_by_year(catalog: Path) -> dict[int, set[str]]:
+    from .catalog import read_catalog
+
+    out: dict[int, set[str]] = {}
+    for deal in read_catalog(catalog):
+        for filing in deal.filings:
+            out.setdefault(filing.year, set()).add(filing.accession)
+    return out
+
+
+def _spans(years: Sequence[int]) -> str:
+    """``2012 to 2020, 2022``."""
+    runs: list[list[int]] = []
+    for year in years:
+        if runs and year == runs[-1][-1] + 1:
+            runs[-1].append(year)
+        else:
+            runs.append([year])
+    return ", ".join(f"{r[0]} to {r[-1]}" if len(r) > 1 else str(r[0]) for r in runs)
+
+
+def _released_facts(directory: Path) -> int:
+    """Number of facts in ``directory``, 0 if there are none."""
+    from .dataset import load
+
+    try:
+        return len(load(directory))
+    except FileNotFoundError:
+        return 0
+
+
 def _cmd_fetch(args: argparse.Namespace, console: Console) -> int:
     from rich.progress import TaskID
 
@@ -343,6 +412,14 @@ def _cmd_fetch(args: argparse.Namespace, console: Console) -> int:
     from .edgar import DEFAULT_QUERIES, SecClient
 
     years = _years(args.years) or range(2012, 2026)
+    target = Path(args.catalog)
+    known = {} if args.force or not target.exists() else _filings_by_year(target)
+    others = sorted(set(known) - set(years))
+    if others:
+        raise CommandError(
+            f"{target} also covers {_spans(others)}, which --years {args.years} would drop; "
+            f"{_KEEP_OR_FORCE.format(option='--catalog FILE')}"
+        )
     client = SecClient(args.raw_dir)
     with _progress(console) as bar:
         tasks: dict[str, TaskID] = {}
@@ -361,8 +438,14 @@ def _cmd_fetch(args: argparse.Namespace, console: Console) -> int:
             workers=args.workers,
             progress=progress,
         )
-    write_catalog(deals, args.catalog)
     n_filings = sum(len(d.filings) for d in deals)
+    lost = set().union(*known.values()) - {a for d in deals for a in d.accessions}
+    if lost:
+        raise CommandError(
+            f"{len(lost):,} filings of {target} are not among the {n_filings:,} found now, for "
+            f"example {min(lost)}; {_KEEP_OR_FORCE.format(option='--catalog FILE')}"
+        )
+    write_catalog(deals, target)
     console.print(f"{n_filings} filings in {len(deals)} deals, catalog written to {args.catalog}")
     return 0
 
@@ -395,6 +478,12 @@ def _cmd_extract(args: argparse.Namespace, console: Console) -> int:
     if not args.no_corrections:
         frame, removed = correct(frame, corrections, {a for d in deals for a in d.accessions})
         counts = {"n_corrected": int((frame["corrected"] != "").sum()), "n_removed": len(removed)}
+    before = 0 if args.force else _released_facts(Path(args.out))
+    if len(frame) < before:
+        raise CommandError(
+            f"{args.out} holds {before:,} facts, this extraction has {len(frame):,}; "
+            f"{_KEEP_OR_FORCE.format(option='--out DIR')}"
+        )
     paths = write_dataset(frame, args.out)
     if not args.no_corrections:
         write_removed(removed, args.out)
@@ -533,8 +622,9 @@ def build_parser() -> argparse.ArgumentParser:
                 "--json",
                 nargs="?",
                 const=STDOUT,
+                type=_json_target,
                 metavar="FILE",
-                help="machine-readable output, to stdout or to FILE",
+                help="machine-readable output, to stdout or to FILE (a name ending in .json)",
             )
         p.add_argument(
             "--data-dir",
@@ -590,19 +680,28 @@ def build_parser() -> argparse.ArgumentParser:
     )
     p.add_argument("query", metavar="text", nargs="*", help="name, symbol or accession number")
     p.add_argument("--year", metavar="YEARS", help="filing year or range, e.g. 2022-2024")
-    p.add_argument("--limit", type=int, default=25, help="deals to list, 0 for all (default: 25)")
+    p.add_argument(
+        "--limit",
+        type=_whole(0, "; 0 lists all"),
+        default=25,
+        metavar="N",
+        help="deals to list, 0 for all (default: 25)",
+    )
     data_options(p)
 
     p = command(
         "show",
         _cmd_show,
         "one deal: every advisor's analyses side by side, with sources",
-        "Show the assumptions and results of every advisor of a deal, its fees, the sentence\n"
-        "each row comes from (a link in terminals that support it) and the filing.",
+        "Show the assumptions and results of every advisor of a deal, its fees and its filings.\n"
+        "Under each table stands one sentence per advisor, the source of the first discount rate\n"
+        "or value (a link in terminals that support it). --json gives every value with its source.",
         ["show twitter", "show whole foods", "show 0001193125-22-202163 --json"],
     )
     deal_options(p)
-    p.add_argument("--snippet-width", type=int, metavar="N", help="length of the quoted sentences")
+    p.add_argument(
+        "--snippet-width", type=_positive, metavar="N", help="length of the quoted sentences"
+    )
     data_options(p)
 
     p = command(
@@ -687,8 +786,8 @@ def build_parser() -> argparse.ArgumentParser:
         "cite",
         _cmd_cite,
         "one fact: value, sentence, filing, link, citation line",
-        "Show where a value comes from. The id of a fact stands under each source in `show`,\n"
-        "in `football --json` and in the column fact_id of an export.",
+        "Show where a value comes from. `show` prints the id of a fact under each quoted\n"
+        "sentence; `show --json` and the column fact_id of an export give the ids of all facts.",
         ["cite 0001193125-22-202163:discount_rate:410123"],
     )
     p.add_argument("fact_id")
@@ -712,22 +811,25 @@ def build_parser() -> argparse.ArgumentParser:
         "Discover DEFM14A filings with EDGAR full-text search and cache them (about 1.2 GB for\n"
         "2012 to 2025). The SEC asks automated clients to identify themselves: set\n"
         "SEC_USER_AGENT to a name and an e-mail address first. Writes to data/ in the working\n"
-        "directory; meant for a clone of the repository.",
-        ["fetch --years 2012-2025"],
+        "directory; meant for a clone of the repository. A catalog that covers more filings is\n"
+        "not replaced without --force.",
+        ["fetch --years 2012-2025", "fetch --years 2025 --catalog data/2025.csv"],
     )
     p.add_argument("--years", default="2012-2025", help="filing years (default: 2012-2025)")
     p.add_argument("--query", action="append", help="full-text query (repeatable)")
     p.add_argument("--raw-dir", default=DEFAULT_RAW, metavar="DIR")
     p.add_argument("--catalog", default=DEFAULT_CATALOG, metavar="FILE")
-    p.add_argument("--workers", type=int, default=4)
+    p.add_argument("--workers", type=_positive, default=4, metavar="N")
     p.add_argument("--no-download", action="store_true", help="only build the catalog")
+    p.add_argument("--force", action="store_true", help="replace a catalog that covers more")
 
     p = command(
         "extract",
         _cmd_extract,
         "clone only: extract facts from the downloaded proxies",
         "Extract the facts from the cached filings, apply the list of corrections and write the\n"
-        "dataset. Needs the filings that `fetch` downloads; meant for a clone of the repository.",
+        "dataset. Needs the filings that `fetch` downloads; meant for a clone of the repository.\n"
+        "A dataset with more facts is not replaced without --force.",
         ["extract --workers 4"],
     )
     p.add_argument("--catalog", default=DEFAULT_CATALOG, metavar="FILE")
@@ -735,7 +837,8 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--out", default=DEFAULT_RELEASE, metavar="DIR")
     p.add_argument("--corrections", default=DEFAULT_CORRECTIONS, metavar="FILE")
     p.add_argument("--no-corrections", action="store_true", help="write the facts as extracted")
-    p.add_argument("--workers", type=int, default=None)
+    p.add_argument("--force", action="store_true", help="replace a dataset with more facts")
+    p.add_argument("--workers", type=_positive, default=None, metavar="N")
 
     p = command(
         "verify",
@@ -746,7 +849,7 @@ def build_parser() -> argparse.ArgumentParser:
         ["verify --limit 500"],
     )
     p.add_argument("--raw-dir", default=DEFAULT_RAW, metavar="DIR")
-    p.add_argument("--limit", type=int, default=None, help="check only the first N facts")
+    p.add_argument("--limit", type=_positive, metavar="N", help="check only the first N facts")
     data_options(p, as_json=False)
 
     p = command(
@@ -772,21 +875,47 @@ def _separate_json(argv: Sequence[str]) -> list[str]:
     return out
 
 
+class _Console(Console):
+    """Leaves a closed pipe to :func:`main` instead of ending the program with exit code 1."""
+
+    def on_broken_pipe(self) -> None:
+        raise BrokenPipeError
+
+
 def main(argv: Sequence[str] | None = None) -> int:
+    """Run a command and return its exit code.
+
+    A reader that closes the pipe (``fairness-ledger export --out - | head``) ends the command
+    without a message, and so does Ctrl-C. The exit codes are those of the shell: 141 and 130.
+    """
     _tolerant_streams()
-    args = build_parser().parse_args(_separate_json(sys.argv[1:] if argv is None else argv))
+    try:
+        try:
+            return _run(sys.argv[1:] if argv is None else argv)
+        finally:
+            sys.stdout.flush()  # a closed pipe shows here and not at the end of the program
+    except BrokenPipeError:
+        os.dup2(os.open(os.devnull, os.O_WRONLY), sys.stdout.fileno())
+        return 141
+    except KeyboardInterrupt:
+        return 130
+
+
+def _run(argv: Sequence[str]) -> int:
+    args = build_parser().parse_args(_separate_json(argv))
     if args.command is None:
         sys.stdout.write(START)
         return 0
-    console = Console(highlight=False)
     try:
-        return int(args.func(args, console))
+        return int(args.func(args, _Console(highlight=False)))
     except NotFound as exc:
         return _fail(str(exc), 1)
     except (CommandError, ValueError, RuntimeError) as exc:
         return _fail(str(exc), 2)
     except FileNotFoundError as exc:
         return _fail(f"{exc.filename} not found" if exc.filename else str(exc), 2)
+    except BrokenPipeError:
+        raise
     except OSError as exc:
         return _fail(f"{exc.filename}: {exc.strerror}" if exc.filename else str(exc), 2)
 

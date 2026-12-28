@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import hashlib
-from concurrent.futures import ProcessPoolExecutor
 from dataclasses import dataclass
 from pathlib import Path
 from types import SimpleNamespace
@@ -14,6 +13,7 @@ from .corrections import extracted_field
 from .document import html_to_document
 from .edgar import read_cached_filing
 from .provenance import verify_span
+from .workers import process_pool
 
 
 @dataclass
@@ -87,7 +87,7 @@ def verify_dataset(
         for accession, group in frame.groupby("accession")
     ]
     report = VerifyReport()
-    with ProcessPoolExecutor(workers) as pool:
+    with process_pool(workers) as pool:
         for checked, verified, missing, mismatch, bad in pool.map(_verify_filing, jobs):
             report.checked += checked
             report.verified += verified
