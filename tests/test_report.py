@@ -54,10 +54,15 @@ def data():
 
 
 @pytest.fixture(scope="module")
-def page(data, tmp_path_factory):
+def page_source(data, tmp_path_factory):
     path = write_report(*data, tmp_path_factory.mktemp("report") / "sub" / "report.html")
+    return path.read_text(encoding="utf-8")
+
+
+@pytest.fixture(scope="module")
+def page(page_source):
     parsed = Page()
-    parsed.feed(path.read_text(encoding="utf-8"))
+    parsed.feed(page_source)
     parsed.close()
     return parsed
 
@@ -114,6 +119,60 @@ def test_advisor_table_counts_deals_by_hand(data):
         & ~facts["sic"].str.startswith(("60", "61", "62", "63", "64", "65", "66", "67"))
     ]
     assert top["deals"] == mine["deal_id"].nunique()
+
+
+TWITTER, WHOLE_FOODS = "0001193125-22-202163", "0001571049-17-006849"
+
+
+@pytest.mark.parametrize(
+    "deals",
+    [[TWITTER], [WHOLE_FOODS], [TWITTER, WHOLE_FOODS], ["fees"], ["acquirer"]],
+    ids=["two banks", "one bank", "two deals", "no DCF", "no value of a target"],
+)
+def test_report_on_a_few_deals_leaves_out_what_cannot_be_estimated(data, tmp_path, deals):
+    facts, filings = data
+    if deals == ["fees"]:
+        facts = facts[facts["field"] == "fee_total"].head(5)
+    elif deals == ["acquirer"]:
+        facts = facts[(facts["subject"] == "acquirer") & (facts["analysis"] == "dcf")].head(40)
+    else:
+        facts = facts[facts["deal_id"].isin(deals)]
+    path = write_report(
+        facts, filings[filings["deal_id"].isin(facts["deal_id"])], tmp_path / "r.html"
+    )
+    parsed = Page()
+    parsed.feed(path.read_text(encoding="utf-8"))
+    assert parsed.stack == []
+    assert "by year" not in parsed.text and "by sector" not in parsed.text
+    assert ("One deal in detail" in parsed.text) == (TWITTER in deals)
+    assert ("two banks disagree" in parsed.text) == (TWITTER in deals)
+    assert all(len(table) > 1 for table in parsed.tables)  # no table without rows
+
+
+def test_report_on_an_empty_table_says_so(data, tmp_path):
+    with pytest.raises(ValueError, match="no facts to report on"):
+        write_report(data[0].iloc[:0], data[1], tmp_path / "r.html")
+
+
+def test_text_from_the_data_is_escaped(data, tmp_path):
+    facts, filings = (frame[frame["deal_id"] == TWITTER].copy() for frame in data)
+    filings["form"] = "<b>DEFM14A</b>"
+    filings["company"] = "<i>Twitter</i>"
+    text = write_report(facts, filings, tmp_path / "r.html").read_text(encoding="utf-8")
+    assert "<b>" not in text and "<i>" not in text
+    assert "&lt;b&gt;DEFM14A&lt;/b&gt;" in text
+
+
+def test_tables_repeat_their_head_in_print(page_source):
+    assert page_source.count("<thead>") == page_source.count("<table>") == 4
+    assert "thead{display:table-header-group}" in page_source
+
+
+def test_progress_goes_to_standard_error(data, tmp_path, capsys):
+    facts, filings = (frame[frame["deal_id"] == TWITTER] for frame in data)
+    write_report(facts, filings, tmp_path / "r.html")
+    captured = capsys.readouterr()
+    assert captured.out == "" and captured.err.startswith("report: ")
 
 
 def test_report_without_the_example_deal(data, tmp_path):

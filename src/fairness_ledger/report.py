@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import base64
 import html
+import sys
 from collections.abc import Callable, Iterable, Sequence
 from pathlib import Path
 from typing import Any
@@ -17,6 +18,7 @@ from .analyses import (
     NOMINAL_GROWTH_BOUND_PCT,
     UNNAMED,
     bank_disagreement,
+    deal_level_rates,
     disclosure_note,
     implied_growth_check,
     market_practice,
@@ -67,11 +69,28 @@ th:first-child,td:first-child,.text{text-align:left;padding-left:0}
 td.wide{white-space:normal;min-width:180px}
 a{color:var(--ink);text-underline-offset:3px;text-decoration-color:var(--muted)}
 .note{color:var(--muted);font-size:13.5px}
+.swipe{display:none}
 footer{margin-top:64px;padding-top:16px;border-top:1px solid var(--rule);color:var(--muted);font-size:13px}
 @media (max-width:640px){
 .page{padding:32px 18px 48px}h1{font-size:28px}h2{font-size:22px;margin-top:48px}
 dl{grid-template-columns:repeat(2,1fr);row-gap:24px}dd{font-size:27px}
-td,th{padding:7px 8px}figure{overflow-x:auto}figure img{width:660px}
+td,th{padding:7px 8px}figure{overflow-x:auto;margin-top:8px}figure img{width:660px}
+.swipe{display:block;margin:20px 0 0;color:var(--muted);font-size:13.5px}
+}
+@page{size:A4;margin:16mm 17mm}
+@media print{
+body{font-size:10pt;line-height:1.45}
+.page{max-width:none;padding:0}
+h1{font-size:23pt;margin:6pt 0 8pt}h2{font-size:15pt;margin:20pt 0 6pt;padding-top:8pt}
+.lead{font-size:11pt}p{max-width:none;margin-bottom:7pt}dl{margin-top:14pt}dd{font-size:18pt}dt{font-size:9pt}
+h1,h2,h2+p{break-after:avoid}
+p{orphans:3;widows:3}
+figure{break-inside:avoid;overflow:visible;margin:8pt 0}
+figure img{width:auto;max-width:100%;max-height:84mm;margin:0 auto}
+.scroll{overflow:visible;margin:8pt 0}
+table{font-size:8.5pt;break-inside:avoid}thead{display:table-header-group}tr{break-inside:avoid}td,th{padding:2.6pt 6pt}
+.note,footer{font-size:8.5pt}footer{margin-top:16pt;padding-top:6pt;break-inside:avoid}
+.swipe{display:none}
 }
 """
 
@@ -89,16 +108,46 @@ def _table(head: Sequence[str], rows: Iterable[Sequence[str]], text: Sequence[in
         )
 
     body = "".join(f"<tr>{cells('td', r)}</tr>" for r in rows)
-    return f"<div class='scroll'><table><tr>{cells('th', head)}</tr>{body}</table></div>"
+    return (
+        f"<div class='scroll'><table><thead><tr>{cells('th', head)}</tr></thead>"
+        f"<tbody>{body}</tbody></table></div>"
+    )
 
 
 def _figure(build: Callable[[dict[str, str]], Figure], alt: str) -> str:
     data = base64.b64encode(render_png(build, "light", dpi=200)).decode("ascii")
-    return f"<figure><img alt='{html.escape(alt)}' src='data:image/png;base64,{data}'></figure>"
+    return (
+        "<p class=swipe>The chart is wider than this screen: swipe it sideways.</p>"
+        f"<figure><img alt='{html.escape(alt)}' src='data:image/png;base64,{data}'></figure>"
+    )
 
 
 def _p(text: str, cls: str = "") -> str:
     return f"<p{f' class={cls}' if cls else ''}>{html.escape(text)}</p>"
+
+
+def _say(text: str) -> None:
+    """Progress on standard error, because the intervals take several seconds."""
+    print(f"report: {text} ...", file=sys.stderr, flush=True)
+
+
+def _field_notes(field: dict[str, Any]) -> str:
+    """What is not drawn in the football field. The only place where the report asks for it."""
+    return " ".join(notes(field))
+
+
+def _slope_can_be_estimated(rates: pd.DataFrame) -> bool:
+    """At least :data:`MIN_DEALS` non-financial deals, and different yields within an industry."""
+    industrial = rates[~rates["financial"]]
+    within = industrial.groupby("sic2")["y10"].nunique()
+    return len(industrial) >= MIN_DEALS and bool((within > 1).any())
+
+
+def _implied_growth(facts: pd.DataFrame) -> dict[str, Any]:
+    exits = (facts["field"] == "exit_multiple") & (facts["analysis"] == "dcf")
+    if not (exits & ~facts["advisor"].isin(UNNAMED)).any():
+        return {"n_with_disclosed_implied_growth": 0}
+    return implied_growth_check(facts)
 
 
 def advisor_table(facts: pd.DataFrame, top: int = 12) -> pd.DataFrame:
@@ -132,6 +181,8 @@ def sector_table(facts: pd.DataFrame) -> list[dict[str, Any]]:
     Sectors with fewer than :data:`fairness_ledger.benchmark.MIN_DEALS` deals are left out, and
     so is the group ``financials``, whose parts have rows of their own.
     """
+    if not ((facts["analysis"] == "dcf") & (facts["subject"] == "target")).any():
+        return []
     rows = []
     for sector in SECTORS:
         rate = benchmark(facts, "discount_rate", sector=sector)
@@ -169,12 +220,13 @@ def _example_section(facts: pd.DataFrame, filings: pd.DataFrame, deal_id: str) -
         f"<h2>One deal in detail: {html.escape(field['company'])}</h2>",
         _p(
             "A football field puts every advisor's value per share on one scale. "
-            + " ".join(notes(field))
+            + _field_notes(field)
         ),
         _figure(lambda p: fig_football(field, p), f"Football field of {field['company']}"),
         _table(("Advisor", "Analysis", "Value per share", "Source"), rows, text=(1,)),
-        f"<p class=note>Source: <a href='{html.escape(url)}'>Form {field['form']} filed "
-        f"{field['filing_date']}</a>, SEC accession no. {field['accession']}. Each link opens the "
+        f"<p class=note>Source: <a href='{html.escape(url)}'>Form "
+        f"{html.escape(str(field['form']))} filed {html.escape(str(field['filing_date']))}</a>, SEC "
+        f"accession no. {html.escape(str(field['accession']))}. Each link opens the "
         "filing at the sentence with the value.</p>",
     ]
 
@@ -196,6 +248,8 @@ def _sector_section(facts: pd.DataFrame) -> list[str]:
         )
         for r in sector_table(facts)
     ]
+    if not rows:
+        return []
     head = (
         "Sector",
         "Deals",
@@ -215,6 +269,58 @@ def _sector_section(facts: pd.DataFrame) -> list[str]:
     ]
 
 
+def _year_section(market: dict[str, Any], source: str) -> list[str]:
+    by_year = market["_by_year"]
+    slope = market["pass_through"]["pooled"]
+    lo, hi = slope["ci_95_year_block_bootstrap"]
+    title = (
+        "Discount rates move with the ten-year Treasury yield, but not one for one"
+        if lo > 0 and hi < 1
+        else "Discount rate, terminal growth and ten-year Treasury yield by filing year"
+    )
+    rows = [
+        (
+            str(int(r["year"])),
+            str(int(r["n"])),
+            f"{_fmt(r['discount_median'])}%",
+            f"{_fmt(r['discount_q25'])} to {_fmt(r['discount_q75'])}%",
+            f"{_fmt(r['growth_median'])}%",
+            f"{_fmt(r['y10_mean'], 2)}%",
+        )
+        for r in by_year.to_dict("records")
+    ]
+    return [
+        "<h2>What is usual, by year</h2>",
+        _p(
+            f"Across {slope['n']:,} non-financial deals, a ten-year Treasury yield that is one "
+            f"percentage point higher goes with a discount rate that is "
+            f"{slope['slope_pp_per_pp']:.2f} points higher (95% interval {lo:.2f} to {hi:.2f}, "
+            "resampling years). This is a description, not a causal estimate."
+        ),
+        _figure(
+            lambda p: fig_rates_by_year(
+                by_year,
+                p,
+                kicker="Market practice over time",
+                title=title,
+                source=f"{source}\nTen-year Treasury yield on the filing date: FRED, series DGS10.",
+            ),
+            "Median discount rate, terminal growth and ten-year yield by filing year",
+        ),
+        _table(
+            (
+                "Filing year",
+                "Deals",
+                "Discount rate, median",
+                "Middle half",
+                "Terminal growth, median",
+                "10-year yield, mean",
+            ),
+            rows,
+        ),
+    ]
+
+
 def write_report(
     facts: pd.DataFrame,
     filings: pd.DataFrame,
@@ -223,13 +329,22 @@ def write_report(
     seed: int = RESULTS_SEED,
     example_deal: str = EXAMPLE_DEAL,
 ) -> Path:
-    """Write the report and return its path."""
+    """Write the report and return its path.
+
+    Sections without enough data are left out, so that the report also works for a selection of
+    facts. An empty table of facts raises ``ValueError``.
+    """
+    if facts.empty or filings.empty:
+        raise ValueError("there are no facts to report on")
     path = Path(dgs10_path) if dgs10_path else default_data_dir() / "dgs10.csv"
-    market = market_practice(facts, load_dgs10(path), draws=RESULTS_DRAWS, seed=seed)
+    yields = load_dgs10(path)
+    rates = deal_level_rates(facts, yields)
+    market = None
+    if _slope_can_be_estimated(rates):
+        _say(f"computing intervals from {RESULTS_DRAWS:,} resamples")
+        market = market_practice(facts, yields, draws=RESULTS_DRAWS, seed=seed)
     disagreement = bank_disagreement(facts, draws=RESULTS_DRAWS, seed=seed)["discount_rate"]
-    implied = implied_growth_check(facts)
-    by_year = market["_by_year"]
-    slope = market["pass_through"]["pooled"]
+    implied = _implied_growth(facts)
     first, last = str(filings["file_date"].min())[:4], str(filings["file_date"].max())[:4]
     corpus = f"{filings['accession'].nunique():,} DEFM14A proxies filed {first} to {last}"
     source = f"Source: {corpus} (SEC EDGAR); fairness-ledger {__version__}, automatic extraction."
@@ -237,9 +352,10 @@ def write_report(
     figures_kpi = (
         (f"{facts['deal_id'].nunique():,}", "deals with extracted facts"),
         (f"{len(facts):,}", "facts, each with its sentence"),
-        (f"{market['n_deals']:,}", "non-financial deals with a DCF of the target"),
+        (f"{int((~rates['financial']).sum()):,}", "non-financial deals with a DCF of the target"),
         (f"{facts.loc[~facts['advisor'].isin(UNNAMED), 'advisor'].nunique()}", "advisors named"),
     )
+    _say("drawing the figures")
     parts = [
         "<!doctype html><html lang='en'><head><meta charset='utf-8'>",
         "<meta name='viewport' content='width=device-width,initial-scale=1'>",
@@ -259,54 +375,14 @@ def write_report(
         *_sector_section(facts),
     ]
 
-    lo, hi = slope["ci_95_year_block_bootstrap"]
-    rows = [
-        (
-            str(int(r["year"])),
-            str(int(r["n"])),
-            f"{_fmt(r['discount_median'])}%",
-            f"{_fmt(r['discount_q25'])} to {_fmt(r['discount_q75'])}%",
-            f"{_fmt(r['growth_median'])}%",
-            f"{_fmt(r['y10_mean'], 2)}%",
-        )
-        for r in by_year.to_dict("records")
-    ]
-    parts += [
-        "<h2>What is usual, by year</h2>",
-        _p(
-            f"Across {slope['n']:,} non-financial deals, a ten-year Treasury yield that is one "
-            f"percentage point higher goes with a discount rate that is "
-            f"{slope['slope_pp_per_pp']:.2f} points higher (95% interval {lo:.2f} to {hi:.2f}, "
-            "resampling years). This is a description, not a causal estimate."
-        ),
-        _figure(
-            lambda p: fig_rates_by_year(
-                by_year,
-                p,
-                kicker="Market practice over time",
-                title="Discount rates move with the ten-year Treasury yield, but not one for one",
-                source=f"{source}\nTen-year Treasury yield on the filing date: FRED, series DGS10.",
-            ),
-            "Median discount rate, terminal growth and ten-year yield by filing year",
-        ),
-        _table(
-            (
-                "Filing year",
-                "Deals",
-                "Discount rate, median",
-                "Middle half",
-                "Terminal growth, median",
-                "10-year yield, mean",
-            ),
-            rows,
-        ),
-    ]
+    if market is not None:
+        parts += _year_section(market, source)
     if disagreement.get("n_pairs"):
         parts += [
             "<h2>How far two banks disagree about one company</h2>",
             _p(
-                f"In {disagreement['n_deals']} deals at least two advisors state a discount rate "
-                f"for the target. Their midpoints differ by {disagreement['median_pp']:.1f} "
+                f"At least two advisors state a discount rate for the target in "
+                f"{disagreement['n_deals']} of the deals. Their midpoints differ by {disagreement['median_pp']:.1f} "
                 "percentage points at the median."
             ),
             _figure(
@@ -348,32 +424,36 @@ def write_report(
                 "Cumulative distribution of implied perpetual growth rates",
             ),
         ]
-    parts += [
-        "<h2>The most frequent advisors</h2>",
-        _table(
-            (
-                "Advisor",
-                "Deals",
-                "Discount rate, median",
-                "Width of the range, median",
-                "Terminal growth, median",
-            ),
-            [
+    advisors = advisor_table(facts)
+    if not advisors.empty:
+        parts += [
+            "<h2>The most frequent advisors</h2>",
+            _table(
                 (
-                    html.escape(str(r["advisor"])),
-                    str(int(r["deals"])),
-                    f"{_fmt(r['discount_mid'])}%",
-                    f"{_fmt(r['width'])} points",
-                    f"{_fmt(r['growth_mid'])}%",
-                )
-                for r in advisor_table(facts).to_dict("records")
-            ],
-        ),
-        _p(
-            "DCFs of non-financial targets, medians over stated ranges. Differences between banks "
-            "also reflect the companies and years they worked on.",
-            "note",
-        ),
+                    "Advisor",
+                    "Deals",
+                    "Discount rate, median",
+                    "Width of the range, median",
+                    "Terminal growth, median",
+                ),
+                [
+                    (
+                        html.escape(str(r["advisor"])),
+                        str(int(r["deals"])),
+                        f"{_fmt(r['discount_mid'])}%",
+                        f"{_fmt(r['width'])} points",
+                        f"{_fmt(r['growth_mid'])}%",
+                    )
+                    for r in advisors.to_dict("records")
+                ],
+            ),
+            _p(
+                "DCFs of non-financial targets, medians over stated ranges. Differences between banks "
+                "also reflect the companies and years they worked on.",
+                "note",
+            ),
+        ]
+    parts += [
         "<footer>Descriptive research on public filings, not investment advice. Extraction is "
         "automatic: check a value at its source before relying on it. Method, error rates and "
         "data: <a href='https://github.com/Thesimpleex/fairness-ledger'>"
