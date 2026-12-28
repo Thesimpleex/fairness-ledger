@@ -13,7 +13,6 @@ from fairness_ledger.football import (
     _bar,
     case_name,
     football_field,
-    is_cash_part,
     nice_ticks,
     notes,
     render_football,
@@ -147,46 +146,17 @@ def test_amended_proxy_replaces_the_ranges_of_the_first_version():
     assert len(football_field(rows, FILINGS, "d", everything=True)["rows"]) == 3
 
 
-@pytest.mark.parametrize(
-    "sentence",
-    [
-        "will be converted into the right to receive $63.00 in cash and a number of shares of Series C common stock",
-        "would receive $27.50 in cash, without interest, plus 0.43735 shares of Exact Sciences common stock",
-        "the right to receive (a) $11.00 in cash, without interest and (b) 0.32 shares of Herman Miller common stock",
-        "entitled to receive $50.00 in cash, one share of Bristol common stock and one contingent value right",
-        "multiplying the closing price by the exchange ratio of 0.4125 and adding the cash consideration of $80.00",
-        "the cash consideration of $18.00 per share and the implied value of the stock consideration",
-    ],
-)
-def test_cash_part_of_a_mixed_price_is_recognised(sentence):
-    assert is_cash_part(sentence)
+def test_offer_far_from_the_ranges_is_drawn_and_described():
+    # Agile Therapeutics 2024: $1.52 in cash against a range of $6.01 to $11.97
+    field = _field([_value(6.01, 11.97), _offer(1.52)])
+    assert field["offer"]["drawn"] is True
+    assert notes(field)[0] == "The cash offer of $1.52 lies below the only range."
 
 
-@pytest.mark.parametrize(
-    "sentence",
-    [
-        "you will be entitled to receive $54.20 in cash, without interest and subject to any applicable "
-        "withholding taxes, for each share of our common stock that you own",
-        "each share of common stock will be converted into the right to receive $42.00 per share in cash.",
-        "A: $9.00 in cash, without interest and less any applicable withholding taxes, for each share you own.",
-    ],
-)
-def test_whole_cash_price_is_not_mistaken_for_a_part(sentence):
-    assert not is_cash_part(sentence)
-
-
-def test_partial_cash_amount_is_not_drawn_as_the_offer():
-    mixed = _field(
-        [_value(20, 30), _offer(19.0, "receive $19.00 in cash and 0.5 shares of Buyer stock")]
-    )
-    assert mixed["offer"]["drawn"] is False
-    assert "also contains shares" in " ".join(notes(mixed))
-    far_below = _field([_value(20, 30), _offer(3.5)])
-    assert far_below["offer"]["drawn"] is False
-    assert "below every range" in " ".join(notes(far_below))
-    low = _field([_value(20, 30), _offer(18.0)])
-    assert low["offer"]["drawn"] is True
-    assert notes(low)[0] == "The cash offer of $18.00 lies below the only range."
+def test_offer_without_a_range_is_stated():
+    field = _field([_offer(18.0)])
+    assert field["offer"]["drawn"] is False
+    assert "Cash offer: $18.00 per share. There is no range to compare it with." in notes(field)
 
 
 def test_bar_geometry_follows_the_scale():

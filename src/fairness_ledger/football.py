@@ -14,9 +14,9 @@ Selection rules, all reported in the result instead of applied silently:
   them are no valuation of the company, for example an assumed takeover price in the analysis
   of a hedge;
 * a range far away from the others (:data:`OUTLIER_FACTOR`) would squeeze the scale: it is
-  listed with its value, not drawn;
-* the cash offer is drawn only if it is the whole price. In a deal paid in cash and shares
-  the extracted amount is the cash part, which cannot be compared with the ranges.
+  listed with its value, not drawn.
+
+The cash offer exists only for deals paid entirely in cash (field ``offer_price``).
 """
 
 from __future__ import annotations
@@ -36,23 +36,9 @@ from .links import add_links
 from .lookup import display_name
 
 OUTLIER_FACTOR = 3.0
-CASH_PART_FACTOR = 0.7  # a cash amount this far below every range is taken for a part of the price
 _CASE = re.compile(
     r"\b((?:[A-Z][\w-]*|\d{4})(?:\s+(?:[A-Z][\w-]*|\d{4})){0,3}\s+"
     r"(?:Case|Forecasts?|Projections|Scenario))\b|\b(Case\s+(?:[A-Z]|\d{1,2}))\b"
-)
-_SAME_SENTENCE = r"(?:(?!\.\s+[A-Z]).)"
-_SHARES = r"(?:shares?|fraction|units?|ADSs?|contingent value right)\b"
-_MIXED = re.compile(
-    rf"\bin cash\b{_SAME_SENTENCE}{{0,90}}?\b(?:and|plus|together with)\b{_SAME_SENTENCE}{{0,60}}?"
-    r"(?:\d*\.\d+|\bone|\ban?|\ban equal number of|\ba number of)\s+"
-    r"(?:validly issued, fully paid and non-?assessable\s+|of an?\s+|additional\s+)?"
-    rf"{_SHARES}"
-    r"|\b(?:stock|share|unit) consideration\b"
-    rf"|\bexchange ratio\b{_SAME_SENTENCE}{{0,120}}?\bcash\b"
-    rf"|\bcash consideration\b{_SAME_SENTENCE}{{0,120}}?"
-    r"\b(?:exchange ratio|closing (?:stock )?price)",
-    re.I,
 )
 _ORDER = ("comps", "precedents", "premiums", "dcf", "ddm", "pv_future_price", "nav", "sotp", "lbo")
 
@@ -62,11 +48,6 @@ def case_name(snippet: str) -> str:
     names = {a or b for a, b in _CASE.findall(snippet)}
     names = {re.sub(r"^(?:The|Using|Based|For|In)\s+", "", n) for n in names}
     return names.pop() if len(names) == 1 else ""
-
-
-def is_cash_part(snippet: str) -> bool:
-    """Does the sentence say that holders receive shares in addition to (or instead of) cash?"""
-    return _MIXED.search(snippet) is not None
 
 
 def _current(facts: pd.DataFrame, filings: pd.DataFrame) -> tuple[pd.DataFrame, str]:
@@ -87,7 +68,6 @@ def cash_offer(facts: pd.DataFrame) -> dict[str, Any] | None:
     same = offers[offers["low"] == value]
     return {
         "value": value,
-        "whole_price": not any(is_cash_part(str(s)) for s in same["snippet"]),
         "fact_ids": list(same["fact_id"]),
         "other_values": sorted(set(offers["low"]) - {value}),
     }
@@ -128,13 +108,11 @@ def football_field(
         left_out["other_analysis"] = sum(r["analysis"] == "other" for r in rows)
         rows = [r for r in rows if r["analysis"] != "other"]
     offer = cash_offer(current)
-    _mark_scale(rows, offer["value"] if offer and offer["whole_price"] else None)
+    _mark_scale(rows, offer["value"] if offer else None)
     drawn = [r for r in rows if r["in_scale"]]
     points = [x for r in drawn for x in (r["low"], r["high"])]
     if offer is not None:
-        offer["drawn"] = False
-        if offer["whole_price"] and drawn:
-            offer["drawn"] = offer["value"] >= CASH_PART_FACTOR * min(r["low"] for r in drawn)
+        offer["drawn"] = bool(drawn)
         if offer["drawn"]:
             points.append(offer["value"])
             offer["inside"] = sum(r["low"] <= offer["value"] <= r["high"] for r in drawn)
@@ -237,14 +215,7 @@ def notes(field: dict[str, Any]) -> list[str]:
         out.append(f"The cash offer of {price} lies {where}.")
     else:
         price = fmt_value(offer["value"], "usd")
-        reason = (
-            "below every range, so probably one part of a price that also contains shares"
-            if offer["whole_price"] and drawn
-            else "the price also contains shares or other components"
-            if not offer["whole_price"]
-            else "there is no range to compare it with"
-        )
-        out.append(f"Cash amount of {price} per share not drawn: {reason}.")
+        out.append(f"Cash offer: {price} per share. There is no range to compare it with.")
     if offer and offer["other_values"]:
         others = ", ".join(fmt_value(v, "usd") for v in offer["other_values"])
         out.append(f"Other cash prices stated in the proxies of this deal: {others}.")

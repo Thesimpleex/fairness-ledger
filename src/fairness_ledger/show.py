@@ -232,8 +232,7 @@ def _render_head(console: Console, sub: pd.DataFrame, deal_filings: pd.DataFrame
     console.print(Text(f"Advisors: {', '.join(advisors) or 'none identified'}"))
     offer = cash_offer(sub)
     if offer is not None:
-        kind = "Cash offer" if offer["whole_price"] else "Cash part of the price"
-        console.print(Text(f"{kind}: {fmt_value(offer['value'], 'usd')} per share"))
+        console.print(Text(f"Cash offer: {fmt_value(offer['value'], 'usd')} per share"))
     for line in _fee_lines(sub):
         console.print(Text(line))
     for _, filing in deal_filings.iterrows():

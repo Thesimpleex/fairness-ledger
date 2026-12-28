@@ -429,7 +429,7 @@ def _cmd_evaluate(args: argparse.Namespace, console: Console) -> int:
     root = Path(args.root)
     _need(
         root / "gold" / "manifest.json",
-        "annotated filings",
+        "labelled filings",
         f"evaluate works in a clone of the repository (git clone {REPOSITORY}) "
         "after `fairness-ledger fetch`; --root names the clone",
     )
@@ -437,7 +437,7 @@ def _cmd_evaluate(args: argparse.Namespace, console: Console) -> int:
     res = run_split(root, args.split).result
     console.print(
         Text(
-            f"{args.split}: {res['n_filings']} filings, {res['n_gold']} annotated facts, "
+            f"{args.split}: {res['n_filings']} filings, {res['n_gold']} labelled facts, "
             f"{res['n_predicted']} extracted",
             "dim",
         )
@@ -734,8 +734,8 @@ def build_parser() -> argparse.ArgumentParser:
     p = command(
         "evaluate",
         _cmd_evaluate,
-        "clone only: precision and recall on annotated proxies",
-        "Score the extractor against annotated filings. Needs the directory gold/ of the\n"
+        "clone only: precision and recall on labelled proxies",
+        "Score the extractor against labelled filings. Needs the directory gold/ of the\n"
         "repository and the filings that `fetch` downloads.",
         ["evaluate dev"],
     )
