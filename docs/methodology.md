@@ -326,8 +326,7 @@ Three splits are scored separately:
   `gold/holdout_v1` and in `docs/results.json` (`gold.holdout_v1_published`). The errors were then
   used to improve the extractor.
 
-`dev` and `dev2` are a check against regressions only. Their labels were written once by the author
-of the extractor and revised for version 0.2.0, because the definitions became wider (values per
+`dev` and `dev2` are a check against regressions only. Their labels were written once, in the course of developing the extractor, and revised for version 0.2.0, because the definitions became wider (values per
 share of all analyses) and more exact (fees, offer price). Many of the added values per share were
 taken over from the extractor's output after an automated reader had checked each in the filing.
 
@@ -391,7 +390,7 @@ is practically no change: precision 94.4% then and 93.1% now, recall 80.4% then 
 
 <!-- history -->
 Version 0.1.0 had published a precision of 99.1%, 100% and 100% for these three fields on its own
-holdout, whose labels were written by the author of the extractor; the figures measured here, with
+holdout, whose labels were written in the course of developing the extractor; the figures measured here, with
 labels independent of the extractor, are lower and are the ones to use.
 <!-- /history -->
 

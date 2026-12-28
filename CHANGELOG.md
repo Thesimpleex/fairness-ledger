@@ -50,7 +50,7 @@ Documents and checks
 
 Accuracy
 
-- Version 0.1.0 published a precision of 99.1% for discount rates, 100% for terminal growth and 100% for exit multiples, and a recall of 89.0%, 82.8% and 94.6%, measured on a holdout whose labels were written by the author of the extractor. On the second holdout, with labels independent of the extractor, the three fields together reach 94.4% precision and 80.4% recall with version 0.1.0 and 93.1% and 81.8% with version 0.2.0. The new figures are lower and are the ones to use.
+- Version 0.1.0 published a precision of 99.1% for discount rates, 100% for terminal growth and 100% for exit multiples, and a recall of 89.0%, 82.8% and 94.6%, measured on a holdout whose labels were written in the course of developing the extractor. On the second holdout, with labels independent of the extractor, the three fields together reach 94.4% precision and 80.4% recall with version 0.1.0 and 93.1% and 81.8% with version 0.2.0. The new figures are lower and are the ones to use.
 - Over all fields, version 0.2.0 reaches 94.5% precision and 86.9% recall, against 90.4% and 49.4% for version 0.1.0 on the same filings. Without the values per share that version 0.1.0 did not read by definition, its recall is 72.5%, against 85.1%. The valued company is right in 90% instead of 75% of the matched facts, the advisor in 98% instead of 94%.
 
 Data

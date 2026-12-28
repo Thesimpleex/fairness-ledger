@@ -108,7 +108,7 @@ version 0.1.0 (one-to-one matching with overlapping spans) is reported next to i
   (`scripts/freeze_split.py`) before the only evaluation. The readers' own labels are in
   `gold/holdout2/reader_a` and `gold/holdout2/reader_b`.
 
-The labels of `dev` and `dev2` were written once by the author of the extractor. For version 0.2.0
+The labels of `dev` and `dev2` were written once, in the course of developing the extractor. For version 0.2.0
 they were revised to the definitions above. Values per share were taken over from the extractor's
 output after an automated reader had checked each in the filing, and values it had missed were added; for this field
 the two splits are therefore a check against regressions and no independent measurement. The
