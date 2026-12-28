@@ -173,9 +173,9 @@ and columns headed Low and High. Left out, with a reason in the rejection counts
 
 Values of the type `other` are much less reliable than those of the named analyses. An automated
 reader examined a sample after the extractor was fixed: about four in ten were no result of a
-valuation, but values of the consideration, assumed takeover prices or prices of past purchases.
-No person checked the sample. The analyses in section 7 do not
-use them, and aggregations should filter by `analysis`.
+valuation, but values of the consideration, assumed takeover prices or prices of past purchases. No
+person checked the sample. The analyses in section 7 do not use them, and aggregations should filter
+by `analysis`.
 
 ### Offer price and fees
 
@@ -226,8 +226,8 @@ were not tested on sec.gov.
 ### Corrections
 
 The extractor reads every filing with the same rules and makes errors. Errors that an automated
-reader found in the finished dataset are corrected in a separate step, so that the output of the extractor
-and the change stay visible:
+reader found in the finished dataset are corrected in a separate step, so that the output of the
+extractor and the change stay visible:
 
 - [`data/corrections.csv`](../data/corrections.csv) lists each correction with the fact, the
   attribute, the old value, the new value and the reason. An automated reader checked every
@@ -279,12 +279,12 @@ A flag marks a value for reading, not an error. Reserve-based valuations of oil 
 for example, state discount rates of 8% to 35% by reserve category.
 
 `subject_doubtful` marked 939 facts in 142 deals before the corrections. Outside the second holdout
-an automated reader compared all of them with the filing (924 facts in 137 deals), no person did: the
-valued company was wrong for 425
-facts (46%), in 53 deals for all marked facts and in 36 for some. The first pattern was wrong for 43%
-of its facts, the second for 74%. These facts are corrected. The flag still marks 259 facts in 49
-deals: 15 facts in 5 deals of the second holdout, which are not corrected, and 244 facts that were
-read and left as they are, mostly in proxies filed by the acquirer, whose bank values the acquirer.
+an automated reader compared all of them with the filing (924 facts in 137 deals), no person did:
+the valued company was wrong for 425 facts (46%), in 53 deals for all marked facts and in 36 for
+some. The first pattern was wrong for 43% of its facts, the second for 74%. These facts are
+corrected. The flag still marks 259 facts in 49 deals: 15 facts in 5 deals of the second holdout,
+which are not corrected, and 244 facts that were read and left as they are, mostly in proxies filed
+by the acquirer, whose bank values the acquirer.
 
 ### Implied perpetuity growth
 
@@ -352,21 +352,22 @@ were replaced before the scoring by the next filings of the same period in the o
 sixteen had been read during development in the meantime, and of one another filing of the same deal
 had been read. `gold/holdout2/draw.csv` lists every drawn filing with its use, and
 `scripts/draw_holdout2.py` repeats the draw. The holdout therefore represents filings outside the
-development; 962 of the 2,967 filings had been read by then (`gold/dev_pool.txt`). Filings that
-an automated reader opened later, to check and correct the finished release, are listed in `gold/read_after_freeze.txt`; they did
-not influence the extractor and are left out when a further holdout is drawn.
+development; 962 of the 2,967 filings had been read by then (`gold/dev_pool.txt`). Filings that an
+automated reader opened later, to check and correct the finished release, are listed in
+`gold/read_after_freeze.txt`; they did not influence the extractor and are left out when a further
+holdout is drawn.
 
 **Labels.** Two automated readers, independent of each other and of the extractor, labelled each
 filing from its text; a third automated reader decided the differences against the filing and the
 written rulings (`gold/holdout2/rulings.md`). No person annotated the filings. The readers are
 general-purpose text-reading programs that worked from the written guide, not rules written for this
 project. They rest on the same kind of technology, so errors common to them are possible and would
-not show in their agreement. One of the two
-readers knew the rulings when it labelled the seventeen replacements. The readers' own labels are
-in `gold/holdout2/reader_a` and `reader_b`. 475 facts are in both sets, 21 only in the first and 29
-only in the second: 90.5% of all facts were found by both. For the facts in both, the readers agree
-on the advisor and the valued company throughout and on the type of analysis in 96.4%. They agree
-least on contingent fees (12 of 24 facts in both sets). `scripts/agreement.py` prints the comparison.
+not show in their agreement. One of the two readers knew the rulings when it labelled the seventeen
+replacements. The readers' own labels are in `gold/holdout2/reader_a` and `reader_b`. 475 facts are
+in both sets, 21 only in the first and 29 only in the second: 90.5% of all facts were found by both.
+For the facts in both, the readers agree on the advisor and the valued company throughout and on the
+type of analysis in 96.4%. They agree least on contingent fees (12 of 24 facts in both sets).
+`scripts/agreement.py` prints the comparison.
 
 **Scores.** The extractor was frozen (commit `41a4a64`) and scored once. The scores belong to the
 extraction before the [corrections](#corrections), and no filing of the holdout was corrected.
@@ -451,11 +452,11 @@ rates.
 
 **Offer against the advisors' ranges.** The unit is (deal, analysis type) for the types `dcf`,
 `comps` and `precedents`. Offer and ranges come from the current proxy of the deal. Included are
-deals with exactly one cash offer price and at least one range of values per share for the target alone, from an opinion section and attributed to a named
-advisor. Point values are left out, and the same range of the same advisor counts once. A deal with
-several ranges of one type (two advisors, two sets of projections) is represented by the range from
-the median lower end to the median upper end. The offer lies below, inside (ends included) or above
-that range. Shares count each deal once, and their intervals resample deals. Two variants are
-reported: deals with exactly one range of the type, and deals with a range of all three types. The
-sample contains only transactions that reached a definitive proxy with a fairness opinion, so the
-shares do not describe offers in general.
+deals with exactly one cash offer price and at least one range of values per share for the target
+alone, from an opinion section and attributed to a named advisor. Point values are left out, and the
+same range of the same advisor counts once. A deal with several ranges of one type (two advisors,
+two sets of projections) is represented by the range from the median lower end to the median upper
+end. The offer lies below, inside (ends included) or above that range. Shares count each deal once,
+and their intervals resample deals. Two variants are reported: deals with exactly one range of the
+type, and deals with a range of all three types. The sample contains only transactions that reached
+a definitive proxy with a fairness opinion, so the shares do not describe offers in general.
