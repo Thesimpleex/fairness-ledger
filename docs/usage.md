@@ -223,7 +223,7 @@ git clone https://github.com/Thesimpleex/fairness-ledger && cd fairness-ledger
 python -m pip install -e ".[dev]"
 export SEC_USER_AGENT="Your Name your.email@example.com"
 fairness-ledger fetch --years 2012-2025   # find and cache the proxies
-fairness-ledger extract                   # extract the facts, write data/release/
+fairness-ledger extract                   # extract, apply data/corrections.csv, write data/release/
 fairness-ledger verify                    # check every value against the cached text
 fairness-ledger evaluate holdout2         # precision and recall; also: dev, dev2
 python scripts/run_analyses.py            # recompute docs/results.json

@@ -150,3 +150,22 @@ def test_no_fact_of_the_second_holdout_is_corrected():
     corrected = set(read_corrections(LIST)["fact_id"].str.split(":").str[0])
     assert not corrected & untouched
     assert corrected <= set(filings["accession"])
+
+
+def test_the_counts_in_the_documents_are_those_of_the_list():
+    listed = read_corrections(LIST)
+    kinds = listed["attribute"].value_counts()
+    facts, filings = listed["fact_id"].nunique(), listed["fact_id"].str.split(":").str[0].nunique()
+    method = " ".join((ROOT / "docs" / "methodology.md").read_text(encoding="utf-8").split())
+    assert (
+        f"The list has {len(listed)} entries for {facts} facts in {filings} filings: "
+        f"{kinds['subject']} change the valued company, {kinds['analysis']} the type of analysis, "
+        f"{kinds['field']} the field, {kinds['advisor']} the advisor and {kinds['metric']} the "
+        f"metric, and {kinds['remove']} facts are removed."
+    ) in method
+    changelog = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
+    assert f"{len(listed)} entries for {facts} facts" in changelog
+    released = load()
+    doubtful = released[released["flags"].str.contains("subject_doubtful")]
+    marked = f"{len(doubtful)} facts in {doubtful['deal_id'].nunique()} deals"
+    assert f"The flag still marks {marked}" in method
