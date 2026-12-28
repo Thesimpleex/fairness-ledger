@@ -1,0 +1,5 @@
+# doubt: only holders of fewer than 501 shares are cashed out; large holders keep their shares
+offer_price|0.61|0.61|-|-|-|-|-|whose shares will be converted into the right to receive $0.61 per share in cash
+exit_multiple|3.5|5.0|Kraft|dcf|T|EBITDA|-|a multiple range of 3.5 to 5.0 times trailing twelve month EBITDA
+discount_rate|15.0|15.0|Kraft|dcf|T|-|2011-12-31|discounted to December 31, 2011 using a cost of equity of 15.0%
+fee_total|0.032|0.032|Kraft|-|-|-|-|total amount of fees to be paid to Kraft for its services described herein was approximately $32,000

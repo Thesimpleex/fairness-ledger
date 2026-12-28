@@ -1,0 +1,23 @@
+offer_price|26.50|26.50|-|-|-|-|-|right to receive $26.50 in cash, without interest and subject to deduction#1
+value_per_share|16.39|25.74|Lazard|comps|T|-|-|$16.39 to $25.74 using last twelve months' EBITDA
+value_per_share|15.34|24.68|Lazard|comps|T|-|-|$15.34 to $24.68 using 2012 estimated EBITDA
+value_per_share|11.63|21.30|Lazard|comps|T|-|-|$11.63 to $21.30 using 2013 estimated EBITDA
+exit_multiple|6.5|7.5|Lazard|dcf|T|EBITDA|-|EBITDA exit multiple range, based on its professional judgment, of 6.5x to 7.5x
+discount_rate|7.0|9.0|Lazard|dcf|T|-|-|using discount rates ranging from 7.0% to 9.0%
+implied_growth|-0.2|2.6|Lazard|dcf|T|-|-|perpetuity growth rate range of (0.2%) to 2.6%
+implied_growth|0.0|2.8|Lazard|dcf|T|-|-|0.0% to 2.8% using the Alternative Case Projections
+value_per_share|24.61|39.61|Lazard|dcf|T|-|-|$24.61 to $39.61 using the Base Case Projections
+value_per_share|17.99|31.86|Lazard|dcf|T|-|-|$17.99 to $31.86 using the Alternate Case Projections
+value_per_share|18.82|28.00|Lazard|precedents|T|-|-|equity value per share range for the Company's common stock of $18.82 to $28.00
+exit_multiple|6.5|7.5|Lazard|lbo|T|EBITDA|-|a range of exit multiples of 6.5x to 7.5x of the Company's estimated 2017 EBITDA
+value_per_share|16.02|24.19|Lazard|lbo|T|-|-|of $16.02 to $24.19
+fee_opinion|3.0|3.0|Lazard|-|-|-|-|of which $3,000,000 was paid upon Lazard's rendering of its opinion
+value_per_share|15.25|29.00|Centerview|comps|T|-|-|$15.25 to $29.00 using 2012 estimated EBITDA
+value_per_share|9.00|23.50|Centerview|comps|T|-|-|$9.00 to $23.50 using 2013 estimated EBITDA
+value_per_share|25.25|30.75|Centerview|premiums|T|-|-|of $25.25 to $30.75
+value_per_share|21.25|30.25|Centerview|precedents|T|-|-|of $21.25 to $30.25
+exit_multiple|6.25|7.25|Centerview|dcf|T|EBITDA|-|of 6.25x to 7.25x to the Company's estimated 2017 EBITDA
+discount_rate|7.5|8.5|Centerview|dcf|T|-|-|using discount rates ranging from 7.5% to 8.5%
+value_per_share|25.25|36.75|Centerview|dcf|T|-|-|$25.25 to $36.75 using the Base Case Projections
+value_per_share|18.25|29.00|Centerview|dcf|T|-|-|$18.25 to $29.00 using the Alternate Case Projections
+fee_opinion|3.0|3.0|Centerview|-|-|-|-|of which $3,000,000 was paid upon Centerview's rendering of its opinion

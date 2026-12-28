@@ -1,0 +1,4 @@
+discount_rate|10.5|12.5|MTS|dcf|T|-|-|MTS utilized discount rates ranging from 10.5% to 12.5%
+# doubt: the $250,000 opinion fee is separate, no total is stated
+fee_contingent|1.25|1.25|MTS|-|-|-|-|if the Acquisition is consummated, MTS will be entitled to receive a transaction fee of $1,250,000
+fee_opinion|0.25|0.25|MTS|-|-|-|-|a fee of $250,000 to MTS in cash for rendering its opinion

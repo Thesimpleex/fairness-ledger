@@ -438,5 +438,325 @@
   "era": "2023-2025",
   "dominant_advisor": "Jefferies",
   "split": "dev2"
+ },
+ {
+  "accession": "0001047469-13-003323",
+  "company": "AMERISTAR CASINOS INC",
+  "file_date": "2013-03-25",
+  "era": "2012-2014",
+  "dominant_advisor": "",
+  "split": "holdout2"
+ },
+ {
+  "accession": "0001047469-19-000519",
+  "company": "Owens Realty Mortgage, Inc.",
+  "file_date": "2019-02-15",
+  "era": "2018-2020",
+  "dominant_advisor": "",
+  "split": "holdout2"
+ },
+ {
+  "accession": "0001104659-22-130575",
+  "company": "Gesher I Acquisition Corp.",
+  "file_date": "2022-12-28",
+  "era": "2021-2022",
+  "dominant_advisor": "",
+  "split": "holdout2"
+ },
+ {
+  "accession": "0001104659-24-024147",
+  "company": "Kingswood Acquisition Corp.",
+  "file_date": "2024-02-15",
+  "era": "2023-2025",
+  "dominant_advisor": "",
+  "split": "holdout2"
+ },
+ {
+  "accession": "0001104659-25-019805",
+  "company": "VOXX International Corp",
+  "file_date": "2025-03-03",
+  "era": "2023-2025",
+  "dominant_advisor": "",
+  "split": "holdout2"
+ },
+ {
+  "accession": "0001140361-19-011648",
+  "company": "Liberty Expedia Holdings, Inc.",
+  "file_date": "2019-06-26",
+  "era": "2018-2020",
+  "dominant_advisor": "",
+  "split": "holdout2"
+ },
+ {
+  "accession": "0001140361-21-013529",
+  "company": "Harvest Capital Credit Corp",
+  "file_date": "2021-04-21",
+  "era": "2021-2022",
+  "dominant_advisor": "",
+  "split": "holdout2"
+ },
+ {
+  "accession": "0001140361-22-019617",
+  "company": "LHC Group, Inc",
+  "file_date": "2022-05-17",
+  "era": "2021-2022",
+  "dominant_advisor": "",
+  "split": "holdout2"
+ },
+ {
+  "accession": "0001140361-22-036824",
+  "company": "Fortress Transportation & Infrastructure Investors LLC",
+  "file_date": "2022-10-11",
+  "era": "2021-2022",
+  "dominant_advisor": "",
+  "split": "holdout2"
+ },
+ {
+  "accession": "0001140361-24-041168",
+  "company": "GSE SYSTEMS INC",
+  "file_date": "2024-09-16",
+  "era": "2023-2025",
+  "dominant_advisor": "",
+  "split": "holdout2"
+ },
+ {
+  "accession": "0001140361-25-015824",
+  "company": "RADIUS RECYCLING, INC.",
+  "file_date": "2025-04-28",
+  "era": "2023-2025",
+  "dominant_advisor": "",
+  "split": "holdout2"
+ },
+ {
+  "accession": "0001144204-13-002708",
+  "company": "Global Eagle Acquisition Corp.",
+  "file_date": "2013-01-17",
+  "era": "2012-2014",
+  "dominant_advisor": "",
+  "split": "holdout2"
+ },
+ {
+  "accession": "0001144204-13-027503",
+  "company": "FORTUNE INDUSTRIES, INC.",
+  "file_date": "2013-05-09",
+  "era": "2012-2014",
+  "dominant_advisor": "",
+  "split": "holdout2"
+ },
+ {
+  "accession": "0001144204-14-001326",
+  "company": "Yongye International, Inc.",
+  "file_date": "2014-01-09",
+  "era": "2012-2014",
+  "dominant_advisor": "",
+  "split": "holdout2"
+ },
+ {
+  "accession": "0001144204-15-045881",
+  "company": "Celsus Therapeutics Plc.",
+  "file_date": "2015-08-03",
+  "era": "2015-2017",
+  "dominant_advisor": "",
+  "split": "holdout2"
+ },
+ {
+  "accession": "0001144204-19-034005",
+  "company": "PARADISE INC",
+  "file_date": "2019-07-08",
+  "era": "2018-2020",
+  "dominant_advisor": "",
+  "split": "holdout2"
+ },
+ {
+  "accession": "0001193125-12-383132",
+  "company": "COMVERSE TECHNOLOGY INC/NY/",
+  "file_date": "2012-09-06",
+  "era": "2012-2014",
+  "dominant_advisor": "",
+  "split": "holdout2"
+ },
+ {
+  "accession": "0001193125-14-030663",
+  "company": "ST JOE CO",
+  "file_date": "2014-01-31",
+  "era": "2012-2014",
+  "dominant_advisor": "",
+  "split": "holdout2"
+ },
+ {
+  "accession": "0001193125-14-361759",
+  "company": "NEWTEK BUSINESS SERVICES, INC.",
+  "file_date": "2014-10-02",
+  "era": "2012-2014",
+  "dominant_advisor": "",
+  "split": "holdout2"
+ },
+ {
+  "accession": "0001193125-14-436400",
+  "company": "INTERVEST BANCSHARES CORP",
+  "file_date": "2014-12-08",
+  "era": "2012-2014",
+  "dominant_advisor": "",
+  "split": "holdout2"
+ },
+ {
+  "accession": "0001193125-15-358636",
+  "company": "SOLERA HOLDINGS, INC",
+  "file_date": "2015-10-30",
+  "era": "2015-2017",
+  "dominant_advisor": "",
+  "split": "holdout2"
+ },
+ {
+  "accession": "0001193125-16-515118",
+  "company": "HEARTLAND PAYMENT SYSTEMS INC",
+  "file_date": "2016-03-23",
+  "era": "2015-2017",
+  "dominant_advisor": "",
+  "split": "holdout2"
+ },
+ {
+  "accession": "0001193125-16-752346",
+  "company": "INTERSIL CORP/DE",
+  "file_date": "2016-10-31",
+  "era": "2015-2017",
+  "dominant_advisor": "",
+  "split": "holdout2"
+ },
+ {
+  "accession": "0001193125-17-263649",
+  "company": "SEVCON, INC.",
+  "file_date": "2017-08-21",
+  "era": "2015-2017",
+  "dominant_advisor": "",
+  "split": "holdout2"
+ },
+ {
+  "accession": "0001193125-17-304638",
+  "company": "Hawaiian Telcom Holdco, Inc.",
+  "file_date": "2017-10-05",
+  "era": "2015-2017",
+  "dominant_advisor": "",
+  "split": "holdout2"
+ },
+ {
+  "accession": "0001193125-18-249885",
+  "company": "RENT A CENTER INC DE",
+  "file_date": "2018-08-15",
+  "era": "2018-2020",
+  "dominant_advisor": "",
+  "split": "holdout2"
+ },
+ {
+  "accession": "0001193125-18-323836",
+  "company": "Spectra Energy Partners, LP",
+  "file_date": "2018-11-09",
+  "era": "2018-2020",
+  "dominant_advisor": "",
+  "split": "holdout2"
+ },
+ {
+  "accession": "0001193125-19-018615",
+  "company": "Western Gas Partners LP",
+  "file_date": "2019-01-28",
+  "era": "2018-2020",
+  "dominant_advisor": "",
+  "split": "holdout2"
+ },
+ {
+  "accession": "0001193125-20-310742",
+  "company": "Parsley Energy, Inc.",
+  "file_date": "2020-12-04",
+  "era": "2018-2020",
+  "dominant_advisor": "",
+  "split": "holdout2"
+ },
+ {
+  "accession": "0001193125-21-218669",
+  "company": "Cloudera, Inc.",
+  "file_date": "2021-07-19",
+  "era": "2021-2022",
+  "dominant_advisor": "",
+  "split": "holdout2"
+ },
+ {
+  "accession": "0001193125-22-027068",
+  "company": "SLR Senior Investment Corp.",
+  "file_date": "2022-02-03",
+  "era": "2021-2022",
+  "dominant_advisor": "",
+  "split": "holdout2"
+ },
+ {
+  "accession": "0001193125-22-215131",
+  "company": "TYME TECHNOLOGIES, INC.",
+  "file_date": "2022-08-09",
+  "era": "2021-2022",
+  "dominant_advisor": "",
+  "split": "holdout2"
+ },
+ {
+  "accession": "0001193125-22-304884",
+  "company": "Ouster, Inc.",
+  "file_date": "2022-12-14",
+  "era": "2021-2022",
+  "dominant_advisor": "",
+  "split": "holdout2"
+ },
+ {
+  "accession": "0001193125-23-166149",
+  "company": "East Resources Acquisition Co",
+  "file_date": "2023-06-14",
+  "era": "2023-2025",
+  "dominant_advisor": "",
+  "split": "holdout2"
+ },
+ {
+  "accession": "0001193125-23-220091",
+  "company": "IROBOT CORP",
+  "file_date": "2023-08-24",
+  "era": "2023-2025",
+  "dominant_advisor": "",
+  "split": "holdout2"
+ },
+ {
+  "accession": "0001193125-25-251559",
+  "company": "PIXELWORKS, INC",
+  "file_date": "2025-10-27",
+  "era": "2023-2025",
+  "dominant_advisor": "",
+  "split": "holdout2"
+ },
+ {
+  "accession": "0001213900-17-007580",
+  "company": "Pacific Special Acquisition Corp.",
+  "file_date": "2017-07-14",
+  "era": "2015-2017",
+  "dominant_advisor": "",
+  "split": "holdout2"
+ },
+ {
+  "accession": "0001213900-19-007724",
+  "company": "One Madison Corp",
+  "file_date": "2019-05-03",
+  "era": "2018-2020",
+  "dominant_advisor": "",
+  "split": "holdout2"
+ },
+ {
+  "accession": "0001354488-15-004205",
+  "company": "Swisher Hygiene Inc.",
+  "file_date": "2015-09-03",
+  "era": "2015-2017",
+  "dominant_advisor": "",
+  "split": "holdout2"
+ },
+ {
+  "accession": "0001493152-24-001777",
+  "company": "GAN Ltd",
+  "file_date": "2024-01-09",
+  "era": "2023-2025",
+  "dominant_advisor": "",
+  "split": "holdout2"
  }
 ]

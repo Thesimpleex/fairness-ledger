@@ -1,0 +1,7 @@
+# doubt: DCF by the SPAC's management in the background section, not by a bank
+discount_rate|15|30|-|dcf|T|-|-|discount rates of between 15 – 30%
+discount_rate|30|40|Houlihan Lokey|dcf|T|-|-|a range of discount rates of 30.0% to 40.0%
+exit_multiple|6|8|Houlihan Lokey|dcf|T|revenue|-|terminal value multiples of 6.0x to 8.0x
+fee_total|0.5|0.5|Houlihan Lokey|-|-|-|-|an aggregate fee of $500,000 for its services
+# doubt: the second $250,000 was also earned on delivery and is payable at closing, another combination or liquidation; not labelled as contingent
+fee_opinion|0.25|0.25|Houlihan Lokey|-|-|-|-|$250,000 was earned by Houlihan Lokey and payable upon the delivery of its opinion

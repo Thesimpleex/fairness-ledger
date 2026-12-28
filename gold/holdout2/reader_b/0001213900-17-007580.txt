@@ -1,0 +1,4 @@
+# doubt: fee of the SPAC's IPO underwriter for services in the business combination, no opinion
+fee_total|1.75|1.75|EarlyBirdCapital|-|-|-|-|approximately $1.75 million payable to EarlyBirdCapital for advisory services
+# doubt: same fee, payable upon consummation
+fee_contingent|1.75|1.75|EarlyBirdCapital|-|-|-|-|upon the consummation of such combination in an amount equal to $1,750,000

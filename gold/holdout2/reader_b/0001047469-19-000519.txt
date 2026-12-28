@@ -1,0 +1,41 @@
+value_per_share|18.38|22.60|KBW|precedents|T|-|-|$18.38 to $22.60
+value_per_share|20.64|25.38|KBW|precedents|T|-|-|$20.64 to $25.38
+value_per_share|20.69|24.80|KBW|precedents|T|-|-|$20.69 to $24.80
+value_per_share|22.35|28.52|KBW|comps|T|-|-|$22.35 to $28.52
+value_per_share|22.35|30.74|KBW|comps|T|-|-|$22.35 to $30.74
+discount_rate|11.0|15.0|KBW|ddm|T|-|-|discount rates ranging from 11.0% to 15.0%
+exit_multiple|98.0|125.0|KBW|ddm|T|book value|-|a terminal multiple range of 98.0% to 125.0% to ORM's estimated book value per share
+value_per_share|20.47|28.07|KBW|ddm|T|-|-|approximately $20.47 to $28.07 per share
+# terminal dividend yield range of 7.50% to 9.00% is not a multiple and is not labelled
+value_per_share|17.97|23.30|KBW|ddm|T|-|-|approximately $17.97 to $23.30 per share
+discount_rate|8.0|12.0|KBW|ddm|A|-|-|discount rates ranging from 8.0% to 12.0%
+exit_multiple|98.0|125.0|KBW|ddm|A|book value|-|a terminal multiple range of 98.0% to 125.0% to Ready Capital's estimated book value per share
+value_per_share|17.65|23.84|KBW|ddm|A|-|-|approximately $17.65 to $23.84 per share
+value_per_share|18.70|24.31|KBW|ddm|A|-|-|approximately $18.70 to $24.31 per share
+fee_total|2.5|2.5|KBW|-|-|-|-|a cash fee equal to $2,500,000
+fee_opinion|0.5|0.5|KBW|-|-|-|-|$500,000 of which became payable concurrently with the rendering of KBW's opinion
+value_per_share|18.97|22.32|Barclays|comps|T|-|-|$18.97 - 22.32
+value_per_share|19.16|22.54|Barclays|comps|T|-|-|$19.16 - 22.54
+value_per_share|11.90|14.28|Barclays|comps|T|-|-|$11.90 - 14.28
+value_per_share|11.00|13.20|Barclays|comps|T|-|-|$11.00 - 13.20
+value_per_share|8.00|10.00|Barclays|comps|T|-|-|$8.00 - 10.00
+value_per_share|15.31|17.86|Barclays|comps|A|-|-|$15.31 - 17.86
+value_per_share|15.43|18.00|Barclays|comps|A|-|-|$15.43 - 18.00
+value_per_share|17.50|21.00|Barclays|comps|A|-|-|$17.50 - 21.00
+value_per_share|17.70|21.24|Barclays|comps|A|-|-|$17.70 - 21.24
+value_per_share|16.00|20.00|Barclays|comps|A|-|-|$16.00 - 20.00
+discount_rate|8.0|10.0|Barclays|ddm|T|-|-|a selected discount range of 8.0% to 10.0%
+exit_multiple|0.75|0.94|Barclays|ddm|T|book value|-|the value range of 0.75x to 0.94x to quarter-11 book value
+value_per_share|18.08|22.83|Barclays|ddm|T|-|-|ORM Common Stock of $18.08 to $22.83
+discount_rate|9.0|11.0|Barclays|ddm|T|-|-|resulting in a selected range of 9.0% to 11.0%. Barclays then applied those discount rates to the projected quarterly dividends for ORM
+value_per_share|17.62|22.22|Barclays|ddm|T|-|-|ORM Common Stock of $17.62 to $22.22
+discount_rate|8.0|10.0|Barclays|ddm|A|-|-|resulting in a selected range of 8.0% to 10.0%
+exit_multiple|0.90|1.05|Barclays|ddm|A|book value|-|the value range of 0.90x to 1.05x to quarter-11 book value
+value_per_share|14.86|17.55|Barclays|ddm|A|-|-|Ready Capital Common Stock of $14.86 to $17.55
+discount_rate|9.0|11.0|Barclays|ddm|A|-|-|resulting in a selected range of 9.0% to 11.0%. Barclays then applied those discount rates to the Ready Capital Projections
+value_per_share|14.49|17.10|Barclays|ddm|A|-|-|Ready Capital Common Stock of $14.49 to $17.10
+value_per_share|19.16|23.67|Barclays|precedents|T|-|-|$19.16 – $23.67
+value_per_share|19.45|20.85|Barclays|precedents|T|-|-|$19.45 – $20.85
+fee_opinion|0.5|0.5|Barclays|-|-|-|-|ORM paid Barclays $0.5 million upon the delivery of Barclays' opinion
+# doubt: estimated range payable on completion, the opinion fee is credited against it
+fee_contingent|2|3|Barclays|-|-|-|-|Compensation estimated to be in the range of $2-3 million

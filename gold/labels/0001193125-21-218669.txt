@@ -1,0 +1,24 @@
+offer_price|16.00|16.00|-|-|-|-|-|you will be entitled to receive $16.00 in cash, without interest#1
+value_per_share|12.36|19.29|Morgan Stanley|comps|T|-|-|12.36 – 19.29
+value_per_share|12.65|19.76|Morgan Stanley|comps|T|-|-|12.65 – 19.76
+value_per_share|11.94|19.56|Morgan Stanley|comps|T|-|-|11.94 – 19.56
+value_per_share|12.35|20.26|Morgan Stanley|comps|T|-|-|12.35 – 20.26
+discount_rate|8.6|8.6|Morgan Stanley|pvfp|T|-|2021-05-28|May 28, 2021, at a discount rate of 8.6 percent
+# multiple of revenue: table "Based on Calendar Year 2023 Estimated Revenue" (its column head "EV / LFCF" contradicts the text); same range in both rows, once per table (ruling 16; against both readers)
+exit_multiple|4.0|6.5|Morgan Stanley|pvfp|T|revenue|-|4.0x – 6.5x | | 11.85 – 18.26
+value_per_share|11.85|18.26|Morgan Stanley|pvfp|T|-|-|11.85 – 18.26
+value_per_share|12.78|19.71|Morgan Stanley|pvfp|T|-|-|12.78 – 19.71
+# same range in both rows, once per table (ruling 16; against both readers)
+exit_multiple|15.0|35.0|Morgan Stanley|pvfp|T|FCF|-|15.0x – 35.0x | | 7.88 – 18.34
+value_per_share|7.88|18.34|Morgan Stanley|pvfp|T|-|-|7.88 – 18.34
+value_per_share|8.54|19.87|Morgan Stanley|pvfp|T|-|-|8.54 – 19.87
+discount_rate|7.1|8.9|Morgan Stanley|dcf|T|-|2021-05-28|discount rate ranging from 7.1 percent to 8.9 percent
+terminal_growth|2.5|3.5|Morgan Stanley|dcf|T|-|-|perpetuity growth rates of 2.5% to 3.5%
+value_per_share|10.68|18.68|Morgan Stanley|dcf|T|-|-|10.68 – 18.68
+value_per_share|12.57|22.34|Morgan Stanley|dcf|T|-|-|12.57 – 22.34
+value_per_share|12.36|20.68|Morgan Stanley|precedents|T|-|-|12.36 – 20.68
+value_per_share|15.43|18.00|Morgan Stanley|premiums|T|-|-|15.43 – 18.00
+value_per_share|14.81|17.28|Morgan Stanley|premiums|T|-|-|14.81 – 17.28
+discount_rate|8.6|8.6|Morgan Stanley|other|T|-|-|by one year at a rate of 8.6 percent
+fee_total|58|58|Morgan Stanley|-|-|-|-|a fee of approximately $58 million for its services
+fee_opinion|2.5|2.5|Morgan Stanley|-|-|-|-|$2.5 million of which has been paid following delivery

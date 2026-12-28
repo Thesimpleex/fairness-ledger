@@ -1,0 +1,16 @@
+value_per_share|5.55|6.95|KBW|comps|T|-|-|$5.55 to $6.95
+value_per_share|4.92|6.00|KBW|comps|T|-|-|$4.92 to $6.00
+value_per_share|6.28|10.17|KBW|precedents|T|-|-|$6.28 to $10.17
+value_per_share|2.94|5.73|KBW|precedents|T|-|-|$2.94 to $5.73
+value_per_share|5.67|7.68|KBW|premiums|T|-|-|$5.67 to $7.68
+value_per_share|2.84|4.03|KBW|premiums|T|-|-|$2.84 to $4.03
+discount_rate|14.0|17.0|KBW|dcf|T|-|-|KBW assumed discount rates ranging from 14.0% to 17.0%
+exit_multiple|0.6|1.0|KBW|dcf|T|NAV|-|KBW applied a range of 0.6x to 1.0x to HCAP's estimated NAV per share
+value_per_share|4.63|8.07|KBW|dcf|T|-|-|approximately $4.63 to $8.07 per share
+discount_rate|10.0|13.0|KBW|ddm|A|-|-|KBW assumed discount rates ranging from 10.0% to 13.0%
+exit_multiple|0.6|1.0|KBW|ddm|A|NAV|-|a terminal multiple range of 0.6x to 1.0x to PTMN's estimated NAV
+value_per_share|1.96|2.95|KBW|ddm|A|-|-|approximately $1.96 to $2.95 per share
+value_per_share|2.42|3.48|KBW|ddm|A|-|-|approximately $2.42 to $3.48 per share
+fee_total|0.9|0.9|KBW|-|-|-|-|KBW a cash fee equal to $900,000
+fee_opinion|0.3|0.3|KBW|-|-|-|-|$300,000 of which became payable to KBW with the rendering
+fee_contingent|0.25|0.25|JMP Securities|-|-|-|-|will be required under the JMP Securities Agreement to pay JMP Securities an additional $250,000#1

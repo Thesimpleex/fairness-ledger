@@ -1,0 +1,4 @@
+# doubt: subject; Volution is the company acquired (reverse merger), the filer Celsus is the legal acquirer
+discount_rate|10.5|12.5|MTS Health Partners|dcf|T|-|-|MTS utilized discount rates ranging from 10.5% to 12.5%
+fee_contingent|1.25|1.25|MTS Health Partners|-|-|-|-|entitled to receive a transaction fee of $1,250,000
+fee_opinion|0.25|0.25|MTS Health Partners|-|-|-|-|fee of $250,000 to MTS in cash for rendering its opinion

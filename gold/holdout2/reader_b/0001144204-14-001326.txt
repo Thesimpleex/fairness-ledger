@@ -1,0 +1,14 @@
+offer_price|6.69|6.69|-|-|-|-|-|you will be entitled to receive US$6.69 in cash, without interest
+value_per_share|6.26|9.51|Houlihan Lokey|comps|T|-|-|$6.26 – $9.51 (based on LTM revenue)
+value_per_share|5.67|9.12|Houlihan Lokey|comps|T|-|-|$5.67 – $9.12 (based on estimated 2013 revenue)
+value_per_share|6.27|10.60|Houlihan Lokey|comps|T|-|-|$6.27 – $10.60 (based on estimated 2014 revenue)
+value_per_share|2.36|4.73|Houlihan Lokey|comps|T|-|-|$2.36 – $4.73 (based on LTM adjusted EBITDA)
+value_per_share|4.50|7.94|Houlihan Lokey|comps|T|-|-|$4.50 – $7.94 (based on estimated 2013 adjusted EBITDA)
+value_per_share|5.00|7.76|Houlihan Lokey|comps|T|-|-|$5.00 – $7.76 (based on estimated 2014 adjusted EBITDA)
+value_per_share|5.18|11.67|Houlihan Lokey|precedents|T|-|-|$5.18 – $11.67 (based on estimated LTM revenue)
+exit_multiple|9.0|12.0|Houlihan Lokey|dcf|T|EBITDA|-|terminal value adjusted EBITDA multiples of 9.0x to 12.0x
+discount_rate|13.0|15.0|Houlihan Lokey|dcf|T|-|-|discount rates ranging from 13.0% to 15.0%
+value_per_share|4.11|6.74|Houlihan Lokey|dcf|T|-|-|$4.11 – $6.74
+fee_opinion|0.35|0.35|Houlihan Lokey|-|-|-|-|a fixed fee of US$350,000 is payable to Houlihan Lokey upon delivery of its opinion
+# doubt: payable upon stockholders' approval, not upon closing
+fee_contingent|0.1|0.1|Houlihan Lokey|-|-|-|-|a fixed fee of US$100,000 is payable to Houlihan Lokey upon stockholders' approval

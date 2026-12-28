@@ -1,0 +1,2 @@
+# doubt: SPAC without fairness opinion; only the financial advisory fee labelled. The $2.9 million aggregate seems to include part of the deferred underwriting commission and is not labelled
+fee_contingent|2.55|2.55|Oppenheimer|-|-|-|-|KWAC will pay Oppenheimer a fee of $2.55 million#1

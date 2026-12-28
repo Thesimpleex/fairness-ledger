@@ -1,0 +1,5 @@
+discount_rate|13.5|14.5|Cassel Salpeter|dcf|T|-|-|applied discount rates ranging from 14.5% to 13.5%
+terminal_growth|2.25|2.75|Cassel Salpeter|dcf|T|-|-|perpetual growth rates ranging from 2.25% to 2.75%
+discount_rate|14.0|14.0|Cassel Salpeter|precedents|T|-|-|to present value at a discount rate of 14.00%
+fee_total|0.1|0.1|Cassel Salpeter|-|-|-|-|Cassel Salpeter received a fee of $100,000 for rendering its opinion
+fee_opinion|0.1|0.1|Cassel Salpeter|-|-|-|-|Cassel Salpeter received a fee of $100,000 for rendering its opinion

@@ -1,0 +1,23 @@
+discount_rate|9.0|11.0|Lazard|ddm|T|-|-|analysis for WES on an assumed equity discount rate ranging from 9.0% to 11.0%
+exit_multiple|8.25|10.25|Lazard|ddm|T|distributable cash flow|-|terminal multiples ranging from 8.25x to 10.25x
+value_per_share|42.50|52.50|Lazard|ddm|T|-|-|per unit equity values for WES common units was $42.50 to $52.50
+value_per_share|38.00|47.00|Lazard|comps|T|-|-|$ | 38.00 – $47.00
+value_per_share|37.00|46.75|Lazard|comps|T|-|-|$ | 37.00 – $46.75
+value_per_share|34.75|44.50|Lazard|comps|T|-|-|$ | 34.75 – $44.50
+value_per_share|35.25|46.25|Lazard|comps|T|-|-|$ | 35.25 – $46.25
+value_per_share|36.25|46.25|Lazard|comps|T|-|-|per unit equity values for WES common units was $36.25 to $46.25
+value_per_share|46.50|54.75|Lazard|precedents|T|-|-|per unit equity values for WES common units was $46.50 to $54.75
+discount_rate|9.0|11.0|Lazard|ddm|A|-|-|analysis for WGP on an assumed equity discount rate ranging from 9.0% to 11.0%
+exit_multiple|10.00|12.00|Lazard|ddm|A|distributable cash flow|-|terminal multiples ranging from 10.00x to 12.00x
+value_per_share|32.25|39.25|Lazard|ddm|A|-|-|per unit equity values for WGP common units was $32.25 to $39.25
+value_per_share|25.75|30.75|Lazard|comps|A|-|-|$ | 25.75 – $30.75
+value_per_share|26.75|32.75|Lazard|comps|A|-|-|$ | 26.75 – $32.75
+value_per_share|26.25|31.75|Lazard|comps|A|-|-|per unit equity values for WGP common units was $26.25 to $31.75
+# doubt: subject of the Dropdown Assets (assets WES buys) is neither target, acquirer nor combined company
+discount_rate|7.5|10.0|Lazard|dcf|U|-|-|weighted average cost of capital rates ranging from 7.5% to 10.0%
+# doubt: subject of the Dropdown Assets
+exit_multiple|8.50|10.25|Lazard|dcf|U|EBITDA|-|terminal multiples ranging from 8.50x to 10.25x to the terminal Adjusted EBITDA
+value_per_share|27.25|33.50|Lazard|comps|P|-|-|$ | 27.25 – $33.50
+value_per_share|32.50|40.25|Lazard|ddm|P|-|-|$ | 32.50 – $40.25
+fee_total|3.0|3.0|Lazard|-|-|-|-|an aggregate fee for such services of $3.0 million
+fee_opinion|3.0|3.0|Lazard|-|-|-|-|an aggregate fee for such services of $3.0 million, which became fully payable upon the rendering

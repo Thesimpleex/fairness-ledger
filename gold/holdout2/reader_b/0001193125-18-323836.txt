@@ -1,0 +1,18 @@
+value_per_share|34.73|41.68|Jefferies|comps|A|-|-|$34.73 – $41.68
+value_per_share|34.85|41.18|Jefferies|comps|A|-|-|$34.85 – $41.18
+value_per_share|35.12|41.50|Jefferies|comps|A|-|-|$35.12 – $41.50
+value_per_share|32.59|38.19|Jefferies|comps|A|-|-|$32.59 – $38.19
+value_per_share|31.63|37.39|Jefferies|comps|A|-|-|$31.63 – $37.39
+value_per_share|35.35|40.07|Jefferies|comps|T|-|-|$35.35 – $40.07
+value_per_share|35.05|39.43|Jefferies|comps|T|-|-|$35.05 – $39.43
+value_per_share|34.76|39.29|Jefferies|comps|T|-|-|$34.76 – $39.29
+value_per_share|37.45|42.43|Jefferies|comps|T|-|-|$37.45 – $42.43
+# terminal yield ranges (5.5% to 6.5% Enbridge, 8.0% to 9.0% SEP) are not multiples and are not labelled
+discount_rate|8.6|9.6|Jefferies|dcf|A|-|-|discount date range of 8.6% to 9.6%, in the case of Enbridge
+discount_rate|10.4|11.4|Jefferies|dcf|T|-|-|10.4% to 11.4%, in the case of SEP
+value_per_share|42.53|49.42|Jefferies|dcf|A|-|-|US$42.53 to US$49.42
+value_per_share|42.32|49.15|Jefferies|dcf|A|-|-|US$42.32 to US$49.15
+value_per_share|34.78|38.76|Jefferies|dcf|T|-|-|US$34.78 to US$38.76
+value_per_share|39.35|44.63|Jefferies|premiums|T|-|-|US$39.35 to US$44.63
+fee_total|3.0|3.0|Jefferies|-|-|-|-|SEP has agreed to pay Jefferies a fee of US$3.0 million
+fee_opinion|2.0|2.0|Jefferies|-|-|-|-|US$2.0 million of which was payable upon delivery of Jefferies' opinion

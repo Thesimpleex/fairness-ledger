@@ -1,0 +1,25 @@
+offer_price|170|170|-|-|-|-|-|our stockholders will have the right to receive $170.00 in cash
+value_per_share|130.25|166.50|SVB Securities|comps|T|-|-|approximately $130.25 to $166.50 per Share
+value_per_share|137.25|163.50|SVB Securities|comps|T|-|-|approximately $137.25 to $163.50 per Share
+value_per_share|144.75|179.75|SVB Securities|comps|T|-|-|approximately $144.75 to $179.75 per Share
+value_per_share|153.25|177.00|SVB Securities|comps|T|-|-|approximately $153.25 to $177.00 per Share
+value_per_share|83.50|109.25|SVB Securities|precedents|T|-|-|approximately $83.50 to $109.25
+terminal_growth|2.5|3.5|SVB Securities|dcf|T|-|-|perpetuity growth rates of 2.5% to 3.5%
+discount_rate|8.5|9.5|SVB Securities|dcf|T|-|2021-12-31|discount rates of 8.5% to 9.5%
+value_per_share|102.50|149.00|SVB Securities|dcf|T|-|-|approximately $102.50 to $149.00 per Share
+value_per_share|114.75|176.75|SVB Securities|dcf|T|-|-|approximately $114.75 to $176.75 per Share
+value_per_share|168.75|246.75|SVB Securities|premiums|T|-|-|approximately $168.75 to $246.75 per Share
+value_per_share|150.75|177.50|SVB Securities|premiums|T|-|-|approximately $150.75 to $177.50 per Share
+fee_total|20|20|SVB Securities|-|-|-|-|agreed to pay SVB Securities an aggregate fee of $20 million
+fee_opinion|2|2|SVB Securities|-|-|-|-|$2 million of which became payable upon the rendering of the opinion
+value_per_share|145.26|163.97|Jefferies|comps|T|-|-|$145.26 - $163.97
+value_per_share|144.98|167.40|Jefferies|comps|T|-|-|$144.98 - $167.40
+value_per_share|148.13|170.92|Jefferies|comps|T|-|-|$148.13 - $170.92
+value_per_share|160.06|181.40|Jefferies|comps|T|-|-|$160.06 - $181.40
+value_per_share|104.91|113.45|Jefferies|precedents|T|-|-|$104.91 – $113.45
+terminal_growth|4.5|5.5|Jefferies|dcf|T|-|-|perpetuity growth rates of 4.5% to 5.5%
+discount_rate|10.6|11.6|Jefferies|dcf|T|-|2022-03-31|discount rates of 10.6% to 11.6%
+value_per_share|100.34|152.85|Jefferies|dcf|T|-|-|$100.34 – $152.85
+value_per_share|178.49|204.69|Jefferies|premiums|T|-|-|$178.49 to $204.69 per share
+fee_total|20|20|Jefferies|-|-|-|-|in connection with the proposed Merger an aggregate fee of $20 million
+fee_contingent|18|18|Jefferies|-|-|-|-|$18 million is payable contingent upon consummation of the Merger

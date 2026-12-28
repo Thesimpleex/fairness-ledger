@@ -1,0 +1,9 @@
+# doubt: only holders of fewer than 501 shares are cashed out; larger holders keep their shares
+offer_price|0.61|0.61|-|-|-|-|-|The Merger Consideration of $0.61 per Share represents a 33% premium
+# doubt: sale at the end of the forecast period, with and without the transaction
+exit_multiple|3.5|5.0|Kraft Analytics|dcf|T|EBITDA|-|multiple range of 3.5 to 5.0 times trailing twelve month EBITDA
+discount_rate|15.0|15.0|Kraft Analytics|dcf|T|-|2011-12-31|discounted to December 31, 2011 using a cost of equity of 15.0%
+# doubt: initial fee of the opinion engagement, further fees as incurred
+fee_opinion|0.015|0.015|Kraft Analytics|-|-|-|-|Kraft was to be paid an initial fee of $15,000
+# doubt: fee for a valuation of the preferred stock, not for a fairness opinion
+fee_total|0.014815|0.014815|Rodefer Moss|-|-|-|-|Rodefer Moss was paid $14,815 to prepare the valuation

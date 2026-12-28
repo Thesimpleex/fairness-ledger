@@ -1,0 +1,4 @@
+offer_price|7.50|7.50|-|-|-|-|-|Per Share Merger Consideration means $7.50 per share of Company Common Stock in cash
+value_per_share|4.29|8.18|Solomon Partners|sotp|T|-|-|$4.29 to $6.23 to $8.18
+fee_opinion|2.0|2.0|Solomon Partners|-|-|-|-|$2.0 million, which was payable upon the delivery by Solomon Partners of its opinion
+fee_contingent|2.4|2.4|Solomon Partners|-|-|-|-|approximately $2.4 million, which is contingent upon the closing of the Merger

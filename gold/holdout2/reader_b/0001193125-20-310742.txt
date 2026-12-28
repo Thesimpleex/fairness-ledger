@@ -1,0 +1,85 @@
+discount_rate|7.5|8.5|Goldman Sachs|dcf|T|-|2020-09-30|discount rates ranging from 7.5% to 8.5%#1
+terminal_growth|-0.5|0.5|Goldman Sachs|dcf|T|-|-|perpetuity growth rates ranging from (0.5)% to 0.5%#1
+implied_multiple|6.2|8|Goldman Sachs|dcf|T|EBITDA|-|ranging from 6.2x to 8.0x
+value_per_share|13.88|19.29|Goldman Sachs|dcf|T|-|-|$13.88 to $19.29
+# doubt: target with the acquirer's expected synergies, labelled T
+discount_rate|7.5|8.5|Goldman Sachs|dcf|T|-|2020-09-30|discount rates ranging from 7.5% to 8.5%#2
+terminal_growth|-0.5|0.5|Goldman Sachs|dcf|T|-|-|perpetuity growth rates ranging from (0.5)% to 0.5%#2
+implied_multiple|6.4|8.4|Goldman Sachs|dcf|T|EBITDA|-|ranging from 6.4x to 8.4x
+# doubt: target with the acquirer's expected synergies, labelled T
+value_per_share|16.08|22.01|Goldman Sachs|dcf|T|-|-|$16.08 to $22.01
+value_per_share|10.15|13.91|Goldman Sachs|premiums|T|-|-|$10.15 to $13.91
+discount_rate|6.5|7.5|Goldman Sachs|dcf|A|-|2020-09-30|discount rates ranging from 6.5% to 7.5%#1
+terminal_growth|1.25|2.25|Goldman Sachs|dcf|A|-|-|perpetuity growth rates ranging from 1.25% to 2.25%
+implied_multiple|5.8|8.7|Goldman Sachs|dcf|A|EBITDA|-|ranging from 5.8x to 8.7x
+value_per_share|98.8|150.22|Goldman Sachs|dcf|A|-|-|$98.80 to $150.22
+discount_rate|6.5|7.5|Goldman Sachs|dcf|P|-|2020-09-30|discount rates ranging from 6.5% to 7.5%#2
+terminal_growth|0.5|1.5|Goldman Sachs|dcf|P|-|-|perpetuity growth rates ranging from 0.5% to 1.5%
+implied_multiple|6.1|8.6|Goldman Sachs|dcf|P|EBITDA|-|ranging from 6.1x to 8.6x
+value_per_share|109|159.18|Goldman Sachs|dcf|P|-|-|$109.00 to $159.18
+# doubt: plus a further $1 million at Pioneer's sole discretion; the whole fee is contingent, so labelled as total and as contingent
+fee_total|17|17|Goldman Sachs|-|-|-|-|provides for a transaction fee of $17 million
+fee_contingent|17|17|Goldman Sachs|-|-|-|-|transaction fee of $17 million plus an additional fee of $1 million
+value_per_share|6.71|9.95|Morgan Stanley|comps|T|-|-|$ | 6.71 – $9.95
+value_per_share|6.08|11.28|Morgan Stanley|comps|T|-|-|$ | 6.08 – $11.28
+value_per_share|8.44|11.91|Morgan Stanley|comps|T|-|-|$ | 8.44 – $11.91
+value_per_share|8.84|12.89|Morgan Stanley|comps|T|-|-|$ | 8.84 – $12.89
+value_per_share|8.28|15.29|Morgan Stanley|comps|T|-|-|$ | 8.28 – 15.29
+value_per_share|5.7|10.09|Morgan Stanley|comps|T|-|-|$ | 5.70 – 10.09
+value_per_share|63.61|81.16|Morgan Stanley|comps|A|-|-|$ | 63.61 – $81.16
+value_per_share|59.67|87.62|Morgan Stanley|comps|A|-|-|$ | 59.67 – $87.62
+value_per_share|48.21|68.04|Morgan Stanley|comps|A|-|-|$ | 48.21 – $68.04
+value_per_share|49.92|72.82|Morgan Stanley|comps|A|-|-|$ | 49.92 – $72.82
+value_per_share|48.42|75.83|Morgan Stanley|comps|A|-|-|$ | 48.42 – $75.83
+value_per_share|54.55|77.15|Morgan Stanley|comps|A|-|-|$ | 54.55 – $77.15
+value_per_share|5.7|14.49|Morgan Stanley|precedents|T|-|-|$ | 5.70 – $14.49
+value_per_share|8.28|14.6|Morgan Stanley|precedents|T|-|-|$ | 8.28 – $14.60
+value_per_share|8.44|14.06|Morgan Stanley|precedents|T|-|-|$ | 8.44 – $14.06
+value_per_share|54.55|99.76|Morgan Stanley|precedents|A|-|-|$ | 54.55 – $99.76
+value_per_share|72.15|106.32|Morgan Stanley|precedents|A|-|-|$ | 72.15 – $106.32
+value_per_share|48.21|80.35|Morgan Stanley|precedents|A|-|-|$ | 48.21 – $80.35
+exit_multiple|4.5|6.5|Morgan Stanley|dcf|A|EBITDA|-|exit multiple range of 4.5x to 6.5x
+discount_rate|7.2|8.8|Morgan Stanley|dcf|A|-|2020-12-31|discount rates of 7.2% to 8.8%
+value_per_share|82.05|120.5|Morgan Stanley|dcf|A|-|-|$82.05 to $120.50
+exit_multiple|4|6|Morgan Stanley|dcf|T|EBITDA|-|exit multiple range of 4.0x to 6.0x
+discount_rate|7.9|9.3|Morgan Stanley|dcf|T|-|2020-12-31|discount rates of 7.9% to 9.3%
+value_per_share|8.35|13.94|Morgan Stanley|dcf|T|-|-|$8.35 to $13.94
+# doubt: cost of equity used to discount analyst price targets for one year; the discounted targets themselves are not labelled
+discount_rate|10.4|10.4|Morgan Stanley|other|T|-|-|an illustrative discount rate of 10.4%
+# doubt: cost of equity used to discount analyst price targets for one year; the discounted targets themselves are not labelled
+discount_rate|9|9|Morgan Stanley|other|A|-|-|an illustrative discount rate of 9.0%
+value_per_share|11.62|13.13|Morgan Stanley|premiums|T|-|-|$11.62 per share to $13.13 per share
+fee_total|17|17|Morgan Stanley|-|-|-|-|a fee for its services of $17 million
+fee_opinion|2|2|Morgan Stanley|-|-|-|-|$2 million was payable upon the rendering of Morgan Stanley's fairness opinion
+value_per_share|8.42|10.82|Credit Suisse|comps|T|-|-|$8.42 to $10.82
+value_per_share|69.45|84.5|Credit Suisse|comps|A|-|-|$69.45 to $84.50
+exit_multiple|4.75|5.75|Credit Suisse|dcf|T|EBITDAX|-|terminal multiples of 4.75x—5.75x
+discount_rate|9.5|11.5|Credit Suisse|dcf|T|-|-|discount rates ranging from 9.5% to 11.5%#1
+value_per_share|8.91|12.23|Credit Suisse|dcf|T|-|-|$8.91 to $12.23
+value_per_share|8.8|12.09|Credit Suisse|dcf|T|-|-|$8.80 and $12.09
+exit_multiple|5.5|6.5|Credit Suisse|dcf|A|EBITDAX|-|terminal multiples of 5.5x—6.5x
+discount_rate|9|11|Credit Suisse|dcf|A|-|-|discount rates ranging from 9.0% to 11.0%#1
+value_per_share|90.65|113.14|Credit Suisse|dcf|A|-|-|$90.65 to $113.14
+discount_rate|9.5|11.5|Credit Suisse|nav|T|-|-|discount rates ranging from 9.5% to 11.5%#2
+value_per_share|6.62|9.05|Credit Suisse|nav|T|-|-|$6.62 to $9.05
+value_per_share|8.97|11.98|Credit Suisse|nav|T|-|-|$8.97 to $11.98
+discount_rate|9|11|Credit Suisse|nav|A|-|-|discount rates ranging from 9.0% to 11.0%#2
+value_per_share|66.04|81.62|Credit Suisse|nav|A|-|-|$66.04 to $81.62
+value_per_share|78.77|97.59|Credit Suisse|nav|A|-|-|$78.77 to $97.59
+value_per_share|7.22|10.82|Credit Suisse|precedents|T|-|-|$7.22 to $10.82
+fee_total|24|24|Credit Suisse|-|-|-|-|to be approximately $24 million
+fee_opinion|3|3|Credit Suisse|-|-|-|-|$3 million became payable to Credit Suisse upon the rendering of its opinion
+exit_multiple|4.75|5.75|Wells Fargo|dcf|T|EBITDAX|-|terminal EBITDAX multiples of 4.75x to 5.75x
+discount_rate|7.75|9.25|Wells Fargo|dcf|T|-|-|discount rates ranging from 7.75% to 9.25%
+value_per_share|9.88|13.18|Wells Fargo|dcf|T|-|-|$ | 9.88 | | | $ | 13.18
+exit_multiple|5.5|6.5|Wells Fargo|dcf|A|EBITDAX|-|terminal EBITDAX multiples of 5.50x to 6.50x
+discount_rate|7.25|8.75|Wells Fargo|dcf|A|-|-|discount rates ranging from 7.25% to 8.75%
+value_per_share|103.63|127.52|Wells Fargo|dcf|A|-|-|$ | 103.63 | | | $ | 127.52
+value_per_share|6.98|10.04|Wells Fargo|comps|T|-|-|$ | 6.98 | | | $ | 10.04
+value_per_share|9.43|12.13|Wells Fargo|comps|T|-|-|$ | 9.43 | | | $ | 12.13
+value_per_share|8.45|11.64|Wells Fargo|comps|T|-|-|$ | 8.45 | | | $ | 11.64
+value_per_share|74.39|91.03|Wells Fargo|comps|A|-|-|$ | 74.39 | | | $ | 91.03
+value_per_share|73.17|89.43|Wells Fargo|comps|A|-|-|$ | 73.17 | | | $ | 89.43
+value_per_share|81.1|90.46|Wells Fargo|comps|A|-|-|$ | 81.10 | | | $ | 90.46
+fee_total|13|13|Wells Fargo|-|-|-|-|an aggregate fee currently estimated to be approximately $13 million
+fee_opinion|3|3|Wells Fargo|-|-|-|-|$3 million of which became payable to Wells Fargo Securities at the time

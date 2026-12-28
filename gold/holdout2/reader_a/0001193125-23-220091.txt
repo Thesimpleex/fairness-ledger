@@ -1,0 +1,7 @@
+offer_price|51.75|51.75|-|-|-|-|-|you will be entitled to receive $51.75 in cash, without interest thereon
+discount_rate|12.5|16.0|Qatalyst|dcf|T|-|-|using a range of discount rates of 12.5% to 16.0%
+exit_multiple|7.0|13.0|Qatalyst|dcf|T|EBITDA|-|next-twelve-months estimated EBITDA of 7.0x to 13.0x
+value_per_share|23.25|45.66|Qatalyst|dcf|T|-|-|of approximately $23.25 to $45.66
+value_per_share|14.27|28.18|Qatalyst|comps|T|-|-|of approximately $14.27 to $28.18
+fee_total|27|27|Qatalyst|-|-|-|-|for which it will be paid approximately $27 million
+fee_opinion|4|4|Qatalyst|-|-|-|-|$4 million of which was payable upon the delivery of its opinion

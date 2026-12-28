@@ -1,0 +1,8 @@
+offer_price|22.50|22.50|-|-|-|-|-|you will be entitled to receive $22.50 in cash, without interest
+value_per_share|16.25|19.75|J.P. Morgan|comps|T|-|-|of $16.25 to $19.75 per share
+value_per_share|16.00|22.25|J.P. Morgan|dcf|T|-|-|of between $16.00 and $22.25 per share
+terminal_growth|2.5|3.5|J.P. Morgan|dcf|T|-|-|terminal value growth rates ranging from 2.5% to 3.5%
+discount_rate|9.0|11.0|J.P. Morgan|dcf|T|-|-|a range of discount rates from 9.0% to 11.0%
+value_per_share|14.25|21.25|J.P. Morgan|precedents|T|-|-|of $14.25 to $21.25 per share
+fee_total|32|32|J.P. Morgan|-|-|-|-|which is expected to be approximately $32 million
+fee_opinion|3.0|3.0|J.P. Morgan|-|-|-|-|$3.0 million of which was payable upon the earlier of the public announcement

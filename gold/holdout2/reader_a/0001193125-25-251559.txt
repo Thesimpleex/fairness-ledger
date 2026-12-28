@@ -1,0 +1,4 @@
+terminal_growth|2.0|4.0|Morgan Stanley|dcf|T|-|-|range of perpetual growth rate of 2.0%~4.0%
+discount_rate|14.5|16.5|Morgan Stanley|dcf|T|-|2025-06-30|range of discount rates of 14.5% to 16.5%
+# doubt: whole $5 million is contingent on closing; labelled fee_total only, not also fee_contingent
+fee_total|5|5|Morgan Stanley|-|-|-|-|Morgan Stanley will receive a fee of approximately $5 million

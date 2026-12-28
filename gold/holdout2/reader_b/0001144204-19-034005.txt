@@ -1,0 +1,15 @@
+value_per_share|3.76|4.01|HPC|comps|T|-|-|implied price per share of $3.76 – $4.01
+value_per_share|2.68|2.93|HPC|precedents|T|-|-|implied price per share of $2.68 – $2.93
+# doubt: equal weighting of comps and precedents
+value_per_share|3.22|3.47|HPC|other|T|-|-|price per share reference range of $3.22 – $3.47
+# doubt: estimated liquidation proceeds per share, sum of asset values
+value_per_share|36.93|36.93|HPC|other|T|-|-|Paradise's 2018 Adjusted EBITDA of $170,000 (or $36.93 per share)
+# doubt: estimated liquidation proceeds per share, low case
+value_per_share|35.41|35.41|HPC|other|T|-|-|a 108.2x multiple or $35.41 price per share
+# doubt: estimated liquidation proceeds per share, mid case
+value_per_share|41.96|41.96|HPC|other|T|-|-|a 128.2x multiple or $41.96 price per share
+# doubt: estimated liquidation proceeds per share, high case
+value_per_share|48.43|48.43|HPC|other|T|-|-|a 148.0x multiple or $48.43 price per share
+fee_opinion|0.1|0.1|HPC|-|-|-|-|a $100,000 fee for rendering its fairness opinion
+# doubt: transaction fee of 2.5% of the price, only the minimum is stated in dollars
+fee_contingent|0.4|0.4|HPC|-|-|-|-|a transaction fee of 2.5% of the purchase price with a minimum fee of $400,000

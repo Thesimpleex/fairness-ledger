@@ -1,0 +1,14 @@
+value_per_share|76.54|94.03|Greenhill|comps|T|-|-|$76.54 – $94.03
+value_per_share|86.88|101.27|Greenhill|comps|T|-|-|$86.88 – $101.27
+value_per_share|63.14|72.45|Greenhill|comps|T|-|-|$63.14 – $72.45
+value_per_share|67.37|76.98|Greenhill|comps|T|-|-|$67.37 – $76.98
+value_per_share|60.93|96.11|Greenhill|precedents|T|-|-|$60.93 – $96.11
+exit_multiple|12.0|13.0|Greenhill|dcf|T|EBITDA|-|a selected range of EBITDA multiples of 12.0x to 13.0x
+discount_rate|8.5|10.5|Greenhill|dcf|T|-|2015-12-31|a selected discount rate range of 8.5% to 10.5%
+value_per_share|96.38|114.12|Greenhill|dcf|T|-|-|$96.38 – $114.12
+value_per_share|96.23|107.50|Greenhill|premiums|T|-|-|$96.23 – $107.50
+exit_multiple|13.5|14.5|Greenhill|dcf|A|EBITDA|-|a selected range of EBITDA multiples of 13.5x to 14.5x
+discount_rate|7.5|9.5|Greenhill|dcf|A|-|2015-05-31|a selected discount rate range of 7.5% to 9.5%
+value_per_share|71.46|82.93|Greenhill|dcf|A|-|-|$71.46 – $82.93
+fee_total|16|16|Greenhill|-|-|-|-|an aggregate fee currently estimated to be approximately $16 million
+fee_contingent|14|14|Greenhill|-|-|-|-|approximately $14 million is payable contingent upon consummation of the initial merger

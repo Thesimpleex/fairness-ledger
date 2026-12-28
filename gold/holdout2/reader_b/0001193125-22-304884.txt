@@ -1,0 +1,38 @@
+value_per_share|1.52|2.02|Barclays|comps|A|-|-|2.0x – 3.0x | | | $ | 1.52 – $2.02
+value_per_share|1.93|2.38|Barclays|comps|T|-|-|$ | 1.93 – $2.38
+value_per_share|1.01|1.94|Barclays|comps|A|-|-|0.50x – 1.50x | | | $ | 1.01 – $1.94
+value_per_share|1.34|1.95|Barclays|comps|T|-|-|$ | 1.34 – $1.95
+value_per_share|1.18|1.43|Barclays|comps|A|-|-|5.0x – 7.0x | | | $ | 1.18 – $1.43
+value_per_share|1.25|1.54|Barclays|comps|T|-|-|$ | 1.25 – $1.54
+value_per_share|0.82|1.39|Barclays|comps|A|-|-|1.0x – 3.0x | | | $ | 0.82 – $1.39
+value_per_share|0.74|1.13|Barclays|comps|T|-|-|$ | 0.74 – $1.13
+exit_multiple|1.50|3.50|Barclays|dcf|A|revenue|-|of 1.50x to 3.50x#1
+discount_rate|16|19|Barclays|dcf|A|-|-|range of discount rates of 16% to 19%#1
+value_per_share|0.69|1.67|Barclays|dcf|A|-|-|the implied prices per share of Ouster common stock were $0.69 to $1.67 per share
+exit_multiple|1.50|3.50|Barclays|dcf|T|revenue|-|of 1.50x to 3.50x#2
+discount_rate|16|19|Barclays|dcf|T|-|-|range of discount rates of 16% to 19%#2
+value_per_share|0.70|1.46|Barclays|dcf|T|-|-|$0.70 to $1.46 per share
+exit_multiple|1.50|3.50|Barclays|dcf|P|revenue|-|of 1.50x to 3.50x#3
+discount_rate|16|19|Barclays|dcf|P|-|-|range of discount rates of 16% to 19%#3
+value_per_share|1.07|2.28|Barclays|dcf|P|-|-|$1.07 to $2.28 per share
+fee_opinion|1.0|1.0|Barclays|-|-|-|-|a fee of $1,000,000 upon the delivery of Barclays' opinion
+# doubt: the opinion fee is credited against this amount
+fee_contingent|4.0|4.0|Barclays|-|-|-|-|Additional compensation of $4,000,000 will be payable on completion
+value_per_share|0.92|1.51|BofA|comps|T|-|-|$0.92 – $1.51
+terminal_growth|2.5|3.5|BofA|dcf|T|-|-|perpetuity growth rates of 2.5% to 3.5%#1
+discount_rate|12.5|16.0|BofA|dcf|T|-|2022-09-30|as of September 30, 2022 using discount rates ranging from 12.5% to 16.0%#1
+value_per_share|0.66|1.27|BofA|dcf|T|-|-|$0.66 – $1.27
+# doubt: cost of equity used to discount analyst price targets by one year
+discount_rate|14.25|14.25|BofA|other|T|-|-|14.25% cost of equity#1
+value_per_share|0.64|1.43|BofA|comps|A|-|-|$0.64 – $1.43
+terminal_growth|2.5|3.5|BofA|dcf|A|-|-|perpetuity growth rates of 2.5% to 3.5%#2
+discount_rate|12.5|16.0|BofA|dcf|A|-|2022-09-30|as of September 30, 2022 using discount rates ranging from 12.5% to 16.0%#2
+value_per_share|0.28|1.08|BofA|dcf|A|-|-|$0.28 – $1.08
+# doubt: cost of equity used to discount analyst price targets by one year
+discount_rate|14.25|14.25|BofA|other|A|-|-|14.25% cost of equity#2
+terminal_growth|2.5|3.5|BofA|dcf|P|-|-|perpetuity growth rates of 2.5% to 3.5%#3
+discount_rate|12.5|16.0|BofA|dcf|P|-|2022-09-30|as of September 30, 2022, using discount rates ranging from 12.5% to 16.0%
+# doubt: pro forma value per existing Velodyne share (after the exchange ratio)
+value_per_share|1.23|2.08|BofA|dcf|P|-|-|$ | 1.23 – $2.08
+fee_total|4.6|4.6|BofA|-|-|-|-|an aggregate fee of $4,600,000
+fee_opinion|1.0|1.0|BofA|-|-|-|-|$1,000,000 of which was payable in connection with its opinion

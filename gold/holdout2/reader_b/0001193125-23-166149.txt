@@ -1,0 +1,3 @@
+fee_total|1.0|1.0|Northland|-|-|-|-|a cash fee of $1,000,000
+fee_opinion|0.1|0.1|Northland|-|-|-|-|$100,000 was due upon delivery of the fairness opinion
+fee_contingent|0.9|0.9|Northland|-|-|-|-|remaining $900,000 is due at the Closing

@@ -1,0 +1,11 @@
+value_per_share|3.76|4.01|Hyde Park Capital|comps|T|-|-|implied price per share of $3.76 – $4.01
+value_per_share|2.68|2.93|Hyde Park Capital|precedents|T|-|-|implied price per share of $2.68 – $2.93
+value_per_share|3.22|3.47|Hyde Park Capital|other|T|-|-|price per share reference range of $3.22 – $3.47
+# doubt: estimated future proceeds to shareholders (asset sale plus liquidation), not a classic valuation; coded sotp; applies to the next four
+value_per_share|36.93|36.93|Hyde Park Capital|sotp|T|-|-|(or $36.93 per share)
+value_per_share|35.41|35.41|Hyde Park Capital|sotp|T|-|-|a 108.2x multiple or $35.41 price per share
+value_per_share|41.96|41.96|Hyde Park Capital|sotp|T|-|-|a 128.2x multiple or $41.96 price per share
+value_per_share|48.43|48.43|Hyde Park Capital|sotp|T|-|-|a 148.0x multiple or $48.43 price per share
+# doubt: minimum of a percentage transaction fee; taken as the closing-dependent part
+fee_contingent|0.4|0.4|Hyde Park Capital|-|-|-|-|with a minimum fee of $400,000
+fee_opinion|0.1|0.1|Hyde Park Capital|-|-|-|-|a $100,000 fee for rendering its fairness opinion

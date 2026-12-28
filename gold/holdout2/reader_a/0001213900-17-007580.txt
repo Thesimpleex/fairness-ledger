@@ -1,0 +1,2 @@
+# doubt: EarlyBirdCapital was the IPO underwriter; the fee may be an IPO-linked business combination fee, but the text states it in dollars as advisory fee
+fee_total|1.75|1.75|EarlyBirdCapital|-|-|-|-|approximately $1.75 million payable to EarlyBirdCapital for advisory services#1

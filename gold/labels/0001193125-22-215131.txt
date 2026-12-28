@@ -1,0 +1,17 @@
+discount_rate|15.5|17.5|Piper Sandler|dcf|A|-|2022-07-01|selected discount rate range of 15.5% to 17.5%
+terminal_growth|-1.0|1.0|Piper Sandler|dcf|A|-|-|perpetuity growth rates of (1.0%) to 1.0%
+# the opinion fee is credited against this amount, so it is the whole fee: fee_total (ruling 1; reader B: fee_contingent)
+fee_total|2.25|2.25|Piper Sandler|-|-|-|-|contingent upon the consummation of a merger, of $2,250,000
+fee_opinion|0.75|0.75|Piper Sandler|-|-|-|-|received a fee of $750,000 for rendering its opinion
+# distributions in a dissolution, but discounted in the bank's discounted cash flow analysis: dcf, not other (ruling 8 is for undiscounted proceeds)
+discount_rate|2.84|9.06|Moelis|dcf|T|-|2022-09-30|range of discount rates of 2.84% to 9.06%
+value_per_share|0.28|0.29|Moelis|dcf|T|-|-|implied per share value range for Tyme common stock of $0.28 to $0.29
+value_per_share|0.31|0.32|Moelis|dcf|T|-|-|such analysis yielded a range of $0.31 to $0.32
+discount_rate|13.75|17.75|Moelis|dcf|P|-|-|ranging from 13.75% to 17.75%
+terminal_growth|-70|-30|Moelis|dcf|P|-|-|ranging from negative 70% to negative 30%
+value_per_share|0.42|0.54|Moelis|dcf|P|-|-|per share of Tyme common stock of $0.42 to $0.54
+# listed for informational purposes only, still a bank analysis in the opinion section; its rates are "the same" as above and are not repeated
+value_per_share|0.10|0.16|Moelis|dcf|T|-|-|per share value range for Tyme common stock of $0.10 to $0.16
+# whole fee for its services, "up to" amount; retainer and opinion fee are credited against it: fee_total (ruling 1; reader B: fee_contingent); the retainer of $125,000 has no field
+fee_total|2.0|2.0|Moelis|-|-|-|-|contingent upon the closing of a merger, of up to $2,000,000
+fee_opinion|1.25|1.25|Moelis|-|-|-|-|opinion fee of $1,250,000

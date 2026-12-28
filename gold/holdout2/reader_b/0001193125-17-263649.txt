@@ -1,0 +1,14 @@
+offer_price|22.00|22.00|-|-|-|-|-|you will be entitled to receive $22.00 in cash, without interest, less any required withholding, for each share of our common stock#1
+value_per_share|11.25|16.00|Rothschild|comps|T|-|-|rounded to the nearest $0.25: $11.25 to $16.00
+value_per_share|12.00|19.75|Rothschild|precedents|T|-|-|rounded to the nearest $0.25: $12.00 to $19.75
+discount_rate|14.00|16.00|Rothschild|dcf|T|-|-|illustrative after-tax discount rates of 14.00% to 16.00%, which was based on
+terminal_growth|3.0|5.0|Rothschild|dcf|T|-|-|growth rates in perpetuity of 3.0% to 5.0%
+value_per_share|15.00|22.75|Rothschild|dcf|T|-|-|rounded to the nearest $0.25: $15.00 to $22.75
+# doubt: rate used to discount the analyst price target (the discounted target itself not labelled)
+discount_rate|17.00|17.00|Rothschild|other|T|-|2017-07-14|discounted to July 14, 2017 at a discount rate of 17.00%
+value_per_share|16.50|23.25|Rothschild|premiums|T|-|-|was $16.50 to $23.25 per share of common stock of Sevcon
+exit_multiple|12.0|15.0|Rothschild|pvfp|T|EBIT|-|illustrative EV/EBIT multiples ranging from 12.0x to 15.0x
+discount_rate|17.0|17.0|Rothschild|pvfp|T|-|2017-07-14|back to July 14, 2017 using a discount rate of 17.0%
+value_per_share|17.25|21.50|Rothschild|pvfp|T|-|-|$17.25 to $21.50 per share of common stock of Sevcon
+fee_opinion|0.5|0.5|Rothschild|-|-|-|-|a fee of $500,000.00 upon delivery of its opinion
+fee_contingent|3.5|3.5|Rothschild|-|-|-|-|a fee currently estimated to be approximately $3.5 million upon consummation of the merger

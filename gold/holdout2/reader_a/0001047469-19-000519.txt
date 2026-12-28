@@ -1,0 +1,42 @@
+value_per_share|18.38|22.60|KBW|precedents|T|-|-|Based on Book Value Per Share | | $18.38 to $22.60
+value_per_share|20.64|25.38|KBW|precedents|T|-|-|Based on Net Asset Value Per Share | | $20.64 to $25.38
+value_per_share|20.69|24.80|KBW|precedents|T|-|-|Based on Net Asset Value Per Share | | $20.69 to $24.80
+value_per_share|22.35|28.52|KBW|comps|T|-|-|Based on Book Value Per Share | | $22.35 to $28.52
+value_per_share|22.35|30.74|KBW|comps|T|-|-|Based on Tangible Book Value Per Share | | $22.35 to $30.74
+discount_rate|11.0|15.0|KBW|ddm|T|-|-|KBW assumed discount rates ranging from 11.0% to 15.0%
+# doubt: book value multiple stated as a percentage (98.0%-125.0%), kept as stated; the alternative 7.50%-9.00% terminal dividend yield is a yield, not labelled
+exit_multiple|98.0|125.0|KBW|ddm|T|book value|-|terminal multiple range of 98.0% to 125.0% to ORM's estimated book value
+value_per_share|20.47|28.07|KBW|ddm|T|-|-|approximately $20.47 to $28.07 per share
+value_per_share|17.97|23.30|KBW|ddm|T|-|-|approximately $17.97 to $23.30 per share
+discount_rate|8.0|12.0|KBW|ddm|A|-|-|KBW assumed discount rates ranging from 8.0% to 12.0%
+exit_multiple|98.0|125.0|KBW|ddm|A|book value|-|terminal multiple range of 98.0% to 125.0% to Ready Capital's estimated book value
+value_per_share|17.65|23.84|KBW|ddm|A|-|-|approximately $17.65 to $23.84 per share
+value_per_share|18.70|24.31|KBW|ddm|A|-|-|approximately $18.70 to $24.31 per share
+fee_total|2.5|2.5|KBW|-|-|-|-|a cash fee equal to $2,500,000
+fee_opinion|0.5|0.5|KBW|-|-|-|-|$500,000 of which became payable concurrently with the rendering of KBW's opinion
+value_per_share|18.97|22.32|Barclays|comps|T|-|-|0.85x - 1.00x | | $18.97 - 22.32
+value_per_share|19.16|22.54|Barclays|comps|T|-|-|0.85x - 1.00x | | $19.16 - 22.54
+value_per_share|11.90|14.28|Barclays|comps|T|-|-|10.0x - 12.0x | | $11.90 - 14.28
+value_per_share|11.00|13.20|Barclays|comps|T|-|-|10.0x - 12.0x | | $11.00 - 13.20
+value_per_share|8.00|10.00|Barclays|comps|T|-|-|8.0% - 10.0% | | $8.00 - 10.00
+value_per_share|15.31|17.86|Barclays|comps|A|-|-|0.90x - 1.05x | | $15.31 - 17.86
+value_per_share|15.43|18.00|Barclays|comps|A|-|-|0.90x - 1.05x | | $15.43 - 18.00
+value_per_share|17.50|21.00|Barclays|comps|A|-|-|10.0x - 12.0x | | $17.50 - 21.00
+value_per_share|17.70|21.24|Barclays|comps|A|-|-|10.0x - 12.0x | | $17.70 - 21.24
+value_per_share|16.00|20.00|Barclays|comps|A|-|-|8.0% - 10.0% | | $16.00 - 20.00
+discount_rate|8.0|10.0|Barclays|ddm|T|-|-|resulting in a selected discount range of 8.0% to 10.0%
+exit_multiple|0.75|0.94|Barclays|ddm|T|book value|-|applying the value range of 0.75x to 0.94x to quarter-11 book value
+value_per_share|18.08|22.83|Barclays|ddm|T|-|-|per share of ORM Common Stock of $18.08 to $22.83
+discount_rate|9.0|11.0|Barclays|ddm|T|-|-|resulting in a selected range of 9.0% to 11.0%. Barclays then applied those discount rates to the projected quarterly dividends for ORM
+value_per_share|17.62|22.22|Barclays|ddm|T|-|-|per share of ORM Common Stock of $17.62 to $22.22
+discount_rate|8.0|10.0|Barclays|ddm|A|-|-|resulting in a selected range of 8.0% to 10.0%. Barclays then applied those discount rates to the Ready Capital Projections
+exit_multiple|0.90|1.05|Barclays|ddm|A|book value|-|applying the value range of 0.90x to 1.05x to quarter-11 book value
+value_per_share|14.86|17.55|Barclays|ddm|A|-|-|Ready Capital Common Stock of $14.86 to $17.55
+discount_rate|9.0|11.0|Barclays|ddm|A|-|-|resulting in a selected range of 9.0% to 11.0%. Barclays then applied those discount rates to the Ready Capital Projections
+value_per_share|14.49|17.10|Barclays|ddm|A|-|-|Ready Capital Common Stock of $14.49 to $17.10
+# doubt: listed under Other Factors (informational), but a bank analysis with implied values
+value_per_share|19.16|23.67|Barclays|precedents|T|-|-|$19.16 – $23.67 calculated using September 30, 2018 book value
+value_per_share|19.45|20.85|Barclays|precedents|T|-|-|$19.45 – $20.85 calculated using September 30, 2018 book value
+fee_opinion|0.5|0.5|Barclays|-|-|-|-|ORM paid Barclays $0.5 million upon the delivery of Barclays' opinion
+# doubt: $2-3 million payable on completion with the opinion fee credited against it, so taken as the total
+fee_total|2|3|Barclays|-|-|-|-|Compensation estimated to be in the range of $2-3 million

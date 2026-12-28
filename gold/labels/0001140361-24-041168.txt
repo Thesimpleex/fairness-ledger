@@ -1,0 +1,9 @@
+offer_price|4.10|4.10|-|-|-|-|-|you will be entitled to receive $4.10 in cash
+value_per_share|3.24|4.45|Ankura|comps|T|-|-|range of equity values per share of $3.24 to $4.45
+value_per_share|3.30|4.50|Ankura|precedents|T|-|-|range of equity values per share of $3.30 to $4.50
+discount_rate|33.0|36.0|Ankura|dcf|T|-|-|weighted average cost of capital range of 33.0% to 36.0%
+terminal_growth|3.0|3.0|Ankura|dcf|T|-|-|perpetuity growth rate of 3.0%
+value_per_share|3.78|4.12|Ankura|dcf|T|-|-|range of equity values per share of $3.78 to $4.12
+fee_total|0.12|0.12|Ankura|-|-|-|-|ACA received fees for its services of approximately $120,000
+# success fee payable at closing is the whole fee: fee_total (ruling 1), not fee_contingent (B)
+fee_total|2|2|Baird|-|-|-|-|a success fee of $2,000,000 that will be owed to Baird

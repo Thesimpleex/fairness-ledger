@@ -1,0 +1,22 @@
+value_per_share|16.04|29.61|UBS|comps|T|-|-|$16.04 to $29.61
+value_per_share|21.24|35.01|UBS|precedents|T|-|-|$21.24 to $35.01
+exit_multiple|4.5|5.5|UBS|dcf|T|EBITDA|-|terminal value multiples of 4.5x to 5.5x
+discount_rate|7|8|UBS|dcf|T|-|-|discount rates ranging from 7.00% to 8.00%
+# doubt: mid-point rate used only for the NOLs
+discount_rate|7.5|7.5|UBS|dcf|T|-|-|using a discount rate of 7.50%
+value_per_share|23.31|33.31|UBS|dcf|T|-|-|$23.31 to $33.31 per share of Hawaiian Telcom common stock
+exit_multiple|6.5|7.5|UBS|dcf|A|EBITDA|-|terminal value multiples of 6.5x to 7.5x
+discount_rate|6.5|7.5|UBS|dcf|A|-|-|discount rates ranging from 6.50% to 7.50%#1
+# doubt: mid-point rate used only for the NOLs
+discount_rate|7|7|UBS|dcf|A|-|-|using a discount rate of 7.00%#1
+value_per_share|14.76|22.86|UBS|dcf|A|-|-|$14.76 to $22.86 per Cincinnati Bell common share
+exit_multiple|6|7|UBS|dcf|P|EBITDA|-|terminal value multiples of 6.0x to 7.0x
+discount_rate|6.5|7.5|UBS|dcf|P|-|-|discount rates ranging from 6.50% to 7.50%#2
+# doubt: mid-point rate used only for the NOLs
+discount_rate|7|7|UBS|dcf|P|-|-|using a discount rate of 7.00%#2
+# doubt: implied present value of the merger consideration per target share, derived from the pro forma DCF
+value_per_share|27.7|33.88|UBS|dcf|P|-|-|the mixed consideration, of $27.70 to $33.88#1
+# doubt: implied present value of the merger consideration per target share, derived from the pro forma DCF
+value_per_share|23.11|38.57|UBS|dcf|P|-|-|the share consideration, of $23.11 to $38.57#1
+fee_total|8.9|8.9|UBS|-|-|-|-|an aggregate fee currently estimated to be approximately $8.9 million
+fee_opinion|0.75|0.75|UBS|-|-|-|-|$750,000 became payable in connection with the delivery of UBS's opinion

@@ -1,0 +1,35 @@
+value_per_share|1.52|2.02|Barclays|comps|A|-|-|$ | 1.52 – $2.02
+value_per_share|1.93|2.38|Barclays|comps|T|-|-|$ | 1.93 – $2.38
+value_per_share|1.01|1.94|Barclays|comps|A|-|-|$ | 1.01 – $1.94
+value_per_share|1.34|1.95|Barclays|comps|T|-|-|$ | 1.34 – $1.95
+value_per_share|1.18|1.43|Barclays|comps|A|-|-|$ | 1.18 – $1.43
+value_per_share|1.25|1.54|Barclays|comps|T|-|-|$ | 1.25 – $1.54
+value_per_share|0.82|1.39|Barclays|comps|A|-|-|$ | 0.82 – $1.39
+value_per_share|0.74|1.13|Barclays|comps|T|-|-|$ | 0.74 – $1.13
+exit_multiple|1.50|3.50|Barclays|dcf|A|revenue|-|1.50x to 3.50x, which range was derived by Barclays utilizing its professional judgment and experience, taking into account the Ouster Projections
+discount_rate|16|19|Barclays|dcf|A|-|-|The range of discount rates of 16% to 19% was selected based on an analysis of the weighted average cost of capital of Ouster
+value_per_share|0.69|1.67|Barclays|dcf|A|-|-|implied prices per share of Ouster common stock were $0.69 to $1.67 per share
+exit_multiple|1.50|3.50|Barclays|dcf|T|revenue|-|1.50x to 3.50x, which range was derived by Barclays utilizing its professional judgment and experience, taking into account the Velodyne Projections
+discount_rate|16|19|Barclays|dcf|T|-|-|The range of discount rates of 16% to 19% was selected based on an analysis of the weighted average cost of capital of Velodyne
+value_per_share|0.70|1.46|Barclays|dcf|T|-|-|implied prices per share of Velodyne common stock were $0.70 to $1.46 per share
+exit_multiple|1.50|3.50|Barclays|dcf|P|revenue|-|1.50x to 3.50x, which range was derived by Barclays utilizing its professional judgment and experience, taking into account the Ouster Pro Forma Projections
+discount_rate|16|19|Barclays|dcf|P|-|-|The range of discount rates of 16% to 19% was selected based on an analysis of the weighted average cost of capital of the combined company
+value_per_share|1.07|2.28|Barclays|dcf|P|-|-|implied prices per share of common stock of the combined company were $1.07 to $2.28 per share
+fee_opinion|1.0|1.0|Barclays|-|-|-|-|Ouster paid Barclays a fee of $1,000,000 upon the delivery of Barclays' opinion
+# the opinion fee is credited against this amount, so it is the whole fee: fee_total (ruling 1; reader B: fee_contingent)
+fee_total|4.0|4.0|Barclays|-|-|-|-|Additional compensation of $4,000,000 will be payable on completion
+value_per_share|0.92|1.51|BofA|comps|T|-|-|$0.92 – $1.51
+terminal_growth|2.5|3.5|BofA|dcf|T|-|-|to Velodyne's estimated unlevered free cash flow in the terminal year a range of perpetuity growth rates of 2.5% to 3.5%
+discount_rate|12.5|16.0|BofA|dcf|T|-|2022-09-30|as of September 30, 2022 using discount rates ranging from 12.5% to 16.0%, which were based on an estimate of Velodyne's weighted average
+value_per_share|0.66|1.27|BofA|dcf|T|-|-|$0.66 – $1.27#1
+discount_rate|14.25|14.25|BofA|other|T|-|-|Velodyne common stock available as of November 3, 2022, and noted that the range of such price targets (discounted one year by 14.25% cost of equity)
+value_per_share|0.64|1.43|BofA|comps|A|-|-|$0.64 – $1.43
+terminal_growth|2.5|3.5|BofA|dcf|A|-|-|to Ouster's estimated unlevered cash flow in the terminal year a range of perpetuity growth rates of 2.5% to 3.5%#1
+discount_rate|12.5|16.0|BofA|dcf|A|-|2022-09-30|as of September 30, 2022 using discount rates ranging from 12.5% to 16.0%, which were based on an estimate of Ouster's weighted average
+value_per_share|0.28|1.08|BofA|dcf|A|-|-|$0.28 – $1.08
+discount_rate|14.25|14.25|BofA|other|A|-|-|Ouster common stock available as of November 3, 2022, and noted that the range of such price targets (discounted one year by 14.25% cost of equity)
+terminal_growth|2.5|3.5|BofA|dcf|P|-|-|extrapolated Ouster forecasts and the synergies, a range of perpetuity growth rates of 2.5% to 3.5%
+discount_rate|12.5|16.0|BofA|dcf|P|-|2022-09-30|as of September 30, 2022, using discount rates ranging from 12.5% to 16.0%. From the resulting
+value_per_share|1.23|2.08|BofA|dcf|P|-|-|$ | 1.23 – $2.08
+fee_total|4.6|4.6|BofA|-|-|-|-|an aggregate fee of $4,600,000
+fee_opinion|1.0|1.0|BofA|-|-|-|-|$1,000,000 of which was payable in connection with its opinion

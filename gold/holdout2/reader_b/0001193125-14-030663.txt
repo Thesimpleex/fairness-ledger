@@ -1,0 +1,6 @@
+# doubt: real price appreciation rate applied to the terminal value; later called "terminal growth rate percentage ranges"
+terminal_growth|-1|1|TAP Securities|dcf|T|-|-|real price appreciation percentage ranges of (1.0%) to 1.0%
+discount_rate|4|6|TAP Securities|dcf|T|-|-|real discount rates ranging from 4.0% to 6.0%
+# doubt: point rate inside the 4-6% range on which the reference range is based
+discount_rate|5|5|TAP Securities|dcf|T|-|-|based on a real discount rate of 5.0%
+fee_contingent|4.5|4.5|TAP Securities|-|-|-|-|a transaction fee of $4,500,000, which is contingent upon

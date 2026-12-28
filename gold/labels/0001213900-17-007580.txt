@@ -1,0 +1,2 @@
+# whole advisory fee, payable at closing: fee_total only (rulings 1 and 2; reader B also fee_contingent)
+fee_total|1.75|1.75|EarlyBirdCapital|-|-|-|-|approximately $1.75 million payable to EarlyBirdCapital for advisory services

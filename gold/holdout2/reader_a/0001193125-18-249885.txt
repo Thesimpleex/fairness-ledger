@@ -1,0 +1,11 @@
+offer_price|15.00|15.00|-|-|-|-|-|right to receive $15.00 in cash, without interest and reduced#1
+value_per_share|5.75|16.00|J.P. Morgan|comps|T|-|-|$ | 5.75 | | | $ | 16.00 |
+value_per_share|7.25|18.00|J.P. Morgan|comps|T|-|-|$ | 7.25 | | | $ | 18.00 |
+value_per_share|6.75|13.00|J.P. Morgan|comps|T|-|-|$ | 6.75 | | | $ | 13.00 |
+value_per_share|11.25|20.50|J.P. Morgan|comps|T|-|-|$ | 11.25 | | | $ | 20.50 |
+value_per_share|0.00|4.75|J.P. Morgan|precedents|T|-|-|$ | 0.00 | | | $ | 4.75 |
+terminal_growth|0.0|1.0|J.P. Morgan|dcf|T|-|-|perpetual growth rate ranging from 0.0% to 1.0%
+discount_rate|9.75|11.00|J.P. Morgan|dcf|T|-|-|range of discount rates from 9.75% to 11.00%
+value_per_share|12.25|15.75|J.P. Morgan|dcf|T|-|-|$ | 12.25 | | | $ | 15.75 |
+fee_total|19|19|J.P. Morgan|-|-|-|-|estimated fee of approximately $19 million
+fee_opinion|2|2|J.P. Morgan|-|-|-|-|$2 million became payable to J.P. Morgan

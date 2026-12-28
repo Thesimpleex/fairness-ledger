@@ -1,0 +1,24 @@
+value_per_share|13.88|16.28|KBW|comps|T|-|-|13.88 to $16.28
+value_per_share|9.35|12.27|KBW|comps|T|-|-|9.35 to $12.27
+value_per_share|12.01|13.29|KBW|comps|T|-|-|12.01 to $13.29
+value_per_share|9.75|15.72|KBW|precedents|T|-|-|9.75 to $15.72
+value_per_share|5.91|10.61|KBW|precedents|T|-|-|5.91 to $10.61
+value_per_share|11.40|16.02|KBW|precedents|T|-|-|11.40 to $16.02
+value_per_share|9.42|10.30|KBW|precedents|T|-|-|9.42 to $10.30
+discount_rate|8.0|12.0|KBW|ddm|T|-|-|KBW assumed discount rates ranging from 8.0% to 12.0%#1
+exit_multiple|0.90|1.10|KBW|ddm|T|NAV|-|terminal multiple range of 0.90x to 1.10x#1
+value_per_share|13.16|17.13|KBW|ddm|T|-|-|SUNS Common Stock of approximately $13.16 to $17.13
+# doubt: terminal dividend yield range 6.0%-10.0% fits no field and is not labelled
+value_per_share|13.07|21.35|KBW|ddm|T|-|-|SUNS Common Stock of approximately $13.07 to $21.35
+discount_rate|8.0|12.0|KBW|ddm|A|-|-|KBW assumed discount rates ranging from 8.0% to 12.0%#2
+exit_multiple|0.90|1.10|KBW|ddm|A|NAV|-|terminal multiple range of 0.90x to 1.10x#2
+value_per_share|16.91|22.01|KBW|ddm|A|-|-|SLRC Common Stock of approximately $16.91 to $22.01
+value_per_share|15.50|23.90|KBW|ddm|A|-|-|SLRC Common Stock of approximately $15.50 to $23.90
+fee_total|1.0|1.0|KBW|-|-|-|-|pay KBW a cash fee equal to $1,000,000
+fee_opinion|0.25|0.25|KBW|-|-|-|-|$250,000 of which became payable with the rendering
+exit_multiple|0.90|1.00|Houlihan Lokey|ddm|T|NAV|-|0.90x to 1.00x to SUNS's estimated 2025E Net Asset Value
+discount_rate|7.0|9.0|Houlihan Lokey|ddm|T|-|-|discount rates ranging from 7.0% to 9.0%
+exit_multiple|0.90|1.00|Houlihan Lokey|ddm|A|NAV|-|0.90x to 1.00x to SLRC's estimated 2025E Net Asset Value
+discount_rate|6.0|8.0|Houlihan Lokey|ddm|A|-|-|discount rates ranging from 6.0% to 8.0%
+fee_total|1.0|1.0|Houlihan Lokey|-|-|-|-|entitled to a transaction fee of $1,000,000
+fee_opinion|0.3|0.3|Houlihan Lokey|-|-|-|-|$300,000 became payable to Houlihan Lokey upon the rendering

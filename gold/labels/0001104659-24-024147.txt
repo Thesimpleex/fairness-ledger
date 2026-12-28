@@ -1,0 +1,2 @@
+# whole advisory fee, conditioned on closing: fee_total only (rulings 1 and 2; both readers also or only fee_contingent)
+fee_total|2.55|2.55|Oppenheimer|-|-|-|-|KWAC will pay Oppenheimer a fee of $2.55 million#1

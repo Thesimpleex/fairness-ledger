@@ -1,0 +1,9 @@
+# doubt: DCF of the subsidiary Bodybuilding inside the net asset value analysis
+discount_rate|12.50|16.00|Moelis|dcf|T|-|-|WACC, of 12.50% to 16.00%
+exit_multiple|4.0|6.5|Moelis|dcf|T|EBITDA|-|terminal year EBITDA multiples ranging from 4.0x to 6.5x
+# doubt: rates used to capitalize corporate costs in the net asset value analysis
+discount_rate|9.20|11.60|Moelis|nav|T|-|-|high and low WACC for Expedia Group of 11.60% and 9.20%
+value_per_share|44.15|44.90|Moelis|nav|T|-|-|$44.15 to $44.90 based on the Unaffected Share Price
+value_per_share|45.70|46.45|Moelis|nav|T|-|-|$45.70 to $46.45 based on the Pre-Announcement Share Price
+fee_total|2.0|2.0|Moelis|-|-|-|-|a fee for its services of $2,000,000, in the aggregate
+fee_opinion|1.0|1.0|Moelis|-|-|-|-|$1,000,000 of which was paid in connection with the delivery of its opinion

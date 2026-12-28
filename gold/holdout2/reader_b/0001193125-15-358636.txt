@@ -1,0 +1,14 @@
+offer_price|55.85|55.85|-|-|-|-|-|you will be entitled to receive $55.85 in cash
+value_per_share|51.50|67.00|Centerview|comps|T|-|-|approximately $51.50 to $67.00
+value_per_share|51.25|65.00|Centerview|precedents|T|-|-|approximately $51.25 to $65.00
+discount_rate|9|10|Centerview|dcf|T|-|-|discount rates ranging from 9.0% to 10.0%
+terminal_growth|2.5|3.5|Centerview|dcf|T|-|-|(excluding the impact of Assumed Acquisitions) ranging from 2.5% to 3.5%
+value_per_share|46.50|74.00|Centerview|dcf|T|-|-|approximately $46.50 to $74.00 per Share
+# doubt: rate for the assumed acquisitions only; analysis is titled "Sum of the Parts Discounted Cash Flow Analysis"
+discount_rate|12|15|Centerview|dcf|T|-|-|discount rates ranging from 12.0% to 15.0%
+exit_multiple|12.5|17.5|Centerview|dcf|T|EBITDA|-|EBITDA multiples ranging from 12.5x to 17.5x
+# doubt: dcf or sotp (sum-of-the-parts DCF)
+value_per_share|49.50|81.50|Centerview|dcf|T|-|-|approximately $49.50 to $81.50 per share
+value_per_share|42.75|55.50|Centerview|premiums|T|-|-|implied per share price range of approximately $42.75 to $55.50
+fee_total|28.5|32.5|Centerview|-|-|-|-|approximately $28.5 to $32.5 million
+fee_opinion|2|2|Centerview|-|-|-|-|$2 million of which was paid upon the rendering of Centerview's opinion

@@ -1,0 +1,24 @@
+# Sandler O'Neill net present value analysis = present value of terminal value, coded as ddm
+exit_multiple|11.0|18.5|Sandler O'Neill|ddm|T|P/E|-|applied price to earnings multiples ranging from 11.0x to 18.5x
+exit_multiple|75|150|Sandler O'Neill|ddm|T|tangible book value|-|multiples of tangible book value ranging from 75% to 150%
+discount_rate|10.0|16.0|Sandler O'Neill|ddm|T|-|-|different discount rates ranging from 10.0% to 16.0%
+# doubt: calculated point rate for Intervest, used in the net income sensitivity but not stated as the discounting range
+discount_rate|12.87|12.87|Sandler O'Neill|ddm|T|-|-|calculated a 12.87% discount rate for Intervest
+value_per_share|6.03|12.27|Sandler O'Neill|ddm|T|-|-|Intervest common stock of $6.03 to $12.27 when applying multiples of earnings
+value_per_share|5.31|12.62|Sandler O'Neill|ddm|T|-|-|$5.31 to $12.62 when applying multiples of tangible book value
+# doubt: same multiples repeated for the net income sensitivity case
+exit_multiple|11.0|18.5|Sandler O'Neill|ddm|T|P/E|-|using the same price to earnings multiples of 11.0x to 18.5x
+# doubt: net income sensitivity grid, range = lowest and highest cell of the table
+value_per_share|3.72|16.11|Sandler O'Neill|ddm|T|-|-|3.72 | | 4.14 | | 4.55 | | 4.97 | | 5.39 | | 5.81 (25.0%) | | 5.25 | | 5.88 | | 6.50 | | 7.13 | | 7.75 | | 8.38 0% | | 6.78 | | 7.62 | | 8.45 | | 9.29 | | 10.12 | | 10.96 25.0% | | 8.31 | | 9.35 | | 10.40 | | 11.44 | | 12.49 | | 13.53 50.0% | | 9.84 | | 11.09 | | 12.35 | | 13.60 | | 14.85 | | 16.11
+exit_multiple|12.0|22.0|Sandler O'Neill|ddm|A|P/E|-|applied price to earnings multiples ranging from 12.0x to 22.0x
+exit_multiple|210|360|Sandler O'Neill|ddm|A|tangible book value|-|multiples of tangible book value ranging from 210% to 360%
+discount_rate|7.0|13.0|Sandler O'Neill|ddm|A|-|-|different discount rates ranging from 7.0% to 13.0%
+value_per_share|21.68|48.33|Sandler O'Neill|ddm|A|-|-|Ozarks' common stock of $21.68 to $48.33 when applying earnings multiples
+value_per_share|22.19|46.44|Sandler O'Neill|ddm|A|-|-|$22.19 to $46.44 when applying multiples of tangible book value
+# doubt: same multiples repeated for the net income sensitivity case
+exit_multiple|12.0|22.0|Sandler O'Neill|ddm|A|P/E|-|using the same price to earnings multiples of 12.0x to 22.0x
+discount_rate|9.70|9.70|Sandler O'Neill|ddm|A|-|-|a discount rate of 9.70% based on a 4.00% 20-year normalized treasury yield
+# doubt: net income sensitivity grid, range = lowest and highest cell of the table
+value_per_share|20.18|51.50|Sandler O'Neill|ddm|A|-|-|$20.18 | | $23.16 | | $26.14 | | $29.12 | | $32.11 | | $35.09 (10.0%) $22.41 | | $25.77 | | $29.12 | | $32.48 | | $35.84 | | $39.19 0.0% $24.65 | | $28.38 | | $32.11 | | $35.84 | | $39.56 | | $43.29 10.0% $26.89 | | $30.99 | | $35.09 | | $39.19 | | $43.29 | | $47.39 20.0% $29.12 | | $33.60 | | $38.07 | | $42.55 | | $47.02 | | $51.50
+fee_opinion|0.25|0.25|Sandler O'Neill|-|-|-|-|non-refundable fees of $250,000 upon delivery of its fairness opinion
+fee_contingent|2.1022|2.1022|Sandler O'Neill|-|-|-|-|an additional fee of $2,102,200, payable and contingent upon

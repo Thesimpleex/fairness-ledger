@@ -1,0 +1,4 @@
+discount_rate|30|40|Houlihan Lokey|dcf|T|-|-|applied a range of discount rates of 30.0% to 40.0%
+exit_multiple|6|8|Houlihan Lokey|dcf|T|revenue|-|terminal value multiples of 6.0x to 8.0x to Freightos' estimated net revenue
+fee_total|0.5|0.5|Houlihan Lokey|-|-|-|-|Houlihan Lokey became entitled to an aggregate fee of $500,000
+fee_opinion|0.25|0.25|Houlihan Lokey|-|-|-|-|$250,000 was earned by Houlihan Lokey and payable upon the delivery of its opinion

@@ -1,0 +1,4 @@
+# doubt: financial advisory fee in a SPAC merger without fairness opinion; the whole fee is conditioned on closing, so labelled as total and as contingent; the aggregate of $2.9 million includes IPO underwriting and is not labelled
+fee_total|2.55|2.55|Oppenheimer|-|-|-|-|KWAC will pay Oppenheimer a fee of $2.55 million#1
+# doubt: financial advisory fee in a SPAC merger without fairness opinion; the whole fee is conditioned on closing, so labelled as total and as contingent; the aggregate of $2.9 million includes IPO underwriting and is not labelled
+fee_contingent|2.55|2.55|Oppenheimer|-|-|-|-|KWAC will pay Oppenheimer a fee of $2.55 million#1
