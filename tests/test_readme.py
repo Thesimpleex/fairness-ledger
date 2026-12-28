@@ -15,7 +15,9 @@ spec.loader.exec_module(check_readme)
 
 @pytest.fixture(scope="module")
 def numbers():
-    return check_readme.values(json.loads((ROOT / "docs" / "results.json").read_text()))
+    return check_readme.values(
+        json.loads((ROOT / "docs" / "results.json").read_text(encoding="utf-8"))
+    )
 
 
 def test_readme_and_docs_agree_with_results_and_program(capsys):

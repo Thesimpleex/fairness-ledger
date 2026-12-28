@@ -109,7 +109,7 @@ def main() -> int:
         show(frame, int(size), args.seed)
     if args.out:
         result = {"by_field": table.to_dict("index"), "changed_attributes": changed}
-        args.out.write_text(json.dumps(result, indent=1) + "\n")
+        args.out.write_text(json.dumps(result, indent=1) + "\n", encoding="utf-8")
     return 0
 
 

@@ -74,6 +74,7 @@ select = ["E", "F", "W", "I", "B", "UP", "C4", "SIM", "NPY", "PT", "RUF"]
 "src/fairness_ledger/sections.py" = ["RUF001"]
 "src/fairness_ledger/show.py" = ["RUF001", "RUF002"]
 "src/fairness_ledger/labels.py" = ["RUF001", "RUF002"]
+"src/fairness_ledger/cli.py" = ["RUF001"]
 "src/fairness_ledger/query.py" = ["RUF001"]
 "src/fairness_ledger/report.py" = ["RUF001", "RUF002", "E501"]  # inline CSS and HTML strings
 "src/fairness_ledger/figures.py" = ["RUF001", "RUF002", "E501"]

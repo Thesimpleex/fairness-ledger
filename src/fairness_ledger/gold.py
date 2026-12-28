@@ -141,12 +141,16 @@ def parse_labels(accession: str, text: str, label_text: str) -> list[GoldFact]:
 
 
 def labels_digest(paths: Iterable[Path]) -> str:
-    """SHA-256 over the sorted (name, bytes) pairs of the label files."""
+    """SHA-256 over the sorted (name, bytes) pairs of the label files.
+
+    Line endings count as ``\\n``, so that a checkout with Windows line endings has the
+    same digest.
+    """
     digest = hashlib.sha256()
     for path in sorted(paths, key=lambda p: p.name):
         digest.update(path.name.encode())
         digest.update(b"\0")
-        digest.update(path.read_bytes())
+        digest.update(path.read_bytes().replace(b"\r\n", b"\n"))
         digest.update(b"\0")
     return digest.hexdigest()
 
@@ -537,4 +541,5 @@ def bootstrap_precision(
 
 
 def dump_json(obj: object, path: Path) -> None:
-    path.write_text(json.dumps(obj, indent=2, sort_keys=True, default=float) + "\n")
+    text = json.dumps(obj, indent=2, sort_keys=True, default=float) + "\n"
+    path.write_text(text, encoding="utf-8", newline="\n")

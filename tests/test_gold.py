@@ -120,11 +120,11 @@ def test_bootstrap_precision_interval_contains_point_estimate():
 
 def test_labels_digest_depends_on_content_and_name(tmp_path):
     a, b = tmp_path / "a.txt", tmp_path / "b.txt"
-    a.write_text("one")
-    b.write_text("two")
+    a.write_text("one", encoding="utf-8")
+    b.write_text("two", encoding="utf-8")
     d1 = labels_digest([a, b])
     assert d1 == labels_digest([b, a])
-    b.write_text("three")
+    b.write_text("three", encoding="utf-8")
     assert d1 != labels_digest([a, b])
 
 

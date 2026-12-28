@@ -96,7 +96,7 @@ def test_sector_rows_equal_the_benchmark_command(page, data):
 
 def test_interval_equals_the_published_results(page):
     root = Path(__file__).resolve().parents[1]
-    results = json.loads((root / "docs" / "results.json").read_text())
+    results = json.loads((root / "docs" / "results.json").read_text(encoding="utf-8"))
     low, high = results["analyses"]["market_practice"]["pass_through"]["pooled"][
         "ci_95_year_block_bootstrap"
     ]

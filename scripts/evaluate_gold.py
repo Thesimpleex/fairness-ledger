@@ -99,7 +99,7 @@ def main() -> int:
             print(acc, dict(pairs))
     if args.out:
         public = {k: v for k, v in res.items() if not k.startswith("_")}
-        args.out.write_text(json.dumps(public, indent=1, default=float))
+        args.out.write_text(json.dumps(public, indent=1, default=float), encoding="utf-8")
     return 0
 
 

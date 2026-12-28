@@ -12,7 +12,7 @@ from fairness_ledger.evaluation import FROZEN, SPLITS, label_paths, run_split, v
 from fairness_ledger.gold import ANALYSIS_CODES, FIELDS, SUBJECT_CODES, labels_digest
 
 ROOT = Path(__file__).resolve().parents[1]
-MANIFEST = json.loads((ROOT / "gold" / "manifest.json").read_text())
+MANIFEST = json.loads((ROOT / "gold" / "manifest.json").read_text(encoding="utf-8"))
 
 
 def test_manifest_size_and_split_are_as_documented():
@@ -31,7 +31,9 @@ def test_published_labels_of_the_first_holdout_are_kept_unchanged():
     folder = ROOT / "gold" / "holdout_v1"
     paths = sorted((folder / "labels").glob("*.txt"))
     assert len(paths) == 30
-    assert labels_digest(paths) == (folder / "holdout.sha256").read_text().split()[0]
+    assert (
+        labels_digest(paths) == (folder / "holdout.sha256").read_text(encoding="utf-8").split()[0]
+    )
     assert {p.stem for p in paths} == {p.stem for p in label_paths(ROOT, "dev2")}
 
 
@@ -44,18 +46,20 @@ def test_frozen_splits_match_their_digest(split):
 
 def frozen_copy(tmp_path):
     (tmp_path / "gold" / "labels").mkdir(parents=True)
-    (tmp_path / "gold" / "labels" / "a.txt").write_text("one")
+    (tmp_path / "gold" / "labels" / "a.txt").write_text("one", encoding="utf-8")
     entry = {"accession": "a", "split": "holdout2"}
-    (tmp_path / "gold" / "manifest.json").write_text(json.dumps([entry]))
+    (tmp_path / "gold" / "manifest.json").write_text(json.dumps([entry]), encoding="utf-8")
     return tmp_path / "gold" / "labels" / "a.txt"
 
 
 def test_a_frozen_split_is_not_scored_without_or_against_its_digest(tmp_path):
     path = frozen_copy(tmp_path)
     assert not verify_frozen(tmp_path)
-    (tmp_path / "gold" / FROZEN["holdout2"]).write_text(labels_digest([path]) + "  labels")
+    (tmp_path / "gold" / FROZEN["holdout2"]).write_text(
+        labels_digest([path]) + "  labels", encoding="utf-8"
+    )
     assert verify_frozen(tmp_path)
-    path.write_text("two")
+    path.write_text("two", encoding="utf-8")
     assert not verify_frozen(tmp_path)
     with pytest.raises(RuntimeError, match="do not match"):
         run_split(tmp_path, "holdout2")
@@ -84,14 +88,14 @@ def test_label_lines_are_well_formed():
 
 
 def test_dev_pool_excludes_holdout():
-    pool = set((ROOT / "gold" / "dev_pool.txt").read_text().split())
+    pool = set((ROOT / "gold" / "dev_pool.txt").read_text(encoding="utf-8").split())
     frozen = {m["accession"] for m in MANIFEST if m["split"] in FROZEN}
     seen = {m["accession"] for m in MANIFEST if m["split"] not in FROZEN}
     assert seen <= pool and not pool & frozen
 
 
 def test_filings_read_after_the_freeze_are_not_in_a_holdout():
-    read = (ROOT / "gold" / "read_after_freeze.txt").read_text().split()
+    read = (ROOT / "gold" / "read_after_freeze.txt").read_text(encoding="utf-8").split()
     frozen = {m["accession"] for m in MANIFEST if m["split"] in FROZEN}
     assert read == sorted(set(read)) and not frozen & set(read)
 

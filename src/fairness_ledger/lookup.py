@@ -76,7 +76,13 @@ def deal_table(facts: pd.DataFrame, filings: pd.DataFrame) -> pd.DataFrame:
     columns = ["file_date", "company", "current_name", "tickers"]
     if "symbol" in ordered:
         columns.append("symbol")
-    table = ordered.groupby("deal_id", sort=False)[columns].first().fillna("").astype(str)
+    table = (
+        ordered.groupby("deal_id", sort=False)[columns]
+        .first()
+        .astype(object)
+        .fillna("")
+        .astype(str)
+    )
     if "symbol" not in table:
         table["symbol"] = ""
     named = facts.loc[~facts["advisor"].isin(UNNAMED), ["deal_id", "advisor"]].drop_duplicates()

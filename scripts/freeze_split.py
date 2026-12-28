@@ -37,7 +37,7 @@ def main() -> int:
         f"{labels_digest(paths)}  {args.split} labels ({len(paths)} files), "
         f"frozen {date.today().isoformat()}"
     )
-    target.write_text(line + "\n")
+    target.write_text(line + "\n", encoding="utf-8", newline="\n")
     print(line)
     return 0
 

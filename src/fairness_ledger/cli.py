@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import codecs
 import difflib
 import json
 import sys
@@ -72,8 +73,38 @@ def _number(text: str) -> float:
         raise argparse.ArgumentTypeError(f"{text!r} is not a number; write 9.5") from None
 
 
+_STAND_INS = str.maketrans(
+    {"█": "#", "▌": "#", "▐": "#", "│": "|", "─": "-", "┴": "+", "◀": "<", "–": "-", "—": "-",
+     "…": "...", "·": "-", "“": '"', "”": '"', "‘": "'", "’": "'"}
+)  # fmt: skip
+
+
+def _stand_in(error: UnicodeError) -> tuple[str, int]:
+    """Replace the characters a stream cannot encode by similar ASCII characters."""
+    if not isinstance(error, UnicodeEncodeError):
+        raise error
+    text = error.object[error.start : error.end].translate(_STAND_INS)
+    return text.encode("ascii", "replace").decode("ascii"), error.end
+
+
+def _is_utf(stream: Any) -> bool:
+    return (getattr(stream, "encoding", None) or "utf-8").lower().startswith("utf")
+
+
+def _tolerant_streams() -> None:
+    """Print stand-ins instead of failing where a stream has no bars and box characters.
+
+    Output that is redirected on Windows uses the code page of the system.
+    """
+    codecs.register_error("fairness_ledger", _stand_in)
+    for stream in (sys.stdout, sys.stderr):
+        if not _is_utf(stream) and hasattr(stream, "reconfigure"):
+            stream.reconfigure(errors="fairness_ledger")
+
+
 def _emit_json(payload: Any, target: str, console: Console) -> None:
-    text = json.dumps(payload, indent=2, ensure_ascii=False, allow_nan=False) + "\n"
+    ascii_only = target == STDOUT and not _is_utf(sys.stdout)
+    text = json.dumps(payload, indent=2, ensure_ascii=ascii_only, allow_nan=False) + "\n"
     if target == STDOUT:
         sys.stdout.write(text)
         return
@@ -234,7 +265,9 @@ def _cmd_export(args: argparse.Namespace, console: Console) -> int:
         raise NotFound("no fact passes these filters; nothing was written")
     rows = add_links(rows, filings)
     if args.out == STDOUT:
-        rows.to_csv(sys.stdout, index=False)
+        if hasattr(sys.stdout, "reconfigure"):  # data are UTF-8 everywhere
+            sys.stdout.reconfigure(encoding="utf-8")
+        rows.to_csv(sys.stdout, index=False, lineterminator="\n")
         return 0
     path = write_table(rows, args.out)
     console.print(
@@ -358,7 +391,7 @@ def _cmd_extract(args: argparse.Namespace, console: Console) -> int:
         "rejections_by_reason": rejections,
     }
     (Path(args.out) / "extraction_summary.json").write_text(
-        json.dumps(summary, indent=2, sort_keys=True) + "\n"
+        json.dumps(summary, indent=2, sort_keys=True) + "\n", encoding="utf-8", newline="\n"
     )
     console.print(f"{len(frame)} facts from {summary['n_filings']} filings -> {paths[0].parent}")
     return 0
@@ -719,6 +752,7 @@ def _separate_json(argv: Sequence[str]) -> list[str]:
 
 
 def main(argv: Sequence[str] | None = None) -> int:
+    _tolerant_streams()
     args = build_parser().parse_args(_separate_json(sys.argv[1:] if argv is None else argv))
     if args.command is None:
         sys.stdout.write(START)

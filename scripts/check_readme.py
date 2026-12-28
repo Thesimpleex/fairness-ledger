@@ -204,7 +204,7 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("--write", action="store_true", help="update the files in place")
     args = parser.parse_args(argv)
-    numbers = values(json.loads((ROOT / "docs" / "results.json").read_text()))
+    numbers = values(json.loads((ROOT / "docs" / "results.json").read_text(encoding="utf-8")))
     failed = False
     for name in FILES:
         path = ROOT / name
@@ -216,7 +216,7 @@ def main(argv: list[str] | None = None) -> int:
         for problem in problems + outdated:
             print(f"{name}: {problem}")
         if args.write and text != old:
-            path.write_text(text, encoding="utf-8")
+            path.write_text(text, encoding="utf-8", newline="\n")
             print(f"{name}: updated")
             _, problems = check_numbers(text, SECTIONS.get(name, ()), numbers)
             outdated = []

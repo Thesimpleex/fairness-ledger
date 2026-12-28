@@ -4,8 +4,11 @@ import csv
 import gzip
 import io
 import json
+import os
+import subprocess
 import sys
 
+import pandas as pd
 import pytest
 from rich.console import Console
 
@@ -235,7 +238,7 @@ def test_json_output_is_complete_and_alone_on_stdout(capsys):
 def test_json_can_go_to_a_file(tmp_path, capsys):
     target = tmp_path / "twitter.json"
     assert run(capsys, "football", "twitter", "--json", str(target))[0] == 0
-    assert json.loads(target.read_text())["offer"]["value"] == 54.2
+    assert json.loads(target.read_text(encoding="utf-8"))["offer"]["value"] == 54.2
 
 
 def test_cite_quotes_sentence_filing_and_link(capsys):
@@ -310,3 +313,41 @@ def test_missing_sec_user_agent_is_a_clean_error(monkeypatch, tmp_path, capsys):
     )  # fmt: skip
     assert code == 2
     assert "SEC_USER_AGENT" in err
+
+
+@pytest.mark.parametrize(
+    "command",
+    [
+        [],
+        ["football", "twitter"],
+        ["show", "twitter"],
+        ["search", "tiffany"],
+        ["benchmark", "discount_rate", "--value", "9.5", "--sector", "software"],
+    ],
+)
+def test_output_redirected_with_a_western_code_page(command):
+    """A redirected stream on Windows is cp1252, which has no bars and box characters."""
+    env = {**os.environ, "PYTHONIOENCODING": "cp1252", "PYTHONUTF8": "0", "COLUMNS": "80"}
+    argv = [sys.executable, "-m", "fairness_ledger.cli", *command]
+    done = subprocess.run(argv, env=env, capture_output=True, check=False)
+    assert done.returncode in (0, 2), done.stderr
+    assert b"Traceback" not in done.stderr
+    text = done.stdout.decode("cp1252")
+    assert "?" not in text.replace("company?", "")
+    if command[:1] == ["football"]:
+        assert "#####|####" in text
+
+
+def test_data_on_a_western_code_page_stay_exact():
+    env = {**os.environ, "PYTHONIOENCODING": "cp1252", "PYTHONUTF8": "0"}
+    run = [sys.executable, "-m", "fairness_ledger.cli"]
+    done = subprocess.run([*run, "show", "twitter", "--json"], env=env, capture_output=True)
+    facts = load()
+    expected = facts[facts["deal_id"] == "0001193125-22-202163"]["snippet"]
+    assert [f["snippet"] for f in json.loads(done.stdout)["facts"]] == expected.tolist()
+    query = ["export", "--field", "offer_price", "--years", "2022", "--out", "-"]
+    done = subprocess.run([*run, *query], env=env, capture_output=True)
+    assert b"\r\r\n" not in done.stdout
+    rows = pd.read_csv(io.BytesIO(done.stdout), dtype=str)
+    chosen = facts[(facts["field"] == "offer_price") & (facts["year"] == 2022)]
+    assert rows["snippet"].tolist() == chosen["snippet"].tolist()

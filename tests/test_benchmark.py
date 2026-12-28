@@ -108,7 +108,7 @@ def test_histogram_counts_every_value_once():
 
 
 def test_released_benchmarks_reproduce_the_published_medians_by_year():
-    published = json.loads((ROOT / "docs" / "results.json").read_text())
+    published = json.loads((ROOT / "docs" / "results.json").read_text(encoding="utf-8"))
     rows = published["analyses"]["market_practice_by_year"]
     facts = load(ROOT / "data" / "release")
     for row in rows:

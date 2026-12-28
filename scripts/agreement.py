@@ -68,7 +68,7 @@ def main() -> int:
                 print(f"{g.accession} {g.field} {g.low:g}-{g.high:g} {g.advisor} | {g.quote[:90]}")
     if args.out:
         public = {k: v for k, v in result.items() if not k.startswith("only_")}
-        args.out.write_text(json.dumps(public, indent=1) + "\n")
+        args.out.write_text(json.dumps(public, indent=1) + "\n", encoding="utf-8")
     return 0
 
 

@@ -57,7 +57,7 @@ FROZEN = {"holdout2": "holdout2.sha256"}
 
 
 def load_manifest(root: Path, split: str) -> list[dict[str, str]]:
-    manifest = json.loads((root / "gold" / "manifest.json").read_text())
+    manifest = json.loads((root / "gold" / "manifest.json").read_text(encoding="utf-8"))
     return [m for m in manifest if m["split"] == split]
 
 
@@ -72,7 +72,7 @@ def verify_frozen(root: Path, split: str = "holdout2") -> bool:
     paths = label_paths(root, split)
     if not digest_file.exists() or not paths or not all(p.exists() for p in paths):
         return False
-    return labels_digest(paths) == digest_file.read_text().split()[0]
+    return labels_digest(paths) == digest_file.read_text(encoding="utf-8").split()[0]
 
 
 def run_split(root: str | Path, split: str, workers: int | None = None) -> SplitRun:

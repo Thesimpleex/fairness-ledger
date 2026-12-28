@@ -61,17 +61,19 @@ def main() -> int:
     parser.add_argument("--workers", type=int)
     args = parser.parse_args()
     target = ROOT / "gold" / "manifest.json"
-    manifest = json.loads(target.read_text())
+    manifest = json.loads(target.read_text(encoding="utf-8"))
     if any(m["split"] == args.split for m in manifest):
         print(f"{args.split} is in the manifest already", file=sys.stderr)
         return 1
     deals = read_catalog(ROOT / "data" / "release" / "filings.csv")
-    pool = set((ROOT / "gold" / "dev_pool.txt").read_text().split())
+    pool = set((ROOT / "gold" / "dev_pool.txt").read_text(encoding="utf-8").split())
     labelled = {m["accession"] for m in manifest}
     if args.split.startswith("dev"):
         filings = [f for d in deals for f in d.filings if f.accession in pool - labelled]
     else:
-        seen = pool | set((ROOT / "gold" / "read_after_freeze.txt").read_text().split())
+        seen = pool | set(
+            (ROOT / "gold" / "read_after_freeze.txt").read_text(encoding="utf-8").split()
+        )
         filings = [f for d in deals if not seen & set(d.accessions) for f in d.filings]
     with ProcessPoolExecutor(args.workers) as ex:
         dom = dict(
@@ -93,7 +95,7 @@ def main() -> int:
             if lo <= f.year <= hi
         ]
         drawn += pick(sorted(cands, key=lambda c: c["accession"]), args.per_era, rng)
-    target.write_text(json.dumps(manifest + drawn, indent=1) + "\n")
+    target.write_text(json.dumps(manifest + drawn, indent=1) + "\n", encoding="utf-8", newline="\n")
     print(len(drawn), Counter(m["era"] for m in drawn))
     print(Counter(m["dominant_advisor"] for m in drawn).most_common())
     return 0

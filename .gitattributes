@@ -1,0 +1,5 @@
+# The digests of the label files and of the normalised texts assume LF line endings.
+* text=auto eol=lf
+# Released data are stored byte for byte.
+data/release/* -text
+*.png binary

@@ -146,7 +146,9 @@ def test_block_bootstrap_resamples_years():
 
 def test_yield_lookup_uses_last_observation_on_or_before(tmp_path):
     path = tmp_path / "dgs10.csv"
-    path.write_text("date,dgs10\n2020-01-02,1.8\n2020-01-03,1.9\n2020-01-06,2.0\n")
+    path.write_text(
+        "date,dgs10\n2020-01-02,1.8\n2020-01-03,1.9\n2020-01-06,2.0\n", encoding="utf-8"
+    )
     series = load_dgs10(path)
     got = yield_on(series, pd.Series(["2020-01-01", "2020-01-04", "2020-01-06", "2020-02-01"]))
     assert math.isnan(got[0])
