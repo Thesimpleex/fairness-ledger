@@ -21,6 +21,7 @@ from . import __version__
 DEFAULT_RAW = "data/raw"
 DEFAULT_RELEASE = "data/release"
 DEFAULT_CATALOG = f"{DEFAULT_RELEASE}/filings.csv"
+DEFAULT_CORRECTIONS = "data/corrections.csv"
 REPOSITORY = "https://github.com/Thesimpleex/fairness-ledger"
 STDOUT = "-"
 
@@ -368,9 +369,17 @@ def _cmd_fetch(args: argparse.Namespace, console: Console) -> int:
 
 def _cmd_extract(args: argparse.Namespace, console: Console) -> int:
     from .catalog import read_catalog
-    from .dataset import build_dataset, write_dataset
+    from .corrections import read_corrections, write_removed
+    from .dataset import build_dataset, correct, write_dataset
 
     _need(Path(args.catalog), "filing catalog", "run `fairness-ledger fetch` first")
+    if not args.no_corrections:
+        _need(
+            Path(args.corrections),
+            "list of corrections",
+            "--no-corrections writes the facts as extracted",
+        )
+        corrections = read_corrections(args.corrections)
     _need(Path(args.raw_dir) / "filings", "cached filings", "run `fairness-ledger fetch` first")
     deals = read_catalog(args.catalog)
     with _progress(console) as bar:
@@ -382,13 +391,20 @@ def _cmd_extract(args: argparse.Namespace, console: Console) -> int:
         frame, rejections = build_dataset(
             deals, args.raw_dir, workers=args.workers, progress=progress
         )
+    counts = {}
+    if not args.no_corrections:
+        frame, removed = correct(frame, corrections, {a for d in deals for a in d.accessions})
+        counts = {"n_corrected": int((frame["corrected"] != "").sum()), "n_removed": len(removed)}
     paths = write_dataset(frame, args.out)
+    if not args.no_corrections:
+        write_removed(removed, args.out)
     summary = {
         "n_filings": sum(len(d.filings) for d in deals),
         "n_deals": len(deals),
         "n_facts": len(frame),
         "facts_by_field": {k: int(v) for k, v in frame.groupby("field").size().items()},
         "rejections_by_reason": rejections,
+        **counts,
     }
     (Path(args.out) / "extraction_summary.json").write_text(
         json.dumps(summary, indent=2, sort_keys=True) + "\n", encoding="utf-8", newline="\n"
@@ -710,13 +726,15 @@ def build_parser() -> argparse.ArgumentParser:
         "extract",
         _cmd_extract,
         "clone only: extract facts from the downloaded proxies",
-        "Extract the facts from the cached filings and write the dataset. Needs the filings that\n"
-        "`fetch` downloads; meant for a clone of the repository.",
+        "Extract the facts from the cached filings, apply the list of corrections and write the\n"
+        "dataset. Needs the filings that `fetch` downloads; meant for a clone of the repository.",
         ["extract --workers 4"],
     )
     p.add_argument("--catalog", default=DEFAULT_CATALOG, metavar="FILE")
     p.add_argument("--raw-dir", default=DEFAULT_RAW, metavar="DIR")
     p.add_argument("--out", default=DEFAULT_RELEASE, metavar="DIR")
+    p.add_argument("--corrections", default=DEFAULT_CORRECTIONS, metavar="FILE")
+    p.add_argument("--no-corrections", action="store_true", help="write the facts as extracted")
     p.add_argument("--workers", type=int, default=None)
 
     p = command(

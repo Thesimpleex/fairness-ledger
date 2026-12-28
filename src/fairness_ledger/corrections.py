@@ -20,6 +20,21 @@ FIELDS = ["fact_id", "attribute", "old", "new", "reason"]
 REMOVE = "remove"
 ATTRIBUTES = ("field", "advisor", "analysis", "subject", "metric")
 REMOVED_FILE = "removed_facts.csv"
+REMOVED_COLUMNS = [
+    "fact_id",
+    "deal_id",
+    "company",
+    "filing_date",
+    "field",
+    "low",
+    "high",
+    "unit",
+    "advisor",
+    "subject",
+    "analysis",
+    "snippet",
+    "reason",
+]
 
 
 class CorrectionError(ValueError):
@@ -100,6 +115,13 @@ def apply_corrections(
     gone = list(reasons)
     removed = facts.loc[gone].assign(reason=[reasons[i] for i in gone])
     return out.drop(index=gone), removed
+
+
+def write_removed(removed: pd.DataFrame, directory: str | Path) -> Path:
+    """Write the removed facts with the reasons next to the dataset."""
+    path = Path(directory) / REMOVED_FILE
+    removed[REMOVED_COLUMNS].to_csv(path, index=False, lineterminator="\n")
+    return path
 
 
 def extracted_field(field: str, corrected: object) -> str:
