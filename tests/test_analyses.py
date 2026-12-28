@@ -62,6 +62,23 @@ def test_bank_disagreement_pairs_advisors_within_a_deal():
     assert result["terminal_growth"]["n_pairs"] == 0
 
 
+def test_two_banks_are_compared_only_if_one_proxy_states_both():
+    def rate(advisor, accession, day, cik="1", current=True):
+        kw = {"accession": accession, "filing_date": day, "cik": cik, "current": current}
+        return fact("d", "discount_rate", 8.0, 10.0, advisor=advisor, **kw)
+
+    def pairs(*rows):
+        return len(pairwise_differences(advisor_values(pd.DataFrame(rows), "discount_rate")))
+
+    first = rate("Lazard", "a", "2020-01-02", current=False)
+    assert pairs(first, rate("UBS", "b", "2020-05-02")) == 0  # a new proxy with another bank
+    assert pairs(rate("Lazard", "a", "2020-01-02"), rate("UBS", "b", "2020-05-02")) == 1  # repeated
+    assert pairs(first, rate("UBS", "a", "2020-01-02", current=False)) == 1
+    copy = rate("UBS", "b", "2020-01-05", cik="2", current=False)  # other party of a joint proxy
+    assert pairs(first, copy) == 1
+    assert pairs(first, {**copy, "cik": "1"}) == 0  # the same company: an amended proxy
+
+
 def exit_dcf(accession, advisor, implied_high=None):
     rows = [fact(accession, "exit_multiple", 8.0, 10.0, advisor=advisor)]
     if implied_high is not None:
@@ -101,6 +118,15 @@ def test_exit_multiple_dcf_of_an_amended_proxy_counts_once():
     assert result["n_with_disclosed_implied_growth"] == 0
 
 
+def test_implied_growth_of_another_company_does_not_cover_a_unit():
+    rows = exit_dcf("a1", "Lazard")
+    rows += [fact("a1", "implied_growth", 1.0, 5.0, subject="acquirer", span_start=1500)]
+    rows += [{**r, "subject": "acquirer"} for r in exit_dcf("a1", "Lazard")]
+    result = implied_growth_check(pd.DataFrame(rows))
+    assert result["n_exit_multiple_dcfs"] == 2
+    assert result["covered_by_subject"] == {"acquirer": 1}
+
+
 def test_implied_growth_counts_covered_units_by_advisor_and_company():
     rows = exit_dcf("a1", "Lazard", 3.0) + exit_dcf("a2", "Lazard", 5.0)
     rows += exit_dcf("a3", "UBS", 7.5) + exit_dcf("a4", "UBS")  # the last discloses nothing
@@ -108,7 +134,7 @@ def test_implied_growth_counts_covered_units_by_advisor_and_company():
     result = implied_growth_check(pd.DataFrame(rows))
     assert result["covered_by_advisor"] == {"Lazard": 2, "UBS": 2}
     assert result["covered_by_subject"] == {"target": 3, "acquirer": 1}
-    text = "2 of the 4 disclosures are by Lazard, and 1 are not about the target."
+    text = "2 of the 4 rates are by Lazard, and 1 are not about the target."
     assert disclosure_note(result) == text
     by_name = {"Barclays": 1, "Lazard": 3}  # order of docs/results.json
     assert disclosure_note({**result, "covered_by_advisor": by_name}).startswith("3 of the 4")

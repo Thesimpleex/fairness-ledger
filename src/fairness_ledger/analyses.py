@@ -25,7 +25,7 @@ import pandas as pd
 
 from .gold import wilson_interval
 from .market import yield_on
-from .versions import current_proxy
+from .versions import current_proxy, proxies_of
 
 NOMINAL_GROWTH_BOUND_PCT = 4.0
 FINANCIAL_SIC = tuple(str(s) for s in range(60, 68))
@@ -53,7 +53,9 @@ def advisor_values(facts: pd.DataFrame, field: str, single_only: bool = False) -
     """One value per (deal, advisor): the median midpoint of the advisor's target DCF facts.
 
     With ``single_only`` only advisors that state exactly one such range in the deal are
-    kept, which removes ambiguity about scenarios and repeated statements.
+    kept, which removes ambiguity about scenarios and repeated statements. The column
+    ``proxies`` names the proxies of the deal that state the ranges (see
+    :func:`fairness_ledger.versions.proxies_of`).
     """
     sub = _target_dcf(facts, field)
     if single_only and not sub.empty:
@@ -61,18 +63,28 @@ def advisor_values(facts: pd.DataFrame, field: str, single_only: bool = False) -
         size = sub.groupby(["deal_id", "advisor"])["mid"].transform("size")
         sub = sub[size == 1]
     if sub.empty:
-        return pd.DataFrame(columns=["deal_id", "advisor", "value"])
-    grouped = sub.groupby(["deal_id", "advisor"])["mid"].median().rename("value").reset_index()
-    return grouped
+        return pd.DataFrame(columns=["deal_id", "advisor", "value", "proxies"])
+    sub["proxies"] = proxies_of(sub)
+    return (
+        sub.groupby(["deal_id", "advisor"])
+        .agg(value=("mid", "median"), proxies=("proxies", lambda sets: frozenset().union(*sets)))
+        .reset_index()
+    )
 
 
 def pairwise_differences(values: pd.DataFrame) -> pd.DataFrame:
-    """Absolute differences between advisors within a deal (one row per advisor pair)."""
+    """Absolute differences between advisors within a deal (one row per advisor pair).
+
+    With a column ``proxies`` (see :func:`advisor_values`) two advisors are compared only if one
+    proxy states ranges of both: a deal can have a second proxy with another bank.
+    """
     rows: list[dict[str, Any]] = []
     for deal_id, group in values.groupby("deal_id"):
         if len(group) < 2:
             continue
         for (_, a), (_, b) in combinations(group.iterrows(), 2):
+            if "proxies" in group and a["proxies"].isdisjoint(b["proxies"]):
+                continue
             rows.append(
                 {
                     "deal_id": deal_id,
@@ -102,7 +114,7 @@ def _cluster_bootstrap_median(pairs: pd.DataFrame, draws: int, seed: int) -> tup
 def bank_disagreement(
     facts: pd.DataFrame, draws: int = 2000, seed: int = 0, single_only: bool = False
 ) -> dict[str, Any]:
-    """Distribution of differences between two advisors' target-DCF midpoints, per deal."""
+    """Differences between the target-DCF midpoints of two advisors in the same proxy."""
     result: dict[str, Any] = {}
     for field, label in (
         ("discount_rate", "discount_rate"),
@@ -134,14 +146,14 @@ def bank_disagreement(
 def implied_growth_check(
     facts: pd.DataFrame, bounds: tuple[float, ...] = (3.0, 4.0, 5.0, 6.0), window: int = 6000
 ) -> dict[str, Any]:
-    """Share of exit-multiple DCFs whose disclosed implied perpetuity growth exceeds a bound.
+    """Share of exit-multiple DCFs whose implied perpetuity growth exceeds a bound.
 
     An analysis unit is ``(deal, advisor, subject)`` with at least one exit-multiple fact in a
     DCF; a deal with an amended proxy counts once. The unit is *covered* if an implied-growth
-    fact of the same filing and advisor lies within ``window`` characters of one of its
-    exit-multiple facts. Shares are computed only over
-    covered units; coverage itself is reported, and how the covered units are distributed over
-    advisors and valued companies.
+    fact of the same filing, advisor and valued company lies within ``window`` characters of one
+    of its exit-multiple facts. Shares are computed only over covered units; coverage itself is
+    reported, and how the covered units are distributed over advisors and valued companies. The
+    coverage is a lower bound for disclosure, because the extraction misses some statements.
     """
     exits = facts[
         (facts["field"] == "exit_multiple")
@@ -151,7 +163,11 @@ def implied_growth_check(
     implied = facts[facts["field"] == "implied_growth"]
     units: list[dict[str, Any]] = []
     for (deal_id, advisor, subject), group in exits.groupby(["deal_id", "advisor", "subject"]):
-        near = implied[(implied["deal_id"] == deal_id) & (implied["advisor"] == advisor)]
+        near = implied[
+            (implied["deal_id"] == deal_id)
+            & (implied["advisor"] == advisor)
+            & (implied["subject"] == subject)
+        ]
         places = group.groupby("accession")["span_start"].agg(list).to_dict()
         close = [
             any(abs(position - start) <= window for position in places.get(accession, ()))
@@ -219,7 +235,7 @@ def disclosure_note(implied: dict[str, Any]) -> str:
     n = by_advisor[advisor]
     total = implied["n_with_disclosed_implied_growth"]
     other = total - implied["covered_by_subject"].get("target", 0)
-    return f"{n} of the {total} disclosures are by {advisor}, and {other} are not about the target."
+    return f"{n} of the {total} rates are by {advisor}, and {other} are not about the target."
 
 
 def _counts(column: pd.Series) -> dict[str, int]:
