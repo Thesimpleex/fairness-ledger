@@ -256,8 +256,9 @@ def _render_head(console: Console, sub: pd.DataFrame, deal_filings: pd.DataFrame
         console.print(Text(line))
     for _, filing in deal_filings.iterrows():
         n = int((sub["accession"] == filing["accession"]).sum())
+        count = f"{n} facts" if n or len(deal_filings) == 1 else "no facts of its own"
         console.print(
-            Text(f"{filing['form']} filed {filing['file_date']}, {n} facts: ", "dim").append(
+            Text(f"{filing['form']} filed {filing['file_date']}, {count}: ", "dim").append(
                 filing_url(filing["cik"], filing["accession"], filing["filename"])
             ),
             soft_wrap=True,
