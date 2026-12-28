@@ -11,7 +11,10 @@ This module adds *soft* flags to admitted facts, never silently accepting a viol
 * ``wide_range``: a discount rate range wider than 10 percentage points, a growth range wider
   than 5, or a multiple or value per share whose upper end is more than four times the lower;
 * ``far_from_offer``: a value per share of the target that lies entirely below a third or above
-  three times the cash offer price of the deal.
+  three times the cash offer price of the deal;
+* ``subject_doubtful``: the valued company is often misread in two patterns, facts labelled
+  acquirer in a deal without any fact of the target, and values per share labelled acquirer or
+  pro forma whose midpoint lies between half and twice the cash offer price.
 
 It also provides :func:`implied_perpetuity_growth`, the recomputation of the perpetuity growth
 rate implied by an exit multiple, with an explicit timing convention.
@@ -35,6 +38,7 @@ PAIRING_DISTANCE = 3000
 WIDE_RANGE_PCT = {"discount_rate": 10.0, "terminal_growth": 5.0, "implied_growth": 5.0}
 WIDE_RANGE_RATIO = 4.0
 OFFER_DISTANCE = 3.0
+OFFER_NEARNESS = 2.0
 
 
 def implied_perpetuity_growth(
@@ -116,7 +120,11 @@ def add_flags(facts: pd.DataFrame) -> pd.DataFrame:
     for idx in out.index[sel & (out["high"] > NOMINAL_GROWTH_BOUND_PCT)]:
         flags[pos[idx]].add("implied_growth_high")
     _flag_growth_vs_discount(out, flags, pos)
-    for name, marked in (("wide_range", _wide(out)), ("far_from_offer", _far_from_offer(out))):
+    for name, marked in (
+        ("wide_range", _wide(out)),
+        ("far_from_offer", _far_from_offer(out)),
+        ("subject_doubtful", _subject_doubtful(out)),
+    ):
         for idx in out.index[marked]:
             flags[pos[idx]].add(name)
     out["flags"] = [";".join(sorted(f)) for f in flags]
@@ -128,6 +136,20 @@ def _wide(facts: pd.DataFrame) -> pd.Series:
     marked = width > facts["field"].map(WIDE_RANGE_PCT).fillna(math.inf)
     ratio = facts["field"].isin(["exit_multiple", "implied_multiple", "value_per_share"])
     return marked | (ratio & (width > 0) & (facts["high"] > WIDE_RANGE_RATIO * facts["low"]))
+
+
+def _subject_doubtful(facts: pd.DataFrame) -> pd.Series:
+    if not {"deal_id", "subject"} <= set(facts.columns):
+        return pd.Series(False, index=facts.index)
+    has_target = (facts["subject"] == "target").groupby(facts["deal_id"]).transform("any")
+    alone = (facts["subject"] == "acquirer") & ~has_target
+    offers = facts[facts["field"] == "offer_price"].groupby("deal_id")["low"].agg(["min", "max"])
+    middle = (facts["low"] + facts["high"]) / 2
+    near = (middle >= facts["deal_id"].map(offers["min"]) / OFFER_NEARNESS) & (
+        middle <= facts["deal_id"].map(offers["max"]) * OFFER_NEARNESS
+    )
+    other = facts["subject"].isin(["acquirer", "pro_forma"]) & (facts["field"] == "value_per_share")
+    return alone | (other & near)
 
 
 def _far_from_offer(facts: pd.DataFrame) -> pd.Series:

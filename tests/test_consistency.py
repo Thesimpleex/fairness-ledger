@@ -115,3 +115,21 @@ def test_values_far_from_the_cash_offer_are_flagged():
     ]
     flags = add_flags(pd.DataFrame(rows))["flags"]
     assert ["far_from_offer" in f for f in flags] == [False, True, False, True, False, False]
+
+
+def test_doubtful_subjects_are_flagged():
+    facts = pd.DataFrame(
+        [
+            # deal 1: only the acquirer is valued
+            {**_row("1", "discount_rate", 8, 9, 0, subject="acquirer"), "deal_id": "1"},
+            {**_row("1", "value_per_share", 20, 30, 9, subject="pro_forma"), "deal_id": "1"},
+            # deal 2: a cash offer of 20 and three values that are not labelled target
+            {**_row("2", "offer_price", 20, 20, 0, subject=""), "deal_id": "2"},
+            {**_row("2", "value_per_share", 18, 25, 1, subject="target"), "deal_id": "2"},
+            {**_row("2", "value_per_share", 18, 25, 2, subject="acquirer"), "deal_id": "2"},
+            {**_row("2", "value_per_share", 90, 99, 3, subject="acquirer"), "deal_id": "2"},
+            {**_row("2", "discount_rate", 8, 9, 4, subject="acquirer"), "deal_id": "2"},
+        ]
+    )
+    marked = add_flags(facts)["flags"].str.contains("subject_doubtful")
+    assert list(marked) == [True, False, False, False, True, False, False]
