@@ -109,3 +109,27 @@ def test_the_fact_cited_in_the_readme_exists():
     text = (ROOT / "README.md").read_text(encoding="utf-8")
     cited = re.findall(r"fairness-ledger cite ([\d-]+:\w+:\d+)`", text)
     assert cited and set(cited) <= set(load()["fact_id"])
+
+
+def test_changelog_states_the_present_results():
+    """The new value of every "from ... to ..." in the changelog comes from the results."""
+    results = json.loads((ROOT / "docs" / "results.json").read_text(encoding="utf-8"))
+    new = check_readme.values(results)
+    text = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
+    for template in (
+        "29,242 to {n_facts:,} facts",
+        "2,925 to {n_deals:,} deals",
+        "0.70 to {pair_median:.2f} points; 1 point or more in {pair_ge1:.0%} of the pairs",
+        "17% to {pair_ge2:.0%} (526 to {pairs:,} pairs, 356 to {pair_deals:,} deals)",
+        "0.375 to {growth_pair_median:.3f} points (180 to {growth_pairs:,} pairs)",
+        "0.60 to {slope:.2f} points (95% interval 0.31 to 0.77, now {slope_lo:.2f} to "
+        "{slope_hi:.2f}; 1,219 to {slope_deals:,} deals); within industries 0.60 to {slope_fe:.2f}",
+        "-0.11 to {growth_slope:.2f} (687 to {growth_deals:,} deals)",
+        "10.0% to {rate_2021:.1f}% for 2021, 12.1% to {rate_2023:.1f}% for 2023",
+        "92 of 1,578 (5.8%) to {implied_n:,} of {implied_total:,} ({implied_coverage:.1%})",
+        "46% to {implied_high:.0%}, midpoint in 26% to {implied_mid:.0%}",
+        "reaches {p:.1%} precision and {r:.1%} recall, against {old_p:.1%} and {old_r:.1%}",
+        "{old_key_p:.1%} precision and {old_key_r:.1%} recall with version 0.1.0 and "
+        "{key_p:.1%} and {key_r:.1%} with version 0.2.0",
+    ):
+        assert template.format(**new) in text

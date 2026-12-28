@@ -79,7 +79,7 @@ COLUMNS: dict[str, str] = {
     "layout": "sentence or table: where in the filing the value stands.",
     "flags": "Semicolon-separated soft consistency flags (see docs/methodology.md).",
     "corrected": (
-        "Attributes corrected after reading the filing, with the extracted value "
+        "Attributes corrected after an automated check, with the extracted value "
         "('analysis=dcf'); empty for facts as extracted (see data/corrections.csv)."
     ),
     "n_filings": "Number of filings of the deal that contain the same statement.",

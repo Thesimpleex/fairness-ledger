@@ -110,7 +110,7 @@ version 0.1.0 (one-to-one matching with overlapping spans) is reported next to i
 
 The labels of `dev` and `dev2` were written once by the author of the extractor. For version 0.2.0
 they were revised to the definitions above. Values per share were taken over from the extractor's
-output after each had been read in the filing, and values it had missed were added; for this field
+output after an automated reader had checked each in the filing, and values it had missed were added; for this field
 the two splits are therefore a check against regressions and no independent measurement. The
 labels of `dev2` as published with 0.1.0 are kept in `gold/holdout_v1/labels`.
 `scripts/agreement.py` compares two independent label sets of the same filings.

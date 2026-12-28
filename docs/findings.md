@@ -24,13 +24,13 @@ In 818 deals the proxy states a cash offer and a DCF range for the target. The o
 
 **Selection.** The sample contains only deals paid entirely in cash that reached a definitive proxy with a fairness opinion. An offer that a bank could not call fair does not appear. The shares do not describe offers in general, and a place inside the range does not show that a price was fair.
 
-**Offers below the DCF range.** All 14 cases were read in the filing:
+**Offers below the DCF range.** All 14 cases were read in the filing by an automated reader; no person checked them:
 
 - In five, the offer is below every DCF range for the whole company: NetSpend, Ramtron, Intricon, ISTA Pharmaceuticals and IntegraMed.
 - In eight, the proxy states several forecast cases or methods, and the offer is inside or above at least one of them: UTi, LMI Aerospace, Zipcar, Multiband, Telenav, CynergisTek, Clearwire and Fushi Copperweld.
 - In one, the comparison fails: for Verona Pharma, values per American depositary share stand next to a price per ordinary share.
 
-The cases below the other two types of range were not read one by one.
+The cases below the other two types of range were not examined one by one.
 
 ## Discount rates follow interest rates, partly
 
@@ -44,7 +44,7 @@ A ten-year Treasury yield that is one percentage point higher goes with a discou
 The yield explains little of the difference between deals: R² is 0.03. The slope also differs by period: 0.45 for proxies filed up to 2021 and 0.90 for those filed from 2022.
 
 <!-- history -->
-Version 0.1.0 reported 0.60 for the same slope. The difference comes from the sample, not from the values: for the 1,150 deals in both versions the slope is 0.62 with the old data and 0.64 with the new. 331 deals entered, most of them because a discount rate is now assigned to the target instead of another company, and 40 left; 29 further deals of version 0.1.0 were second copies of joint proxies. The estimate therefore depends on which deals are included, and should be read together with its interval.
+Version 0.1.0 reported 0.60 for the same slope. The difference comes from the sample, not from the values: for the 1,150 deals in both versions the slope is 0.62 with the old data and 0.64 with the new. 331 deals entered, most of them because a discount rate is now assigned to the target and to a named advisor, and 40 left; 29 further deals of version 0.1.0 were second copies of joint proxies. The estimate therefore depends on which deals are included, and should be read together with its interval.
 <!-- /history -->
 
 Gormsen and Huber (2025) study a different object, the discount rates managers use inside firms. They also find that these rates move less than one for one with the cost of capital.
@@ -65,7 +65,7 @@ A discounted cash flow analysis (DCF) can end with a multiple of the last year's
   <img alt="Bar chart: precision and recall by field on 40 held-out filings, version 0.2.0 next to version 0.1.0" src="figures/extraction-quality-light.png">
 </picture>
 
-Precision is the share of extracted values that are correct, recall the share of stated values that are found. The 40 filings were not read during development. Automated readers labelled them; no person annotated the filings. How they were chosen, how well the readers agree and where the extractor fails is described in [methodology.md](methodology.md#second-holdout), and every error in the [audit](../gold/holdout2/audit.md).
+Precision is the share of extracted values that are correct, recall the share of stated values that are found. The 40 filings were not read during development. Automated readers labelled them; no person annotated the filings. The scores belong to the extraction before the corrections, and no filing of the holdout was corrected. How they were chosen, how well the readers agree and where the extractor fails is described in [methodology.md](methodology.md#second-holdout), and every error in the [audit](../gold/holdout2/audit.md).
 
 ## Earlier studies
 

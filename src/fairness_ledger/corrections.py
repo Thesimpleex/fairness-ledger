@@ -1,4 +1,4 @@
-"""Corrections of extracted facts that were read in the filing.
+"""Corrections of extracted facts that an automated reader checked in the filing.
 
 ``data/corrections.csv`` lists every change made to the output of the extractor, one row per
 change: the fact, the attribute (or ``remove``), the extracted value, the correct value and the

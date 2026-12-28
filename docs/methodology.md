@@ -171,9 +171,10 @@ and columns headed Low and High. Left out, with a reason in the rejection counts
 - everything outside the opinion sections, so bids and preliminary values in the background
   section are not part of the data.
 
-Values of the type `other` are much less reliable than those of the named analyses. In a sample
-read after the extractor was fixed, about four in ten were no result of a valuation: values of the
-consideration, assumed takeover prices, prices of past purchases. The analyses in section 7 do not
+Values of the type `other` are much less reliable than those of the named analyses. An automated
+reader examined a sample after the extractor was fixed: about four in ten were no result of a
+valuation, but values of the consideration, assumed takeover prices or prices of past purchases.
+No person checked the sample. The analyses in section 7 do not
 use them, and aggregations should filter by `analysis`.
 
 ### Offer price and fees
@@ -191,9 +192,10 @@ part payable for the opinion is `fee_opinion`. A part "of which", or an addition
 depends on closing is `fee_contingent`. If the opinion fee is the only fee of the engagement it is
 `fee_total` and `fee_opinion`. Rules are meant to leave out retainers, signing fees, expense
 reimbursements, financing roles, termination fees, earlier engagements and payments to companies
-that are not advisors, but they do not catch every case. Fees are the weakest of the frequent
-fields: in a later check of 40 randomly drawn total fees, 6 were wrong.
-In a blank-check merger the sentence itself must name the advisor.
+that are not advisors, but they do not catch every case. In a blank-check merger the sentence
+itself must name the advisor. Fees are the weakest of the frequent fields: when an automated reader
+later compared 40 randomly drawn total fees with the filings, 6 were wrong. No person repeated this
+check.
 
 The valuation date is a date tied to the discounting in the same sentence ("discounted to present
 value as of ..."); dates of balance sheets, prices or market parameters do not count.
@@ -223,13 +225,13 @@ were not tested on sec.gov.
 
 ### Corrections
 
-The extractor reads every filing with the same rules and makes errors. Errors that were found while
-the finished dataset was read are corrected in a separate step, so that the output of the extractor
+The extractor reads every filing with the same rules and makes errors. Errors that an automated
+reader found in the finished dataset are corrected in a separate step, so that the output of the extractor
 and the change stay visible:
 
 - [`data/corrections.csv`](../data/corrections.csv) lists each correction with the fact, the
-  attribute, the old value, the new value and the reason. Every entry was read in the filing, by an
-  automated reader; no person checked the list.
+  attribute, the old value, the new value and the reason. An automated reader checked every
+  entry against the filing; no person checked the list.
 - `fairness-ledger extract` applies the list after the extraction. The build stops if a listed fact
   does not exist or if its old value differs. `--no-corrections` writes the facts as extracted.
 - Values are never changed. A fact whose value is wrong is removed and listed with the reason in
@@ -277,7 +279,8 @@ A flag marks a value for reading, not an error. Reserve-based valuations of oil 
 for example, state discount rates of 8% to 35% by reserve category.
 
 `subject_doubtful` marked 939 facts in 142 deals before the corrections. Outside the second holdout
-all of them were read in the filing (924 facts in 137 deals): the valued company was wrong for 425
+an automated reader compared all of them with the filing (924 facts in 137 deals), no person did: the
+valued company was wrong for 425
 facts (46%), in 53 deals for all marked facts and in 36 for some. The first pattern was wrong for 43%
 of its facts, the second for 74%. These facts are corrected. The flag still marks 259 facts in 49
 deals: 15 facts in 5 deals of the second holdout, which are not corrected, and 244 facts that were
@@ -326,7 +329,7 @@ Three splits are scored separately:
 `dev` and `dev2` are a check against regressions only. Their labels were written once by the author
 of the extractor and revised for version 0.2.0, because the definitions became wider (values per
 share of all analyses) and more exact (fees, offer price). Many of the added values per share were
-taken over from the extractor's output after each had been read in the filing.
+taken over from the extractor's output after an automated reader had checked each in the filing.
 
 ### Scoring rule
 
@@ -349,8 +352,8 @@ were replaced before the scoring by the next filings of the same period in the o
 sixteen had been read during development in the meantime, and of one another filing of the same deal
 had been read. `gold/holdout2/draw.csv` lists every drawn filing with its use, and
 `scripts/draw_holdout2.py` repeats the draw. The holdout therefore represents filings outside the
-development; 962 of the 2,967 filings had been read by then (`gold/dev_pool.txt`). Filings read
-later, to check and correct the finished release, are listed in `gold/read_after_freeze.txt`; they did
+development; 962 of the 2,967 filings had been read by then (`gold/dev_pool.txt`). Filings that
+an automated reader opened later, to check and correct the finished release, are listed in `gold/read_after_freeze.txt`; they did
 not influence the extractor and are left out when a further holdout is drawn.
 
 **Labels.** Two automated readers, independent of each other and of the extractor, labelled each
@@ -358,13 +361,15 @@ filing from its text; a third automated reader decided the differences against t
 written rulings (`gold/holdout2/rulings.md`). No person annotated the filings. The readers are
 general-purpose text-reading programs that worked from the written guide, not rules written for this
 project. They rest on the same kind of technology, so errors common to them are possible and would
-not show in their agreement. One of the two readers knew the rulings when it labelled the seventeen replacements. The readers' own labels are in
-`gold/holdout2/reader_a` and `reader_b`. 475 facts are in both sets, 21 only in the first and 29
+not show in their agreement. One of the two
+readers knew the rulings when it labelled the seventeen replacements. The readers' own labels are
+in `gold/holdout2/reader_a` and `reader_b`. 475 facts are in both sets, 21 only in the first and 29
 only in the second: 90.5% of all facts were found by both. For the facts in both, the readers agree
 on the advisor and the valued company throughout and on the type of analysis in 96.4%. They agree
 least on contingent fees (12 of 24 facts in both sets). `scripts/agreement.py` prints the comparison.
 
-**Scores.** The extractor was frozen (commit `41a4a64`) and scored once.
+**Scores.** The extractor was frozen (commit `41a4a64`) and scored once. The scores belong to the
+extraction before the [corrections](#corrections), and no filing of the holdout was corrected.
 
 - All fields: precision 94.5% (95% interval 92.0% to 96.3%), recall 86.9% (83.6% to 89.6%); 496
   labels, 431 found, 25 extra, 65 missed. Resampling filings instead of facts gives 91.5% to 96.6%
@@ -445,8 +450,8 @@ descriptive: deal selection, composition and the timing of disclosure all vary w
 rates.
 
 **Offer against the advisors' ranges.** The unit is (deal, analysis type) for the types `dcf`,
-`comps` and `precedents`. Offer and ranges come from the current proxy of the deal. Included are deals with exactly one cash offer price and at least one
-range of values per share for the target alone, from an opinion section and attributed to a named
+`comps` and `precedents`. Offer and ranges come from the current proxy of the deal. Included are
+deals with exactly one cash offer price and at least one range of values per share for the target alone, from an opinion section and attributed to a named
 advisor. Point values are left out, and the same range of the same advisor counts once. A deal with
 several ranges of one type (two advisors, two sets of projections) is represented by the range from
 the median lower end to the median upper end. The offer lies below, inside (ends included) or above

@@ -29,7 +29,7 @@ $ fairness-ledger search tiffany
 
 ## See one deal in full
 
-`show` prints every advisor's assumptions and results side by side, the fees, and the sentence behind each column. In terminals that support links, a click on the sentence opens the filing at this place (values from tables: at the top).
+`show` prints every advisor's assumptions and results side by side and the fees. Under each table stands one sentence per advisor, the source of the first discount rate or value; `--json` gives every value with its source. In terminals that support links, a click on the sentence opens the filing at this place (values from tables: at the top).
 
 ```text
 $ fairness-ledger show whole foods
@@ -99,11 +99,11 @@ The cash offer of $83.50 lies inside 5 and above 4 of 9 ranges.
 What is not drawn is listed under the chart:
 
 - Values of the type `other`. Many are no valuation of the company, for example a takeover price that a bank assumed for another calculation. `--all` includes them; in Python, `football_field(facts, filings, deal_id, everything=True)`.
-- Ranges of an earlier proxy of the same deal, also included by `--all`.
+- Ranges that only an earlier proxy of the same deal contains, also included by `--all`.
 - Ranges far outside the scale.
 - Ranges for the shares of the other company (`--subject acquirer`).
 
-The offer line appears only in deals paid entirely in cash, because only then does the proxy state the whole price in dollars.
+Ranges of one advisor that would have the same name are numbered. The offer line appears only in deals paid entirely in cash, because only then does the proxy state the whole price in dollars.
 
 `--out kellanova.svg` (or `.png`, `.pdf`) writes a figure and needs matplotlib: `python -m pip install matplotlib`. `--theme dark` switches the colours.
 
@@ -148,7 +148,7 @@ advisors.
 
 ## Quote a value with its source
 
-Every value has an identifier. It stands under the sentences in `show`, in `football --json` and in the column `fact_id` of an export.
+Every value has an identifier. `show` prints it under each quoted sentence; `show --json` and the column `fact_id` of an export give it for all values.
 
 ```text
 $ fairness-ledger cite 0001193125-22-202163:discount_rate:410123
@@ -179,7 +179,7 @@ fairness-ledger export --field fee_total --advisor lazard --out fees.parquet
 
 ## JSON output
 
-`search`, `show`, `football`, `benchmark` and `cite` print JSON with `--json` (or write it with `--json file.json`). A missing value is `null` or an empty string.
+`search`, `show`, `football`, `benchmark` and `cite` print JSON with `--json` (or write it with `--json file.json`; the name must end in `.json`). A missing value is `null` or an empty string.
 
 - `search`, a list with one object per deal: `deal_id`, `filing_date`, `company`, `present_name`, `symbol`, `tickers`, `advisors`, `n_facts`, `matched_by`, `joint_with` (the other companies of a joint proxy)
 - `football`, one object: `deal_id`, `company`, `form`, `filing_date`, `accession`, `subject`, `unit`, `offer`, `earlier_offer`, `rows`, `ticks`, `left_out`, `amended`
@@ -216,7 +216,7 @@ Columns: [data.md](data.md).
 
 ## Rebuild and check the dataset
 
-These commands work in a clone of the repository. `fetch` downloads the filings (about 1.2 GB) from SEC EDGAR; the SEC asks automated clients to identify themselves with a name and an e-mail address.
+These commands work in a clone of the repository. `fetch` does not replace a catalog that covers more filings, and `extract` does not replace a dataset with more facts, unless `--force` is given; `--catalog` and `--out` write elsewhere. `fetch` downloads the filings (about 1.2 GB) from SEC EDGAR; the SEC asks automated clients to identify themselves with a name and an e-mail address.
 
 ```bash
 git clone https://github.com/Thesimpleex/fairness-ledger && cd fairness-ledger

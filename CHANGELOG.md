@@ -11,14 +11,14 @@ Data
 - Values per share of all valuation analyses (trading multiples, precedent transactions, premiums, leveraged buyout, sum of the parts), from sentences and tables; column `layout`. The dataset grows from 29,242 to 43,080 facts.
 - `symbol` in the filing catalog: the trading symbol at the time of the filing, with its sentence.
 - Soft flags `wide_range`, `far_from_offer` and `subject_doubtful`.
-- A list of corrections, `data/corrections.csv`: 978 entries for 974 facts, each read in the filing. `extract` applies it after the extraction and stops if an old value does not fit; `--no-corrections` leaves it out. The column `corrected` names the extracted values, `data/release/removed_facts.csv` lists the 248 facts that are removed. The filings of the second holdout are not corrected.
+- A list of corrections, `data/corrections.csv`: 978 entries for 974 facts. An automated reader checked each entry against the filing; no person checked the list. `extract` applies it after the extraction and stops if an old value does not fit; `--no-corrections` leaves it out. The column `corrected` names the extracted values, `data/release/removed_facts.csv` lists the 248 facts that are removed. The filings of the second holdout are not corrected.
 - Column `current`: whether the current proxy of the deal contains the statement or only an earlier one.
 - Analysis of cash offers against the advisors' value ranges.
 - A second holdout of 40 filings that were not read during development (one partial overlap is described in `docs/methodology.md`). Two automated readers, independent of each other and of the extractor, labelled each filing from its text; a third automated reader decided the differences. No person annotated the filings. The readers' own labels, the rulings, the output of version 0.1.0 on the same filings and an audit of every error are in `gold/holdout2`.
 
 Program
 
-- The dataset is part of the installed package. `load()` looks at the path it is given, `$FAIRNESS_LEDGER_DATA`, `data/release/` of a clone and the packaged copy, in this order.
+- The dataset is part of the installed package. `load()` looks at the path it is given, `$FAIRNESS_LEDGER_DATA`, `data/release/` of a clone of this project and the packaged copy, in this order.
 - Links to the filing: `load(links=True)`, the column `source_url` in exports and JSON, and clickable sentences in `show`. For values from sentences the link opens the filing at the sentence.
 - `search`: deals by former or present company name, trading symbol or accession number; a joint proxy is found under both companies.
 - `football`: the values per share of a deal on one dollar scale with the cash offer, in the terminal or as SVG, PNG or PDF. Values of the type `other` are left out and counted, because many are no valuation; `--all` includes them.
@@ -38,7 +38,8 @@ Documents and checks
 - Evaluation: a fact restated in a filing counts once. The rule of version 0.1.0 is reported next to it (`strict`). The first holdout is a development split now (`dev2`); its published scores and labels are kept in `gold/holdout_v1`. `evaluate` takes `dev`, `dev2` or `holdout2`.
 - Values per share are read from opinion sections only, no longer from the background section.
 - `show` stops with exit code 2 and lists the candidates if several deals match a query. Before, it showed one of them without notice. `--latest` and `--year` select a deal.
-- Errors are one line on standard error. Exit code 2 stands for invalid input, 1 for no match.
+- Errors are one line on standard error. Exit code 2 stands for invalid input, 1 for no match. A closed pipe (`export --out - | head`) and Ctrl-C end a command without a message, with the codes 141 and 130.
+- `fetch` and `extract` do not replace a catalog or dataset that covers more, unless `--force` is given.
 - `report` shows an example deal with links and benchmarks by sector and year.
 - Exhibits state their unit on every axis; decorative callouts are removed, and with them `fairness_ledger.viz.callout`.
 - `fetch` stops with status and reason at an HTTP error that does not pass, asks for a contact in `SEC_USER_AGENT`, and reports company records that could not be loaded.

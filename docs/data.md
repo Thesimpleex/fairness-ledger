@@ -10,7 +10,7 @@ facts = fairness_ledger.load(links=True)  # plus the column source_url
 filings = fairness_ledger.load(kind="filings")  # one row per merger proxy
 ```
 
-`load` looks for the data in this order: the path passed to it, the directory in `$FAIRNESS_LEDGER_DATA`, `data/release/` of a clone, the copy inside the package.
+`load` looks for the data in this order: the path passed to it, the directory in `$FAIRNESS_LEDGER_DATA`, `data/release/` of a clone of this project (the working directory or the clone the package is installed from), the copy inside the package. A directory `data/release/` of another project is not read; pass its path, or `--data-dir` on the command line.
 
 ## Facts
 
@@ -39,7 +39,7 @@ One row per value or range that a filing states. A statement that recurs in an a
 - `valuation_date`: Discounting date stated in the same sentence (ISO), if any.
 - `layout`: sentence or table: where in the filing the value stands.
 - `flags`: Semicolon-separated soft consistency flags (see docs/methodology.md).
-- `corrected`: Attributes corrected after reading the filing, with the extracted value ('analysis=dcf'); empty for facts as extracted (see data/corrections.csv).
+- `corrected`: Attributes corrected after an automated check, with the extracted value ('analysis=dcf'); empty for facts as extracted (see data/corrections.csv).
 - `n_filings`: Number of filings of the deal that contain the same statement.
 - `current`: True if the current proxy of the deal contains the statement, False if only an earlier proxy does (the copies of a joint proxy are one version).
 - `span_start`: Start of the value phrase in the normalised filing text.
@@ -64,7 +64,7 @@ Reading notes:
 - `offer_price` is given only if holders receive cash and nothing else.
 - Spreadsheets: a few snippets begin with "-", which a spreadsheet can take for a formula. Import the column `snippet` as text.
 - `current` is False for statements that only an earlier proxy of the deal contains. Use the rows with True if the present terms of the deal matter, for example to compare the cash offer with the ranges.
-- `corrected` names the extracted value of each attribute that was corrected after reading the filing, for example `subject=acquirer`; it is empty for all other facts.
+- `corrected` names the extracted value of each attribute that was corrected, for example `subject=acquirer`; it is empty for all other facts. An automated reader checked the corrections against the filings; no person did.
 - `flags` marks values to be read before use; it does not say that they are wrong. `wide_range`: a discount rate range wider than 10 percentage points, a growth range wider than 5, or a multiple or value per share whose upper end is more than four times the lower end. `far_from_offer`: a value per share of the target entirely below a third or above three times the cash offer. `subject_doubtful`: the valued company may be another one. All flags: [methodology.md](methodology.md#5-consistency-algebra).
 
 ## Filings
@@ -83,4 +83,4 @@ Reading notes:
 - `dgs10.csv`: Ten-year Treasury yield by day in percent (Federal Reserve Bank of St. Louis, FRED, series [DGS10](https://fred.stlouisfed.org/series/DGS10)), retrieved on 4 October 2026. `fairness_ledger.market.fetch_dgs10(path)` downloads the current series in the same format.
 - `extraction_summary.json`: Number of facts by field, of corrected and removed facts, and of rejected candidates by reason.
 - `removed_facts.csv`: Facts that the list of corrections removes, with the reason. It is in the repository, not in the package.
-- `data/corrections.csv`: The list of corrections: `fact_id`, `attribute` (or `remove`), `old`, `new`, `reason`. It is applied after the extraction; see [methodology.md](methodology.md#corrections).
+- `data/corrections.csv`: The list of corrections: `fact_id`, `attribute` (or `remove`), `old`, `new`, `reason`. An automated reader checked each entry against the filing; no person checked the list. It is applied after the extraction; see [methodology.md](methodology.md#corrections).

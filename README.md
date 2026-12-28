@@ -51,13 +51,13 @@ Exhibits, variants and literature: [docs/findings.md](docs/findings.md).
 
 ## Method
 
-EDGAR full-text search finds the proxies. A rule-based grammar reads ranges and single values and assigns bank, analysis and valued company. A value enters the dataset only if its wording is found at the recorded position; atypical values are flagged. Errors found while reading filings are corrected in a [visible list](data/corrections.csv), which leaves out the 40 filings of the validation. Details: [docs/methodology.md](docs/methodology.md).
+EDGAR full-text search finds the proxies. A rule-based grammar reads ranges and single values and assigns bank, analysis and valued company. A value enters the dataset only if its wording is found at the recorded position; atypical values are flagged. Errors found later are corrected in a [visible list](data/corrections.csv): an automated reader checked each entry against the filing, no person did. The 40 filings of the validation are left out. Details: [docs/methodology.md](docs/methodology.md).
 
 ## Validation
 
 Version 0.2.0 was scored once, on 40 filings that were not read during development: **94.5% of the extracted values are correct, and 86.9% of the stated values are found** (496 labelled values). For discount rates, growth rates and exit multiples alone the figures are 93.1% and 81.8%. The bank is right for 98% of the matched values, the valued company for 90%. Weak spots are exit multiples (62% found), fees and tables with an unusual layout.
 
-Two automated readers, independent of each other and of the extractor, labelled each filing from its text; a third automated reader decided the differences against the filing and the written rulings. No person annotated the filings. Details, causes of the errors and one partial overlap with development: [docs/methodology.md](docs/methodology.md#second-holdout).
+Two automated readers, independent of each other and of the extractor, labelled each filing from its text; a third automated reader decided the differences against the filing and the written rulings. No person annotated the filings. The score belongs to the extraction before the corrections, and no filing of the holdout was corrected. Details, causes of the errors and one partial overlap with development: [docs/methodology.md](docs/methodology.md#second-holdout).
 
 In a test with local copies in Chrome, the link opened at the sentence for 125 of 128 values from sentences. Most table values open at the top of the filing.
 
