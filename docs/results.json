@@ -151,11 +151,11 @@
    }
   },
   "gormsen_huber_reference": {
-   "citation": "Gormsen, N. J. and Huber, K. (2024), Corporate Discount Rates, NBER Working Paper 31329 (June 2023, revised June 2024).",
+   "citation": "Gormsen, N. J. and Huber, K. (2025). Corporate discount rates. American Economic Review 115(6), 2001-2049.",
    "comparability": "Different object: managers' within-firm discount rates against their perceived cost of capital on earnings calls, at multi-year horizons. This repository relates deal-level fairness-opinion discount rates to the ten-year Treasury yield at filing.",
    "long_run_pp": 0.7,
    "short_run_pp": 0.25,
-   "statement": "Within firms, a 1 percentage point increase in the perceived cost of capital raises discount rates by about 0.25 percentage points over 3 to 4 years and by about 0.7 percentage points over 7 to 11 years (paper, introduction)."
+   "statement": "Within firms, a 1 percentage point increase in the perceived cost of capital raises discount rates by about 0.25 percentage points over 3 to 4 years and by about 0.7 percentage points over 7 to 11 years (introduction of the working paper version, NBER 31329, June 2024)."
   },
   "implied_growth": {
    "bounds": {
@@ -225,6 +225,30 @@
     0.054990939889801194,
     0.07789688671044187
    ],
+   "covered_by_advisor": {
+    "Barclays": 3,
+    "BofA Securities": 7,
+    "Centerview": 2,
+    "Cowen": 4,
+    "Deutsche Bank": 1,
+    "Evercore": 4,
+    "Goldman Sachs": 73,
+    "Guggenheim": 2,
+    "Jefferies": 1,
+    "Lazard": 4,
+    "Moelis": 8,
+    "Morgan Stanley": 4,
+    "Perella Weinberg": 2,
+    "Peter J. Solomon": 1,
+    "Rothschild": 1,
+    "Tudor Pickering Holt": 1
+   },
+   "covered_by_subject": {
+    "acquirer": 23,
+    "pro_forma": 19,
+    "target": 75,
+    "unspecified": 1
+   },
    "implied_growth_median_high_pct": 3.95,
    "n_exit_multiple_dcfs": 1801,
    "n_with_disclosed_implied_growth": 118
@@ -242,12 +266,23 @@
    "n_deals": 1486,
    "n_deals_with_growth": 812,
    "pass_through": {
+    "by_period": {
+     "before_2022": {
+      "n": 1044,
+      "slope_pp_per_pp": 0.4779141829881691
+     },
+     "from_2022": {
+      "n": 442,
+      "slope_pp_per_pp": 0.93366990459979
+     }
+    },
     "pooled": {
      "ci_95_year_block_bootstrap": [
       0.4394434827886861,
       0.9462286358356368
      ],
      "n": 1486,
+     "r_squared": 0.036889348636844545,
      "slope_pp_per_pp": 0.7352789032723038
     },
     "sic2_fixed_effects": {
@@ -2648,6 +2683,35 @@
      "recall_hi": 0.8894819911011163,
      "recall_lo": 0.8289979864047199,
      "tp": 431
+    }
+   },
+   "without_overlap": {
+    "accession": "0001193125-22-304884",
+    "key_fields": {
+     "f1": 0.8695652173913043,
+     "fn": 24,
+     "fp": 9,
+     "precision": 0.9243697478991597,
+     "precision_hi": 0.9597027583391644,
+     "precision_lo": 0.862495227337845,
+     "recall": 0.8208955223880597,
+     "recall_hi": 0.8765853801131082,
+     "recall_lo": 0.7473197986028969,
+     "tp": 110
+    },
+    "n_filings": 39,
+    "n_gold": 462,
+    "overall": {
+     "f1": 0.9054054054054054,
+     "fn": 60,
+     "fp": 24,
+     "precision": 0.9436619718309859,
+     "precision_hi": 0.9618519977172589,
+     "precision_lo": 0.917542002659239,
+     "recall": 0.8701298701298701,
+     "recall_hi": 0.8977562913342931,
+     "recall_lo": 0.8363990602863927,
+     "tp": 402
     }
    }
   },

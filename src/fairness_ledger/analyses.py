@@ -138,7 +138,8 @@ def implied_growth_check(
     An analysis unit is ``(filing, advisor, subject)`` with at least one exit-multiple fact in
     a DCF. It is *covered* if an implied-growth fact of the same filing and advisor lies within
     ``window`` characters of one of its exit-multiple facts. Shares are computed only over
-    covered units; coverage itself is reported.
+    covered units; coverage itself is reported, and how the covered units are distributed over
+    advisors and valued companies.
     """
     exits = facts[
         (facts["field"] == "exit_multiple")
@@ -202,8 +203,14 @@ def implied_growth_check(
             "midpoint_share": above_mid / k if k else math.nan,
             "midpoint_ci_95": [m_lo, m_hi],
         }
+    result["covered_by_advisor"] = _counts(covered["advisor"])
+    result["covered_by_subject"] = _counts(covered["subject"])
     result["_units"] = frame
     return result
+
+
+def _counts(column: pd.Series) -> dict[str, int]:
+    return {str(k): int(v) for k, v in column.value_counts().items()}
 
 
 def deal_level_rates(facts: pd.DataFrame, yields: pd.Series) -> pd.DataFrame:
@@ -224,6 +231,9 @@ def deal_level_rates(facts: pd.DataFrame, yields: pd.Series) -> pd.DataFrame:
     return frame.dropna(subset=["y10"])
 
 
+PERIOD_SPLIT = 2022  # first year in which the ten-year yield rose above its range of 2012-2021
+
+
 def _slope(frame: pd.DataFrame, y: str, fixed_effects: bool) -> float:
     x = frame["y10"].to_numpy(dtype=float)
     v = frame[y].to_numpy(dtype=float)
@@ -235,6 +245,11 @@ def _slope(frame: pd.DataFrame, y: str, fixed_effects: bool) -> float:
         x, v = x - x.mean(), v - v.mean()
     denom = float((x * x).sum())
     return float((x * v).sum() / denom) if denom > 0 else math.nan
+
+
+def r_squared(frame: pd.DataFrame, y: str) -> float:
+    """Share of the variance of ``y`` that a straight line in the Treasury yield explains."""
+    return float(np.corrcoef(frame["y10"], frame[y])[0, 1] ** 2)
 
 
 def block_bootstrap_slope(
@@ -292,6 +307,13 @@ def market_practice(
             "slope_pp_per_pp": slope,
             "ci_95_year_block_bootstrap": [lo, hi],
         }
+    out["pass_through"]["pooled"]["r_squared"] = r_squared(industrial, "discount")
+    early = industrial["year"] < PERIOD_SPLIT
+    out["pass_through"]["by_period"] = {
+        label: {"n": len(part), "slope_pp_per_pp": _slope(part, "discount", False)}
+        for label, part in (("before_2022", industrial[early]), ("from_2022", industrial[~early]))
+        if len(part)
+    }
     growth = industrial.dropna(subset=["growth"])
     if len(growth) > 30:
         slope = _slope(growth, "growth", False)

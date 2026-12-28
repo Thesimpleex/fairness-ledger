@@ -89,6 +89,36 @@ def test_implied_growth_coverage_and_bound_shares():
     assert lo < 2 / 3 < hi
 
 
+def test_implied_growth_counts_covered_units_by_advisor_and_company():
+    rows = exit_dcf("a1", "Lazard", 3.0) + exit_dcf("a2", "Lazard", 5.0)
+    rows += exit_dcf("a3", "UBS", 7.5) + exit_dcf("a4", "UBS")  # the last discloses nothing
+    rows += [{**r, "subject": "acquirer"} for r in exit_dcf("a5", "UBS", 2.0)]
+    result = implied_growth_check(pd.DataFrame(rows))
+    assert result["covered_by_advisor"] == {"Lazard": 2, "UBS": 2}
+    assert result["covered_by_subject"] == {"target": 3, "acquirer": 1}
+
+
+def test_slope_by_period_and_r_squared():
+    # rates on the line 8 + 0.5 y up to 2021 and 4 + 2 y from 2022
+    points = [(2020, 1.0), (2021, 2.0), (2021, 3.0), (2022, 3.0), (2023, 4.0), (2024, 5.0)]
+    y10 = pd.Series({pd.Timestamp(year, 1, 1 + i): y for i, (year, y) in enumerate(points)})
+    rows = []
+    for (day, y), (year, _) in zip(y10.items(), points, strict=True):
+        rate = 8 + 0.5 * y if year < 2022 else 4 + 2 * y
+        filed = day.strftime("%Y-%m-%d")
+        rows.append(
+            fact(filed, "discount_rate", rate, rate, filing_date=filed, year=year, sic="3500")
+        )
+    result = market_practice(pd.DataFrame(rows), y10, draws=20)["pass_through"]
+    assert result["by_period"]["before_2022"] == {"n": 3, "slope_pp_per_pp": pytest.approx(0.5)}
+    assert result["by_period"]["from_2022"] == {"n": 3, "slope_pp_per_pp": pytest.approx(2.0)}
+    x = np.array([y for _, y in points])
+    v = np.array([8.5, 9.0, 9.5, 10.0, 12.0, 14.0])
+    residual = v - np.polyval(np.polyfit(x, v, 1), x)
+    explained = 1 - (residual**2).sum() / ((v - v.mean()) ** 2).sum()
+    assert result["pooled"]["r_squared"] == pytest.approx(explained)
+
+
 def test_market_practice_recovers_a_known_slope(tmp_path):
     rng = np.random.default_rng(3)
     dates = pd.date_range("2012-01-02", "2021-12-31", freq="D")

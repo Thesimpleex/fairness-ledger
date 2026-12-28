@@ -51,15 +51,20 @@ SEED = 20261004
 DRAWS = 2000
 SCOPE_0_1_0 = ("dcf", "ddm", "pv_future_price", "nav")  # analyses with values per share in 0.1.0
 
+#: joint proxy in the second holdout; a table row of the other party's copy of the same text had
+#: been read during development (gold/holdout2/audit.md, Limits)
+OVERLAP = "0001193125-22-304884"
+
 GORMSEN_HUBER = {
     "citation": (
-        "Gormsen, N. J. and Huber, K. (2024), Corporate Discount Rates, NBER Working Paper "
-        "31329 (June 2023, revised June 2024)."
+        "Gormsen, N. J. and Huber, K. (2025). Corporate discount rates. American Economic "
+        "Review 115(6), 2001-2049."
     ),
     "statement": (
         "Within firms, a 1 percentage point increase in the perceived cost of capital raises "
         "discount rates by about 0.25 percentage points over 3 to 4 years and by about 0.7 "
-        "percentage points over 7 to 11 years (paper, introduction)."
+        "percentage points over 7 to 11 years (introduction of the working paper version, NBER "
+        "31329, June 2024)."
     ),
     "short_run_pp": 0.25,
     "long_run_pp": 0.7,
@@ -97,6 +102,17 @@ def scope_0_1_0(matching: Matching) -> dict[str, Any]:
     found = sum(inside(g) for g, _ in matching.pairs)
     labels = found + sum(inside(g) for g in matching.missed)
     return {"tp": found, "n_gold": labels, "recall": found / labels}
+
+
+def without_overlap(run: SplitRun) -> dict[str, Any]:
+    """Scores without the filing :data:`OVERLAP`."""
+    result = evaluate(
+        [g for g in run.gold if g.accession != OVERLAP],
+        [p for p in run.predicted if p.accession != OVERLAP],
+    )
+    accessions = [a for a in run.accessions if a != OVERLAP]
+    out = {k: result[k] for k in ("overall", "key_fields", "n_gold")}
+    return {**out, "accession": OVERLAP, "n_filings": len(accessions)}
 
 
 def version_0_1_0_block(run: SplitRun) -> dict[str, Any]:
@@ -149,6 +165,7 @@ def gold_blocks(old: dict[str, Any], workers: int | None) -> dict[str, Any]:
         out[split] = score_block(run.result, run.accessions)
         if split == "holdout2":
             out[split]["scope_of_version_0_1_0"] = scope_0_1_0(run.result["_matching"])
+            out[split]["without_overlap"] = without_overlap(run)
             out["holdout2_version_0_1_0"] = version_0_1_0_block(run)
             out["holdout2_agreement"] = agreement_block(run)
     return out

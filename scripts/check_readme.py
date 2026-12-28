@@ -61,6 +61,10 @@ CLAIMS = (
     "The reference of {bound:g}% stands for long-run nominal growth",
     "above {bound:g}% a year in {implied_high:.0%} of them",
     "the midpoint in {implied_mid:.0%}",
+    "{implied_main:,} of the {implied_n:,} disclosures are by Goldman Sachs, and "
+    "{implied_other:,} are not about the target",
+    "R² is {r2:.2f}",
+    "{slope_early:.2f} for proxies filed up to 2021 and {slope_late:.2f} for those filed from 2022",
     # cash offers and ranges
     "in {dcf_inside:.0%} of {dcf_n:,} deals and above it in {dcf_above:.0%}",
     "It is above the range from trading multiples of peers in {comps_above:.0%} of {comps_n:,} "
@@ -75,8 +79,10 @@ CLAIMS = (
     "in the {all_n:,} deals that state all three types",
     "All {dcf_below_n:,} cases were read",
     # second holdout
-    "on {h_filings:,} filings that were never read",
-    "The {h_filings:,} filings were never read",
+    "on {h_filings:,} filings that were not read",
+    "The {h_filings:,} filings were not read",
+    "Without this filing precision is {part_p:.1%} and recall {part_r:.1%}; for the three key "
+    "fields {part_key_p:.1%} and {part_key_r:.1%}",
     "on {h_filings:,} held-out filings",
     "**{p:.1%} of the extracted values are correct, and {r:.1%} of the stated values are found** "
     "({h_labels:,} labelled values)",
@@ -161,12 +167,18 @@ def values(results: dict[str, Any]) -> dict[str, Any]:
         "slope_deals": pooled["n"],
         "slope_lo": pooled["ci_95_year_block_bootstrap"][0],
         "slope_hi": pooled["ci_95_year_block_bootstrap"][1],
+        "r2": pooled["r_squared"],
+        "slope_early": market["pass_through"]["by_period"]["before_2022"]["slope_pp_per_pp"],
+        "slope_late": market["pass_through"]["by_period"]["from_2022"]["slope_pp_per_pp"],
         "slope_fe": market["pass_through"]["sic2_fixed_effects"]["slope_pp_per_pp"],
         "rate_2021": by_year[2021]["discount_median"],
         "rate_2023": by_year[2023]["discount_median"],
         "growth_slope": market["growth_pass_through"]["slope_pp_per_pp"],
         "growth_deals": market["growth_pass_through"]["n"],
         "implied_n": implied["n_with_disclosed_implied_growth"],
+        "implied_main": implied["covered_by_advisor"]["Goldman Sachs"],
+        "implied_other": sum(implied["covered_by_subject"].values())
+        - implied["covered_by_subject"]["target"],
         "implied_total": implied["n_exit_multiple_dcfs"],
         "implied_coverage": implied["coverage"],
         "bound": limit,
@@ -193,6 +205,9 @@ def holdout_values(gold: dict[str, Any]) -> dict[str, Any]:
             for end in ("lo", "hi"):
                 out[f"{prefix}{short}_{end}"] = block[f"{metric}_{end}"]
     out |= {k: new["overall"][k] for k in ("tp", "fp", "fn")}
+    part = new["without_overlap"]
+    for prefix, name in (("part_", "overall"), ("part_key_", "key_fields")):
+        out[f"{prefix}p"], out[f"{prefix}r"] = (part[name][m] for m in ("precision", "recall"))
     for short, metric in (("p", "precision"), ("r", "recall")):
         interval = new["overall_filing_bootstrap_95"][metric]
         out[f"boot_{short}_lo"], out[f"boot_{short}_hi"] = interval
