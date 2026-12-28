@@ -31,10 +31,10 @@ import pandas as pd
 from rich.console import Console
 from rich.text import Text
 
-from .deals import JOINT_DAYS
 from .labels import OTHER_NOTE, SUBJECT_LABELS, advisor_label, analysis_label, fmt_range, fmt_value
 from .links import add_links
 from .lookup import deal_name
+from .versions import current_proxy
 
 OUTLIER_FACTOR = 3.0
 _CASE = re.compile(
@@ -51,32 +51,27 @@ def case_name(snippet: str) -> str:
     return names.pop() if len(names) == 1 else ""
 
 
-def _current(facts: pd.DataFrame, filings: pd.DataFrame) -> tuple[pd.DataFrame, str]:
-    """Facts of the latest proxy of a deal (an amended proxy repeats or replaces statements).
-
-    The copies of a joint proxy that the companies file within a few days are the same proxy.
-    """
-    ordered = filings.sort_values(["file_date", "accession"])
-    date = pd.to_datetime(ordered["file_date"])
-    recent = ordered[date >= date.iloc[-1] - pd.Timedelta(days=JOINT_DAYS)]
-    latest = recent.drop_duplicates("cik", keep="last")
-    keep = facts["accession"].isin(latest["accession"]) | (facts["n_filings"] > 1)
-    if len(filings) > len(latest) and (keep & (facts["field"] == "value_per_share")).any():
-        return facts[keep], str(ordered["file_date"].iloc[-1])
-    return facts, ""
-
-
 def cash_offer(facts: pd.DataFrame) -> dict[str, Any] | None:
-    """Cash price per share of a deal: the statement in its latest filing."""
+    """Cash price per share of a deal: the statement of its current proxy.
+
+    If the current proxy states none, the price of an earlier proxy is given and marked
+    (``earlier_proxy``): the present terms of the deal are different ones. ``earlier_values``
+    are prices that only an earlier proxy states.
+    """
     offers = facts[facts["field"] == "offer_price"].sort_values(["filing_date", "span_start"])
     if offers.empty:
         return None
-    value = float(offers["low"].iloc[-1])
-    same = offers[offers["low"] == value]
+    current = current_proxy(offers)
+    stated = offers if current.empty else current
+    value = float(stated["low"].iloc[-1])
+    same = stated[stated["low"] == value]
     return {
         "value": value,
+        "filing_date": str(same["filing_date"].iloc[-1]),
         "fact_ids": list(same["fact_id"]),
-        "other_values": sorted(set(offers["low"]) - {value}),
+        "other_values": sorted(set(stated["low"]) - {value}),
+        "earlier_proxy": current.empty,
+        "earlier_values": sorted(set(offers["low"]) - set(stated["low"])),
     }
 
 
@@ -98,10 +93,12 @@ def football_field(
         raise ValueError(f"no deal {deal_id!r} in the filing catalog")
     head = deal_filings.sort_values("file_date").iloc[-1]
     all_facts = facts[facts["deal_id"] == deal_id]
-    current, amended = (all_facts, "") if everything else _current(all_facts, deal_filings)
-    values = current[current["field"] == "value_per_share"]
-    chosen = values[values["subject"] == subject]
     every = all_facts[all_facts["field"] == "value_per_share"]
+    current = current_proxy(every)
+    replaced = not everything and not current.empty
+    values = current if replaced else every
+    amended = replaced and len(deal_filings) > deal_filings["cik"].nunique()
+    chosen = values[values["subject"] == subject]
     left_out = {"earlier_proxy": int((every["subject"] == subject).sum()) - len(chosen)}
     for other in ("target", "acquirer", "pro_forma", "unspecified"):
         if other != subject:
@@ -114,7 +111,10 @@ def football_field(
     if not everything:
         left_out["other_analysis"] = sum(r["analysis"] == "other" for r in rows)
         rows = [r for r in rows if r["analysis"] != "other"]
-    offer = cash_offer(current)
+    offer = cash_offer(all_facts)
+    earlier_offer = None
+    if offer is not None and offer["earlier_proxy"] and not current.empty:
+        offer, earlier_offer = None, offer  # the ranges belong to other terms
     _mark_scale(rows, offer["value"] if offer else None)
     drawn = [r for r in rows if r["in_scale"]]
     points = [x for r in drawn for x in (r["low"], r["high"])]
@@ -134,10 +134,11 @@ def football_field(
         "subject": subject,
         "unit": "US dollars per share",
         "offer": offer,
+        "earlier_offer": earlier_offer,
         "rows": rows,
         "ticks": nice_ticks(min(points), max(points)) if points else [],
         "left_out": {k: v for k, v in left_out.items() if v},
-        "amended": amended,
+        "amended": str(head["file_date"]) if amended else "",
     }
 
 
@@ -209,7 +210,12 @@ def notes(field: dict[str, Any]) -> list[str]:
     if not drawn:
         subject = SUBJECT_LABELS[field["subject"]].lower()
         out.append(f"No per-share ranges ({subject}) to draw for this deal.")
-    if not offer:
+    if earlier := field["earlier_offer"]:
+        out.append(
+            f"The current proxy states no cash offer price. An earlier proxy, filed "
+            f"{earlier['filing_date']}, states {fmt_value(earlier['value'], 'usd')} per share."
+        )
+    elif not offer:
         out.append("No cash offer price was extracted for this deal.")
     elif offer["drawn"]:
         price = fmt_value(offer["value"], "usd")
@@ -225,7 +231,10 @@ def notes(field: dict[str, Any]) -> list[str]:
         out.append(f"Cash offer: {price} per share. There is no range to compare it with.")
     if offer and offer["other_values"]:
         others = ", ".join(fmt_value(v, "usd") for v in offer["other_values"])
-        out.append(f"Other cash prices stated in the proxies of this deal: {others}.")
+        out.append(f"Other cash prices stated in this proxy: {others}.")
+    if offer and offer["earlier_values"]:
+        others = ", ".join(fmt_value(v, "usd") for v in offer["earlier_values"])
+        out.append(f"Cash price of an earlier proxy of this deal: {others}.")
     for r in field["rows"]:
         if not r["in_scale"]:
             out.append(

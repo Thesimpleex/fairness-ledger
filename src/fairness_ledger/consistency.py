@@ -11,10 +11,11 @@ This module adds *soft* flags to admitted facts, never silently accepting a viol
 * ``wide_range``: a discount rate range wider than 10 percentage points, a growth range wider
   than 5, or a multiple or value per share whose upper end is more than four times the lower;
 * ``far_from_offer``: a value per share of the target that lies entirely below a third or above
-  three times the cash offer price of the deal;
+  three times the cash offer price of the current proxy;
 * ``subject_doubtful``: the valued company is often misread in two patterns, facts labelled
   acquirer in a deal without any fact of the target, and values per share labelled acquirer or
-  pro forma whose midpoint lies between half and twice the cash offer price.
+  pro forma whose midpoint lies between half and twice the cash offer price of the current
+  proxy.
 
 It also provides :func:`implied_perpetuity_growth`, the recomputation of the perpetuity growth
 rate implied by an exit multiple, with an explicit timing convention.
@@ -26,6 +27,8 @@ import math
 from collections.abc import Sequence
 
 import pandas as pd
+
+from .versions import current_proxy
 
 TYPICAL_BOUNDS_PCT = {
     "discount_rate": (3.0, 25.0),
@@ -138,12 +141,18 @@ def _wide(facts: pd.DataFrame) -> pd.Series:
     return marked | (ratio & (width > 0) & (facts["high"] > WIDE_RANGE_RATIO * facts["low"]))
 
 
+def _offers(facts: pd.DataFrame) -> pd.DataFrame:
+    """Lowest and highest cash offer price that the current proxy of each deal states."""
+    offers = current_proxy(facts[facts["field"] == "offer_price"])
+    return offers.groupby("deal_id")["low"].agg(["min", "max"])
+
+
 def _subject_doubtful(facts: pd.DataFrame) -> pd.Series:
     if not {"deal_id", "subject"} <= set(facts.columns):
         return pd.Series(False, index=facts.index)
     has_target = (facts["subject"] == "target").groupby(facts["deal_id"]).transform("any")
     alone = (facts["subject"] == "acquirer") & ~has_target
-    offers = facts[facts["field"] == "offer_price"].groupby("deal_id")["low"].agg(["min", "max"])
+    offers = _offers(facts)
     middle = (facts["low"] + facts["high"]) / 2
     near = (middle >= facts["deal_id"].map(offers["min"]) / OFFER_NEARNESS) & (
         middle <= facts["deal_id"].map(offers["max"]) * OFFER_NEARNESS
@@ -155,7 +164,7 @@ def _subject_doubtful(facts: pd.DataFrame) -> pd.Series:
 def _far_from_offer(facts: pd.DataFrame) -> pd.Series:
     if "deal_id" not in facts:
         return pd.Series(False, index=facts.index)
-    offers = facts[facts["field"] == "offer_price"].groupby("deal_id")["low"].agg(["min", "max"])
+    offers = _offers(facts)
     lowest = facts["deal_id"].map(offers["min"])
     highest = facts["deal_id"].map(offers["max"])
     target = (facts["field"] == "value_per_share") & (facts["subject"] == "target")

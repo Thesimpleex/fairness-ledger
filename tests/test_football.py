@@ -37,7 +37,7 @@ def _value(low, high, advisor="Lazard", **over):
         "fact_id": f"d:value_per_share:{advisor}{low}{high}", "deal_id": "d", "accession": "d",
         "cik": "0000000042", "field": "value_per_share", "low": low, "high": high, "unit": "usd",
         "advisor": advisor, "subject": "target", "analysis": "dcf", "region": "opinion",
-        "n_filings": 1, "filing_date": "2020-01-02", "span_start": int(low * 100), "raw_low": f"${low}",
+        "n_filings": 1, "current": True, "filing_date": "2020-01-02", "span_start": int(low * 100), "raw_low": f"${low}",
         "raw_high": f"${high}", "snippet": f"This analysis implied a range of ${low} to ${high} per share.",
     }  # fmt: skip
     return row | over
@@ -132,18 +132,33 @@ def test_scale_without_an_offer_follows_the_middle_range():
 def test_amended_proxy_replaces_the_ranges_of_the_first_version():
     rows = pd.DataFrame(
         [
-            _value(20, 30),
+            _value(20, 30, current=False),
             _value(21, 31, n_filings=2),
             _value(25, 35, accession="e", filing_date="2020-03-02"),
-            _offer(22.0),
+            _offer(22.0, current=False),
             _offer(27.0, accession="e", filing_date="2020-03-02"),
         ]
     )
     field = football_field(rows, FILINGS, "d")
     assert sorted(r["low"] for r in field["rows"]) == [21, 25]
     assert field["offer"]["value"] == 27.0
+    assert field["offer"]["earlier_values"] == [22.0]
+    assert field["amended"] == "2020-03-02"
     assert field["left_out"] == {"earlier_proxy": 1}
     assert len(football_field(rows, FILINGS, "d", everything=True)["rows"]) == 3
+
+
+def test_price_of_an_earlier_proxy_is_not_compared_with_the_present_ranges():
+    rows = [
+        _offer(22.0, current=False),
+        _value(25, 35, accession="e", filing_date="2020-03-02"),
+    ]
+    field = football_field(pd.DataFrame(rows), FILINGS, "d")
+    assert field["offer"] is None and field["earlier_offer"]["value"] == 22.0
+    assert (
+        "The current proxy states no cash offer price. An earlier proxy, filed 2020-01-02, "
+        "states $22.00 per share."
+    ) in notes(field)
 
 
 def test_offer_far_from_the_ranges_is_drawn_and_described():

@@ -20,6 +20,7 @@ from .deals import Deal, Filing
 from .document import html_to_document
 from .edgar import read_cached_filing
 from .extract import Extraction, Fact, extract_document
+from .versions import mark_current
 
 CORE_FIELDS = (
     "discount_rate",
@@ -81,6 +82,10 @@ COLUMNS: dict[str, str] = {
         "('analysis=dcf'); empty for facts as extracted (see data/corrections.csv)."
     ),
     "n_filings": "Number of filings of the deal that contain the same statement.",
+    "current": (
+        "True if the current proxy of the deal contains the statement, False if only an earlier "
+        "proxy does (the copies of a joint proxy are one version)."
+    ),
     "span_start": "Start of the value phrase in the normalised filing text.",
     "span_end": "End (exclusive) of the value phrase.",
     "snippet_start": "Start of the verbatim snippet in the normalised text.",
@@ -171,8 +176,11 @@ def _drop_repeats(frame: pd.DataFrame) -> pd.DataFrame:
     statement = ["deal_id", "field", "low", "high", "snippet"]
     frame = frame.drop_duplicates(["accession", *statement, *READ_ATTRIBUTES], keep="first")
     filings = frame.groupby(statement, dropna=False)["accession"]
-    frame = frame.assign(n_filings=filings.transform("nunique"))
-    return frame[frame["accession"] == filings.transform("first")]
+    first = frame["accession"] == filings.transform("first")
+    frame = frame.assign(
+        n_filings=filings.transform("nunique"), current=mark_current(frame, statement)
+    )
+    return frame[first]
 
 
 def correct(

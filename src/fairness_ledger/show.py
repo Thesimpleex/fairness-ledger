@@ -245,7 +245,13 @@ def _render_head(console: Console, sub: pd.DataFrame, deal_filings: pd.DataFrame
     console.print(Text(f"Advisors: {', '.join(advisors) or 'none identified'}"))
     offer = cash_offer(sub)
     if offer is not None:
-        console.print(Text(f"Cash offer: {fmt_value(offer['value'], 'usd')} per share"))
+        price = f"{fmt_value(offer['value'], 'usd')} per share"
+        if offer["earlier_proxy"]:
+            price = f"none in the current proxy; {price} in the proxy filed {offer['filing_date']}"
+        elif offer["earlier_values"]:
+            earlier = ", ".join(fmt_value(v, "usd") for v in offer["earlier_values"])
+            price += f" (earlier proxy: {earlier})"
+        console.print(Text(f"Cash offer: {price}"))
     for line in _fee_lines(sub):
         console.print(Text(line))
     for _, filing in deal_filings.iterrows():

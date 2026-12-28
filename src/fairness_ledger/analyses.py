@@ -25,6 +25,7 @@ import pandas as pd
 
 from .gold import wilson_interval
 from .market import yield_on
+from .versions import current_proxy
 
 NOMINAL_GROWTH_BOUND_PCT = 4.0
 FINANCIAL_SIC = tuple(str(s) for s in range(60, 68))
@@ -345,12 +346,14 @@ POSITIONS = ("below", "inside", "above")
 def offer_positions(facts: pd.DataFrame) -> pd.DataFrame:
     """One row per deal and analysis type: the cash offer against the advisors' value range.
 
-    Included are deals with exactly one cash offer price and at least one per-share range for
-    the target from the opinion section, attributed to a named advisor. Point values are left
+    Offer and ranges come from the current proxy of the deal. Included are deals with exactly
+    one cash offer price and at least one per-share range for the target from the opinion
+    section, attributed to a named advisor. Point values are left
     out, equal ranges of one advisor count once. If a deal has several ranges of one analysis
     type (two advisors, two sets of projections), its range runs from the median lower end to
     the median upper end.
     """
+    facts = current_proxy(facts)
     offers = facts[facts["field"] == "offer_price"].drop_duplicates(["deal_id", "low"])
     single = offers.groupby("deal_id")["low"].agg(["size", "first"])
     price = single.loc[single["size"] == 1, "first"].rename("offer")
@@ -406,7 +409,7 @@ def offer_vs_ranges(facts: pd.DataFrame, draws: int = 2000, seed: int = 0) -> di
     shares describe disclosed opinions of completed proxies: an advisor that could not give a
     fairness opinion does not appear in the data.
     """
-    offers = facts[facts["field"] == "offer_price"]
+    offers = current_proxy(facts[facts["field"] == "offer_price"])
     per_deal = offers.groupby("deal_id")["low"].nunique()
     frame = offer_positions(facts)
     counts = frame.groupby("deal_id")["analysis"].nunique()
