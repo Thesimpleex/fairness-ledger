@@ -104,7 +104,7 @@ def test_render_deal_shows_every_analysis_its_sentence_and_the_filing(release, w
 
 def test_links_are_written_for_terminals_that_support_them(release):
     out, _ = release
-    console = Console(file=io.StringIO(), width=80, force_terminal=True)
+    console = Console(file=io.StringIO(), width=80, force_terminal=True, legacy_windows=False)
     render_deal(console, load(out), load(out, kind="filings"), "0001374535-22-000001")
     assert "\x1b]8;" in console.file.getvalue()
     assert "#:~:text=" in console.file.getvalue()

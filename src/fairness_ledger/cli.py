@@ -920,7 +920,9 @@ def _run(argv: Sequence[str]) -> int:
         sys.stdout.write(START)
         return 0
     try:
-        return int(args.func(args, _Console(highlight=False)))
+        # without a terminal there is no old Windows console that needs a narrower layout
+        legacy = None if sys.stdout.isatty() else False
+        return int(args.func(args, _Console(highlight=False, legacy_windows=legacy)))
     except NotFound as exc:
         return _fail(str(exc), 1)
     except (CommandError, ValueError, RuntimeError) as exc:
