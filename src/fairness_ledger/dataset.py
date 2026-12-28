@@ -8,13 +8,14 @@ can re-derive the span from the SEC filing (``fairness-ledger verify``).
 from __future__ import annotations
 
 import os
-from collections.abc import Callable, Iterable, Sequence
+from collections.abc import Callable, Collection, Iterable, Sequence
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
 import pandas as pd
 
 from .consistency import add_flags
+from .corrections import apply_corrections
 from .deals import Deal, Filing
 from .document import html_to_document
 from .edgar import read_cached_filing
@@ -28,12 +29,17 @@ CORE_FIELDS = (
     "implied_multiple",
 )
 
+READ_ATTRIBUTES = ("advisor", "analysis", "subject", "metric", "valuation_date")
+
 COLUMNS: dict[str, str] = {
     "fact_id": (
-        "Unique identifier: accession number, field and span start; '-2', '-3' follow if several "
-        "values share one span (members of an enumeration)."
+        "Unique identifier: accession number, field as extracted and span start; '-2', '-3' "
+        "follow if several values share one span (members of an enumeration)."
     ),
-    "deal_id": "Accession number of the first filing of the transaction (amendments share it).",
+    "deal_id": (
+        "Accession number of the first filing of the transaction (amended proxies and the "
+        "filings of both companies of a joint proxy share it)."
+    ),
     "accession": "SEC accession number of the filing the value was read from.",
     "cik": "CIK of the filing company (the target in most proxies).",
     "company": "Company name at the time of the filing.",
@@ -70,6 +76,10 @@ COLUMNS: dict[str, str] = {
     "valuation_date": "Discounting date stated in the same sentence (ISO), if any.",
     "layout": "sentence or table: where in the filing the value stands.",
     "flags": "Semicolon-separated soft consistency flags (see docs/methodology.md).",
+    "corrected": (
+        "Attributes corrected after reading the filing, with the extracted value "
+        "('analysis=dcf'); empty for facts as extracted (see data/corrections.csv)."
+    ),
     "n_filings": "Number of filings of the deal that contain the same statement.",
     "span_start": "Start of the value phrase in the normalised filing text.",
     "span_end": "End (exclusive) of the value phrase.",
@@ -138,30 +148,51 @@ def build_dataset(
 
 
 def finalize(frame: pd.DataFrame) -> pd.DataFrame:
-    """Add identifiers and flags, drop duplicates across filings of one deal."""
+    """Add identifiers and flags, drop repeats within a filing and across filings of one deal."""
     if frame.empty:
         return pd.DataFrame(columns=list(COLUMNS))
     frame = frame.copy()
     frame["is_point"] = frame["low"] == frame["high"]
-    frame["tier"] = frame["field"].map(lambda f: "core" if f in CORE_FIELDS else "auxiliary")
-    key = [
-        "deal_id",
-        "field",
-        "low",
-        "high",
-        "advisor",
-        "analysis",
-        "subject",
-        "metric",
-        "valuation_date",
-        "snippet",
-    ]
+    frame["tier"] = _tier(frame["field"])
     frame = frame.sort_values(["filing_date", "accession", "span_start"], kind="mergesort")
-    frame["n_filings"] = frame.groupby(key)["accession"].transform("nunique")
-    frame = frame.drop_duplicates(key, keep="first").reset_index(drop=True)
+    frame = _drop_repeats(frame).reset_index(drop=True)
     frame["fact_id"] = _fact_ids(frame)
-    frame = add_flags(frame)
-    return frame[list(COLUMNS)]
+    frame["corrected"] = ""
+    return add_flags(frame)[list(COLUMNS)]
+
+
+def _drop_repeats(frame: pd.DataFrame) -> pd.DataFrame:
+    """Keep the first of equal statements and count the filings of the deal that contain it.
+
+    Within a filing two facts are equal if value, attributes and sentence are. Across the filings
+    of a deal value and sentence decide: the text is the same, so the attributes read from its
+    first filing apply.
+    """
+    statement = ["deal_id", "field", "low", "high", "snippet"]
+    frame = frame.drop_duplicates(["accession", *statement, *READ_ATTRIBUTES], keep="first")
+    filings = frame.groupby(statement, dropna=False)["accession"]
+    frame = frame.assign(n_filings=filings.transform("nunique"))
+    return frame[frame["accession"] == filings.transform("first")]
+
+
+def correct(
+    frame: pd.DataFrame, corrections: pd.DataFrame, filings: Collection[str] | None = None
+) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """Apply ``data/corrections.csv`` to a built dataset; returns it and the removed facts.
+
+    Facts that a correction makes equal to another one of the same filing are kept once, and the
+    flags are computed again. See :func:`fairness_ledger.corrections.apply_corrections`.
+    """
+    fixed, removed = apply_corrections(frame, corrections, filings)
+    same = ["accession", "field", "low", "high", "snippet", *READ_ATTRIBUTES]
+    fixed = fixed.drop_duplicates(same, keep="first").reset_index(drop=True)
+    fixed["tier"] = _tier(fixed["field"])
+    fixed = add_flags(fixed)[list(COLUMNS)]
+    return fixed, removed[[*COLUMNS, "reason"]].reset_index(drop=True)
+
+
+def _tier(field: pd.Series) -> pd.Series:
+    return field.map(lambda f: "core" if f in CORE_FIELDS else "auxiliary")
 
 
 def _fact_ids(frame: pd.DataFrame) -> pd.Series:

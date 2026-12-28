@@ -10,7 +10,7 @@ from dataclasses import replace
 from pathlib import Path
 from typing import Any
 
-from .deals import Deal, Filing, filing_from_hit, group_deals
+from .deals import Deal, Filing, filing_from_hit, group_deals, join_deals, paragraph_prints
 from .document import html_to_document
 from .edgar import DEFAULT_QUERIES, FetchError, SecClient, read_cached_filing
 from .symbols import Symbol, find_symbol
@@ -53,10 +53,11 @@ def build_catalog(
     queries
         Full-text-search phrases; a filing is kept if any of them matches.
     download
-        Fetch every discovered document into the cache and read the trading symbols from it.
+        Fetch every discovered document into the cache, recognise joint proxies and read the
+        trading symbols.
     workers
         Download threads (the shared rate limiter still bounds requests per second) and
-        processes that read the symbols.
+        processes that read the documents.
     progress
         Optional callback ``(stage, done, total)``.
     """
@@ -90,6 +91,7 @@ def build_catalog(
         with ThreadPoolExecutor(workers) as pool:
             for i, _ in enumerate(pool.map(fetch, todo), 1):
                 say("download", i, len(todo))
+        deals = join_proxies(deals, client.cache_dir, workers)
         deals = add_symbols(deals, client.cache_dir, workers)
     if failed:
         first = min(failed)
@@ -139,11 +141,31 @@ def read_catalog(path: str | Path) -> list[Deal]:
     return list(deals.values())
 
 
-def _symbol_of(args: tuple[Filing, str]) -> Symbol | None:
-    filing, raw_dir = args
+def _text_of(filing: Filing, raw_dir: str) -> str:
     path = Path(raw_dir) / "filings" / filing.accession / f"{filing.filename}.gz"
-    text = html_to_document(filing.accession, read_cached_filing(path)).text
-    return find_symbol(text, filing.company)
+    return html_to_document(filing.accession, read_cached_filing(path)).text
+
+
+def _prints_of(args: tuple[Filing, str]) -> frozenset[int]:
+    return paragraph_prints(_text_of(*args))
+
+
+def join_proxies(
+    deals: Iterable[Deal], raw_dir: str | Path = "data/raw", workers: int | None = None
+) -> list[Deal]:
+    """Give the filings of a joint proxy one deal id, by comparing the cached proxy texts.
+
+    See :func:`fairness_ledger.deals.join_deals` for the rule.
+    """
+    deals = list(deals)
+    filings = [f for d in deals for f in d.filings]
+    with ProcessPoolExecutor(workers) as pool:
+        prints = pool.map(_prints_of, [(f, str(raw_dir)) for f in filings], chunksize=8)
+        return join_deals(deals, dict(zip((f.accession for f in filings), prints, strict=True)))
+
+
+def _symbol_of(args: tuple[Filing, str]) -> Symbol | None:
+    return find_symbol(_text_of(*args), args[0].company)
 
 
 def add_symbols(

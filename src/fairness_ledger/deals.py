@@ -1,19 +1,28 @@
 """Filings, companies and deals.
 
-A merger is often filed more than once (a revised definitive proxy, a supplement
-filed under the same form type). Filings are therefore resolved to *deals*:
-filings that share a CIK and lie within ``window_days`` of each other form one deal.
+A merger is often filed more than once. Filings are therefore resolved to *deals*:
+
+* a revised definitive proxy or a supplement under the same form type: filings that share a
+  CIK and lie within ``window_days`` of each other form one deal (:func:`group_deals`);
+* a joint proxy, one document that both companies file: filings of different companies that
+  lie within a few days of each other and share nearly all long paragraphs belong to one deal
+  (:func:`join_deals`).
 """
 
 from __future__ import annotations
 
 import re
-from collections.abc import Iterable, Sequence
+import zlib
+from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import asdict, dataclass, field
 from datetime import date
 from typing import Any
 
 from .edgar import Hit
+
+JOINT_DAYS = 7
+JOINT_SIMILARITY = 0.8
+PARAGRAPH_LENGTH = 200
 
 
 @dataclass(frozen=True)
@@ -49,7 +58,10 @@ class Filing:
 
 @dataclass
 class Deal:
-    """Filings of one transaction, ordered by filing date."""
+    """Filings of one transaction, ordered by filing date.
+
+    The filings of a joint proxy come from different companies; see :attr:`companies`.
+    """
 
     deal_id: str
     filings: list[Filing] = field(default_factory=list)
@@ -61,6 +73,14 @@ class Deal:
     @property
     def accessions(self) -> list[str]:
         return [f.accession for f in self.filings]
+
+    @property
+    def companies(self) -> list[str]:
+        """Names of the filing companies, one per CIK, in the order of their first filing."""
+        names: dict[str, str] = {}
+        for f in self.filings:
+            names.setdefault(f.cik, f.company)
+        return list(names.values())
 
 
 def clean_company_name(display_name: str) -> str:
@@ -126,6 +146,67 @@ def group_deals(filings: Iterable[Filing], window_days: int = 270) -> list[Deal]
         candidates.append(deal)
         deals.append(deal)
     return deals
+
+
+def paragraph_prints(text: str) -> frozenset[int]:
+    """Checksums of the paragraphs with more than ``PARAGRAPH_LENGTH`` characters."""
+    return frozenset(
+        zlib.crc32(line.encode("utf-8"))
+        for line in text.split("\n")
+        if len(line) > PARAGRAPH_LENGTH
+    )
+
+
+def similarity(a: frozenset[int], b: frozenset[int]) -> float:
+    """Share of the long paragraphs of two texts that both contain (Jaccard index)."""
+    return len(a & b) / len(a | b) if a and b else 0.0
+
+
+def join_deals(deals: Iterable[Deal], prints: Mapping[str, frozenset[int]]) -> list[Deal]:
+    """Merge deals that are two filings of the same joint proxy.
+
+    Two deals are merged if they contain filings of different companies, filed at most
+    ``JOINT_DAYS`` apart, whose texts share at least ``JOINT_SIMILARITY`` of their long
+    paragraphs. Proxies that only follow the same template (partnerships of one sponsor) or
+    that contain another proxy as an annex share far fewer.
+
+    Parameters
+    ----------
+    deals
+        Deals as grouped by :func:`group_deals`.
+    prints
+        :func:`paragraph_prints` of every filing by accession number.
+
+    Returns
+    -------
+    list of Deal
+        Deals ordered by first filing date; the ``deal_id`` of a merged deal is its first
+        accession number.
+    """
+    deals = list(deals)
+    home = {f.accession: i for i, d in enumerate(deals) for f in d.filings}
+    group = list(range(len(deals)))
+    ordered = sorted(
+        (f for d in deals for f in d.filings), key=lambda f: (f.file_date, f.accession)
+    )
+    for i, first in enumerate(ordered):
+        for second in ordered[i + 1 :]:
+            if _gap_days(first.file_date, second.file_date) > JOINT_DAYS:
+                break
+            a, b = group[home[first.accession]], group[home[second.accession]]
+            if first.cik == second.cik or a == b:
+                continue
+            pair = prints.get(first.accession), prints.get(second.accession)
+            if pair[0] and pair[1] and similarity(pair[0], pair[1]) >= JOINT_SIMILARITY:
+                group = [a if g == b else g for g in group]
+    merged: dict[int, list[Filing]] = {}
+    for deal, g in zip(deals, group, strict=True):
+        merged.setdefault(g, []).extend(deal.filings)
+    out = []
+    for filings in merged.values():
+        filings.sort(key=lambda f: (f.file_date, f.accession))
+        out.append(Deal(filings[0].accession, filings))
+    return sorted(out, key=lambda d: (d.filings[0].file_date, d.deal_id))
 
 
 def _gap_days(earlier: str, later: str) -> int:

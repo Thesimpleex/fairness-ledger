@@ -10,6 +10,7 @@ from types import SimpleNamespace
 
 import pandas as pd
 
+from .corrections import extracted_field
 from .document import html_to_document
 from .edgar import read_cached_filing
 from .provenance import verify_span
@@ -65,6 +66,9 @@ def verify_dataset(
     """
     if limit is not None:
         frame = frame.head(limit)
+    if "corrected" in frame:  # the span shows the value under the field the extractor gave it
+        read_as = map(extracted_field, frame["field"], frame["corrected"])
+        frame = frame.assign(field=list(read_as))
     cols = [
         "field",
         "low",
