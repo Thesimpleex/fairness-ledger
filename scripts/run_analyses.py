@@ -31,14 +31,25 @@ from fairness_ledger.analyses import (
     strip_private,
 )
 from fairness_ledger.dataset import CORE_FIELDS
-from fairness_ledger.evaluation import FROZEN, SPLITS, run_split
-from fairness_ledger.gold import KEY_FIELDS, bootstrap_scores, filing_counts
+from fairness_ledger.evaluation import FROZEN, SPLITS, SplitRun, run_split
+from fairness_ledger.gold import (
+    KEY_FIELDS,
+    GoldFact,
+    Matching,
+    PredictedFact,
+    agreement,
+    bootstrap_scores,
+    evaluate,
+    filing_counts,
+    parse_labels,
+)
 from fairness_ledger.market import load_dgs10
 from fairness_ledger.report import advisor_table
 
 ROOT = Path(__file__).resolve().parents[1]
 SEED = 20261004
 DRAWS = 2000
+SCOPE_0_1_0 = ("dcf", "ddm", "pv_future_price", "nav")  # analyses with values per share in 0.1.0
 
 GORMSEN_HUBER = {
     "citation": (
@@ -60,16 +71,63 @@ GORMSEN_HUBER = {
 }
 
 
-def gold_block(split: str, workers: int | None) -> dict[str, Any]:
-    run = run_split(ROOT, split, workers)
+def score_block(result: dict[str, Any], accessions: list[str]) -> dict[str, Any]:
+    """Public part of a scored split, with filing-level bootstrap intervals."""
     private = ("missed", "extra")
-    result = {k: v for k, v in run.result.items() if k not in private and not k.startswith("_")}
-    matching = run.result["_matching"]
+    out = {k: v for k, v in result.items() if k not in private and not k.startswith("_")}
+    matching = result["_matching"]
     for name, fields in (("key_fields", KEY_FIELDS), ("overall", tuple(result["by_field"]))):
-        counts = filing_counts(matching, run.accessions, fields)
-        result[f"{name}_filing_bootstrap_95"] = bootstrap_scores(counts, DRAWS, SEED)
-    result["n_missed"] = len(matching.missed)
-    result["n_extra"] = len(matching.extra)
+        counts = filing_counts(matching, accessions, fields)
+        out[f"{name}_filing_bootstrap_95"] = bootstrap_scores(counts, DRAWS, SEED)
+    out["n_missed"] = len(matching.missed)
+    out["n_extra"] = len(matching.extra)
+    return out
+
+
+def scope_0_1_0(matching: Matching) -> dict[str, Any]:
+    """Recall without the labels that version 0.1.0 did not read by definition.
+
+    Its values per share came from discounting analyses only, not from trading multiples,
+    precedent transactions, premiums and the like.
+    """
+
+    def inside(g: GoldFact) -> bool:
+        return g.field != "value_per_share" or g.analysis in SCOPE_0_1_0
+
+    found = sum(inside(g) for g, _ in matching.pairs)
+    labels = found + sum(inside(g) for g in matching.missed)
+    return {"tp": found, "n_gold": labels, "recall": found / labels}
+
+
+def version_0_1_0_block(run: SplitRun) -> dict[str, Any]:
+    """The facts that version 0.1.0 finds in the filings of ``run``, under the present scorer.
+
+    ``gold/holdout2/predictions_0.1.0.json`` holds the output of the extractor of commit
+    eb924ea on the same cached filings.
+    """
+    path = ROOT / "gold" / "holdout2" / "predictions_0.1.0.json"
+    predicted = [PredictedFact(**p) for p in json.loads(path.read_text(encoding="utf-8"))]
+    result = evaluate(run.gold, predicted)
+    out = score_block(result, run.accessions)
+    out["scope_of_version_0_1_0"] = scope_0_1_0(result["_matching"])
+    return {**out, "split": run.split, "n_filings": len(run.accessions)}
+
+
+def agreement_block(run: SplitRun) -> dict[str, Any]:
+    """Agreement of the two readers' own labels, before differences were decided."""
+    sets = []
+    for reader in ("reader_a", "reader_b"):
+        facts = []
+        for accession in run.accessions:
+            path = ROOT / "gold" / run.split / reader / f"{accession}.txt"
+            text = path.read_text(encoding="utf-8")
+            facts += parse_labels(accession, run.texts[accession], text)
+        sets.append(facts)
+    result = agreement(*sets)
+    result["n_filings_with_facts"] = result.pop("n_filings")
+    result["n_filings"] = len(run.accessions)
+    for name in ("only_first", "only_second"):
+        result[f"n_{name}"] = len(result.pop(name))
     return result
 
 
@@ -80,14 +138,19 @@ def gold_blocks(old: dict[str, Any], workers: int | None) -> dict[str, Any]:
     if published:
         out["holdout_v1_published"] = published
         digest = ROOT / "gold" / "holdout_v1" / "holdout.sha256"
-        out["holdout_v1_frozen_digest"] = digest.read_text().split()[0]
+        out["holdout_v1_frozen_digest"] = digest.read_text(encoding="utf-8").split()[0]
     for split in SPLITS:
         if split in FROZEN:
             digest = ROOT / "gold" / FROZEN[split]
             if not digest.exists():
                 continue
-            out[f"{split}_frozen_digest"] = digest.read_text().split()[0]
-        out[split] = gold_block(split, workers)
+            out[f"{split}_frozen_digest"] = digest.read_text(encoding="utf-8").split()[0]
+        run = run_split(ROOT, split, workers)
+        out[split] = score_block(run.result, run.accessions)
+        if split == "holdout2":
+            out[split]["scope_of_version_0_1_0"] = scope_0_1_0(run.result["_matching"])
+            out["holdout2_version_0_1_0"] = version_0_1_0_block(run)
+            out["holdout2_agreement"] = agreement_block(run)
     return out
 
 
@@ -95,7 +158,7 @@ def corpus_block(facts: pd.DataFrame, filings: pd.DataFrame) -> dict[str, Any]:
     core = facts[facts["field"].isin(CORE_FIELDS)]
     deals_with_core = core["deal_id"].nunique()
     summary_path = ROOT / "data" / "release" / "extraction_summary.json"
-    summary = json.loads(summary_path.read_text()) if summary_path.exists() else {}
+    summary = json.loads(summary_path.read_text(encoding="utf-8")) if summary_path.exists() else {}
     flags = Counter(f for cell in facts["flags"].fillna("") for f in cell.split(";") if f)
     return {
         "n_filings": int(filings["accession"].nunique()),
@@ -162,6 +225,15 @@ def versions() -> dict[str, str]:
     return out
 
 
+def without_nan(obj: Any) -> Any:
+    """Undefined scores (no prediction, no label) as null, because JSON has no NaN."""
+    if isinstance(obj, dict):
+        return {k: without_nan(v) for k, v in obj.items()}
+    if isinstance(obj, (list, tuple)):
+        return [without_nan(v) for v in obj]
+    return None if isinstance(obj, float) and np.isnan(obj) else obj
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--skip-verify", action="store_true")
@@ -177,7 +249,7 @@ def main() -> int:
     market = computed["market"]
     by_year = market["_by_year"]
 
-    old = json.loads(args.out.read_text()) if args.out.exists() else {}
+    old = json.loads(args.out.read_text(encoding="utf-8")) if args.out.exists() else {}
     results: dict[str, Any] = {
         "generated": date.today().isoformat(),
         "seed": SEED,
@@ -221,7 +293,11 @@ def main() -> int:
     elif "verification" in old:
         results["verification"] = old["verification"]
     args.out.parent.mkdir(parents=True, exist_ok=True)
-    args.out.write_text(json.dumps(results, indent=1, sort_keys=True, default=float) + "\n")
+    text = (
+        json.dumps(without_nan(results), indent=1, sort_keys=True, default=float, allow_nan=False)
+        + "\n"
+    )
+    args.out.write_text(text, encoding="utf-8", newline="\n")
     print(f"wrote {args.out}")
     return 0
 
