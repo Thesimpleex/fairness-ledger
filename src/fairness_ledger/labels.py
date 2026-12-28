@@ -26,6 +26,8 @@ ANALYSIS_LABELS = {
     "sotp": "Sum of the parts",
     "other": "Other analysis",
 }
+#: why values per share of the type ``other`` are set apart in every view
+OTHER_NOTE = "often no valuation, for example an assumed takeover price"
 SUBJECT_LABELS = {
     "target": "Target standalone",
     "acquirer": "Acquirer standalone",

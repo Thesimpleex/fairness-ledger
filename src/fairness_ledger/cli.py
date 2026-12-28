@@ -29,7 +29,7 @@ fairness-ledger {__version__}
 
 What investment banks disclosed when they valued companies for a merger vote:
 discount rates, growth rates, multiples, values per share and fees from U.S.
-merger proxies, each linked to its sentence in the filing.
+merger proxies, each with its sentence and a link to the filing.
 
 Try
   fairness-ledger football twitter
@@ -483,7 +483,7 @@ def build_parser() -> argparse.ArgumentParser:
         usage="fairness-ledger <command> [options]",
         description=(
             "Valuation assumptions and results that investment banks disclosed in U.S. merger\n"
-            "proxies (SEC form DEFM14A), each linked to its sentence in the filing."
+            "proxies (SEC form DEFM14A), each with its sentence and a link to the filing."
         ),
         epilog=(
             "These work directly after installation: search, show, football, benchmark,\n"
@@ -594,10 +594,12 @@ def build_parser() -> argparse.ArgumentParser:
         _cmd_football,
         "football field: per-share ranges of a deal on one scale, with the offer",
         "Draw every advisor's range of values per share by analysis on one dollar scale, with\n"
-        "the cash offer as a line. Ranges that are left out are listed below the chart.",
+        "the cash offer as a line. Ranges that are left out are listed below the chart; --all\n"
+        "includes them.",
         [
             "football twitter",
             "football twitter --out twitter.svg",
+            "football twitter --all",
             "football twitter --json",
         ],
     )
@@ -611,7 +613,8 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument(
         "--all",
         action="store_true",
-        help="include preliminary ranges from the background section and earlier proxies",
+        help="include values of the type 'other analysis' (often no valuation) and ranges of\n"
+        "earlier proxies",
     )
     p.add_argument("--out", metavar="FILE", help="write a figure: .svg, .png or .pdf (matplotlib)")
     p.add_argument("--theme", choices=["light", "dark"], default="light", help="figure colours")

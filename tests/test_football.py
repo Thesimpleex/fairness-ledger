@@ -98,6 +98,29 @@ def test_what_is_left_out_is_counted():
     assert _field(rows, subject="acquirer")["rows"][0]["low"] == 70
 
 
+def test_values_of_the_type_other_are_left_out_and_counted():
+    rows = [
+        _value(20, 30),
+        _value(26, 40, analysis="other"),
+        _value(26, 40, analysis="other", span_start=9, fact_id="again"),
+        _offer(24.0),
+    ]
+    field = _field(rows)
+    assert [r["analysis"] for r in field["rows"]] == ["dcf"]
+    assert field["left_out"] == {"other_analysis": 1}  # the same range twice is one row
+    assert field["offer"]["inside"] == 1
+    text = " ".join(_text(field).split())
+    assert "Left out: 1 value of the type 'other analysis'" in text
+    assert "(--all shows it)" in text
+    assert "inside the only range" in text
+    everything = _field(rows, everything=True)
+    assert [r["analysis"] for r in everything["rows"]] == ["dcf", "other"]
+    assert everything["left_out"] == {}
+    only = _field(rows[1:])
+    assert only["rows"] == []
+    assert "No per-share ranges (target standalone) to draw" in " ".join(_text(only).split())
+
+
 def test_scale_without_an_offer_follows_the_middle_range():
     field = _field([_value(20, 30), _value(22, 28, "UBS"), _value(400, 600)])
     assert [r["in_scale"] for r in field["rows"]] == [True, False, True]
@@ -201,6 +224,9 @@ def test_twitter_matches_the_proxy():
     assert ("J.P. Morgan", "dcf", 36.50, 57.60) in ranges
     assert field["offer"]["value"] == 54.20
     assert field["offer"]["drawn"] is True
+    # $50.00 to $70.00 is the takeover price assumed in the analysis of a hedge
+    assert all(r["high"] < 70 for r in field["rows"])
+    assert field["left_out"]["other_analysis"] == 1
 
 
 @pytest.mark.parametrize("width", [60, 80, 120])

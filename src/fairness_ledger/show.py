@@ -17,6 +17,7 @@ from .dataset import CORE_FIELDS
 from .football import cash_offer
 from .labels import (
     FIELD_LABELS,
+    OTHER_NOTE,
     SUBJECT_LABELS,
     advisor_label,
     analysis_label,
@@ -155,6 +156,8 @@ def render_deal(
         rest = block[~block["analysis"].isin(core)]
         if not rest.empty:
             _render_values(console, rest, label, quote_width)
+    if ((sub["field"] == "value_per_share") & (sub["analysis"] == "other")).any():
+        console.print(Text(f"* Other analysis: {OTHER_NOTE}. Read the sentence.", "dim"))
     console.print(
         Text("+n: further ranges of the same analysis. All values with sources: --json", "dim")
     )
@@ -164,11 +167,16 @@ def _names(block: pd.DataFrame) -> list[str]:
     return sorted(block["advisor"].unique(), key=lambda a: (a in UNNAMED, a))
 
 
+def _mark(field: str, analysis: str) -> str:
+    """Asterisk for values per share whose analysis is often no valuation."""
+    return " *" if field == "value_per_share" and analysis == "other" else ""
+
+
 def _render_analysis(console: Console, block: pd.DataFrame, subject: str, width: int) -> None:
     names = _names(block)
     rows = [
         (
-            FIELD_LABELS[field],
+            FIELD_LABELS[field] + _mark(field, str(block["analysis"].iloc[0])),
             [_cell(block[(block["field"] == field) & (block["advisor"] == n)]) for n in names],
         )
         for field in ROWS
@@ -187,7 +195,7 @@ def _render_values(console: Console, block: pd.DataFrame, subject: str, width: i
     names = _names(block)
     rows = [
         (
-            analysis_label(code),
+            analysis_label(code) + _mark("value_per_share", code),
             [_cell(block[(block["analysis"] == code) & (block["advisor"] == n)]) for n in names],
         )
         for code in _ordered(list(block["analysis"].unique()))

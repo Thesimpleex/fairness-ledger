@@ -10,6 +10,9 @@ Selection rules, all reported in the result instead of applied silently:
 * ranges from the opinion section; earlier, preliminary ranges told in the background
   section are counted but left out unless ``everything=True``;
 * if the proxy was amended, the ranges of the latest version;
+* values of the type ``other`` are counted but left out unless ``everything=True``: many of
+  them are no valuation of the company, for example an assumed takeover price in the analysis
+  of a hedge;
 * a range far away from the others (:data:`OUTLIER_FACTOR`) would squeeze the scale: it is
   listed with its value, not drawn;
 * the cash offer is drawn only if it is the whole price. In a deal paid in cash and shares
@@ -28,7 +31,7 @@ import pandas as pd
 from rich.console import Console
 from rich.text import Text
 
-from .labels import SUBJECT_LABELS, advisor_label, analysis_label, fmt_range, fmt_value
+from .labels import OTHER_NOTE, SUBJECT_LABELS, advisor_label, analysis_label, fmt_range, fmt_value
 from .links import add_links
 from .lookup import display_name
 
@@ -97,7 +100,12 @@ def football_field(
     subject: str = "target",
     everything: bool = False,
 ) -> dict[str, Any]:
-    """Per-share ranges of a deal as plain data (see the module description for the rules)."""
+    """Per-share ranges of a deal as plain data (see the module description for the rules).
+
+    ``everything=True`` adds what is left out by default: values of the type ``other``,
+    preliminary ranges from the background section, and ranges of earlier proxies. The number
+    of values left out for each reason is in ``left_out``.
+    """
     deal_filings = filings[filings["deal_id"] == deal_id]
     if deal_filings.empty:
         raise ValueError(f"no deal {deal_id!r} in the filing catalog")
@@ -116,6 +124,9 @@ def football_field(
         left_out["background_section"] = int((chosen["region"] != "opinion").sum())
         chosen = chosen[chosen["region"] == "opinion"]
     rows = _rows(add_links(chosen, deal_filings))
+    if not everything:
+        left_out["other_analysis"] = sum(r["analysis"] == "other" for r in rows)
+        rows = [r for r in rows if r["analysis"] != "other"]
     offer = cash_offer(current)
     _mark_scale(rows, offer["value"] if offer and offer["whole_price"] else None)
     drawn = [r for r in rows if r["in_scale"]]
@@ -212,7 +223,7 @@ def notes(field: dict[str, Any]) -> list[str]:
     drawn = [r for r in field["rows"] if r["in_scale"]]
     if not drawn:
         subject = SUBJECT_LABELS[field["subject"]].lower()
-        out.append(f"No per-share ranges ({subject}) were extracted for this deal.")
+        out.append(f"No per-share ranges ({subject}) to draw for this deal.")
     if not offer:
         out.append("No cash offer price was extracted for this deal.")
     elif offer["drawn"]:
@@ -244,6 +255,12 @@ def notes(field: dict[str, Any]) -> list[str]:
                 f"{row_label(r)}, {fmt_range(r['low'], r['high'], 'usd')}."
             )
     left = field["left_out"]
+    if left.get("other_analysis"):
+        n = left["other_analysis"]
+        what, them = ("value", "it") if n == 1 else ("values", "them")
+        out.append(
+            f"Left out: {n} {what} of the type 'other analysis', {OTHER_NOTE} (--all shows {them})."
+        )
     if left.get("background_section"):
         out.append(
             f"Left out: {left['background_section']} preliminary ranges from the background "
