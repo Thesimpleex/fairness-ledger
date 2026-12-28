@@ -26,7 +26,6 @@ classifiers = [
 ]
 dependencies = [
   "numpy>=1.26",
-  "scipy>=1.11",
   "pandas>=2.1",
   "pyarrow>=14.0",
   "rich>=13.7",
@@ -35,7 +34,7 @@ dependencies = [
 [project.optional-dependencies]
 plot = ["matplotlib>=3.8"]
 docs = ["matplotlib>=3.8", "playwright>=1.45"]
-dev = ["pytest>=8.0", "ruff>=0.6", "mypy>=1.13", "matplotlib>=3.8"]
+dev = ["pytest>=8.0", "ruff>=0.6", "mypy>=1.13", "matplotlib>=3.8", "scipy>=1.11"]
 
 [project.urls]
 Homepage = "https://github.com/Thesimpleex/fairness-ledger"
@@ -96,10 +95,9 @@ warn_unreachable = true
 
 [[tool.mypy.overrides]]
 # published without type information
-module = ["pandas.*", "pyarrow.*", "scipy.*"]
+module = ["pandas.*", "pyarrow.*"]
 ignore_missing_imports = true
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "-q --strict-markers"
-markers = ["slow: long-running statistical tests"]

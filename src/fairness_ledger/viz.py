@@ -19,7 +19,6 @@ import matplotlib as mpl
 import matplotlib.pyplot as plt
 from cycler import cycler
 from matplotlib.axes import Axes
-from matplotlib.colors import LinearSegmentedColormap
 from matplotlib.figure import Figure
 from matplotlib.lines import Line2D
 
@@ -34,8 +33,6 @@ THEMES: dict[str, dict[str, str]] = {
         "context": "#BDBDBD",
         "context_strong": "#8C8C8C",
         "accent": "#C8102E",
-        "accent_soft": "#F3D0D6",
-        "band": "#F2F2F2",
     },
     "dark": {
         "surface": "#0F0F0F",
@@ -47,16 +44,8 @@ THEMES: dict[str, dict[str, str]] = {
         "context": "#555555",
         "context_strong": "#808080",
         "accent": "#FF4D5E",
-        "accent_soft": "#4D1A21",
-        "band": "#1C1C1C",
     },
 }
-
-for _p in THEMES.values():
-    # Aliases kept for scripts written against the earlier palette.
-    _p["axis"] = _p["rule"]
-    _p["neutral"] = _p["band"]
-    _p["series"] = (_p["accent"], _p["ink_secondary"], _p["context_strong"], _p["context"])  # type: ignore[assignment]
 
 FONT = ["Helvetica Neue", "Helvetica", "DejaVu Sans"]
 
@@ -64,25 +53,6 @@ FONT = ["Helvetica Neue", "Helvetica", "DejaVu Sans"]
 _LEFT, _RIGHT = 0.30, 0.30
 _KICKER_H, _TITLE_LINE_H, _SUBTITLE_H, _GAP = 0.26, 0.30, 0.26, 0.16
 _SOURCE_H, _SOURCE_LINE_H = 0.42, 0.16
-
-
-def sequential_cmap(theme: str = "light") -> LinearSegmentedColormap:
-    """Single-hue magnitude map from the surface to the accent red."""
-    p = THEMES[theme]
-    stops = (
-        p["surface"],
-        p["accent_soft"],
-        p["accent"],
-        "#6E0918" if theme == "light" else "#FFB3BB",
-    )
-    return LinearSegmentedColormap.from_list(f"seq-{theme}", stops)
-
-
-def diverging_cmap(theme: str = "light") -> LinearSegmentedColormap:
-    """Charcoal (negative) to red (positive) around a neutral grey midpoint."""
-    p = THEMES[theme]
-    low = "#3D3D3D" if theme == "light" else "#BDBDBD"
-    return LinearSegmentedColormap.from_list(f"div-{theme}", (low, p["band"], p["accent"]))
 
 
 @contextmanager
@@ -257,14 +227,3 @@ def save_figure(
             plt.close(fig)
             paths.append(path)
     return paths
-
-
-def picture_html(stem: str, alt: str, width: int | None = None) -> str:
-    """README snippet that serves the dark variant to dark-theme readers."""
-    size = f' width="{width}"' if width else ""
-    return (
-        "<picture>\n"
-        f'  <source media="(prefers-color-scheme: dark)" srcset="{stem}-dark.png">\n'
-        f'  <img alt="{alt}" src="{stem}-light.png"{size}>\n'
-        "</picture>"
-    )

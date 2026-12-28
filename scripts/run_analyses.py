@@ -235,7 +235,7 @@ def compute(facts: pd.DataFrame, filings: pd.DataFrame, yields: pd.Series) -> di
 
 
 def versions() -> dict[str, str]:
-    names = ("numpy", "scipy", "pandas", "pyarrow", "matplotlib", "rich")
+    names = ("numpy", "pandas", "pyarrow", "matplotlib", "rich")
     out = {n: metadata.version(n) for n in names}
     out["python"] = platform.python_version()
     out["fairness_ledger"] = __version__

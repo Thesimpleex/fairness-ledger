@@ -2,13 +2,14 @@ from __future__ import annotations
 
 import math
 import random
+from statistics import NormalDist
 
 import pytest
 
 from fairness_ledger.gold import (
+    Z_95,
     PredictedFact,
     agreement,
-    bootstrap_precision,
     bootstrap_scores,
     evaluate,
     filing_counts,
@@ -110,12 +111,7 @@ def test_wilson_interval_known_values():
     lo, hi = wilson_interval(50, 100)
     assert (lo, hi) == (pytest.approx(0.4038, abs=1e-3), pytest.approx(0.5962, abs=1e-3))
     assert math.isnan(wilson_interval(0, 0)[0])
-
-
-def test_bootstrap_precision_interval_contains_point_estimate():
-    data = {f"f{i}": (9, 1) for i in range(30)}
-    lo, hi = bootstrap_precision(data, draws=500, seed=1)
-    assert lo <= 0.9 <= hi
+    assert pytest.approx(NormalDist().inv_cdf(0.975), abs=1e-14) == Z_95
 
 
 def test_labels_digest_depends_on_content_and_name(tmp_path):

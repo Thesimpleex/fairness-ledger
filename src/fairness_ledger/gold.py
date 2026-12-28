@@ -25,7 +25,6 @@ from pathlib import Path
 from typing import Any
 
 import numpy as np
-from scipy import stats
 
 from .advisors import same_house
 
@@ -56,6 +55,7 @@ FIELDS = (
     "fee_contingent",
 )
 JOINT = "joint"
+Z_95 = 1.959963984540054  # 97.5% quantile of the standard normal distribution
 
 
 @dataclass(frozen=True)
@@ -279,11 +279,11 @@ def match_statements(gold: Sequence[GoldFact], predicted: Sequence[PredictedFact
     return result
 
 
-def wilson_interval(successes: int, total: int, confidence: float = 0.95) -> tuple[float, float]:
-    """Wilson score interval for a binomial proportion (NaN bounds for ``total == 0``)."""
+def wilson_interval(successes: int, total: int) -> tuple[float, float]:
+    """95% Wilson score interval for a binomial proportion (NaN bounds for ``total == 0``)."""
     if total == 0:
         return math.nan, math.nan
-    z = float(stats.norm.ppf(0.5 + confidence / 2))
+    z = Z_95
     p = successes / total
     denom = 1 + z * z / total
     centre = (p + z * z / (2 * total)) / denom
@@ -523,22 +523,6 @@ def bootstrap_scores(
             else [math.nan, math.nan]
         )
     return out
-
-
-def bootstrap_precision(
-    pairs_by_filing: dict[str, tuple[int, int]], draws: int = 2000, seed: int = 0
-) -> tuple[float, float]:
-    """Filing-level bootstrap 95% interval of precision from ``{acc: (tp, fp)}``."""
-    rng = np.random.default_rng(seed)
-    keys = sorted(pairs_by_filing)
-    tp = np.array([pairs_by_filing[k][0] for k in keys], dtype=float)
-    fp = np.array([pairs_by_filing[k][1] for k in keys], dtype=float)
-    idx = rng.integers(0, len(keys), size=(draws, len(keys)))
-    t, f = tp[idx].sum(axis=1), fp[idx].sum(axis=1)
-    with np.errstate(invalid="ignore", divide="ignore"):
-        prec = t / (t + f)
-    prec = prec[~np.isnan(prec)]
-    return float(np.quantile(prec, 0.025)), float(np.quantile(prec, 0.975))
 
 
 def dump_json(obj: object, path: Path) -> None:
