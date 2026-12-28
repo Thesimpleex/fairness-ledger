@@ -1,6 +1,6 @@
 # Findings
 
-All numbers come from [`results.json`](results.json), which `scripts/run_analyses.py` writes; `scripts/check_readme.py` compares them with this text. The basis is 2,967 merger proxies (form DEFM14A) filed 2012 to 2025, that is 2,849 deals and 43,080 facts. All analyses describe what banks disclose; none of them is causal. Definitions: [methodology.md](methodology.md).
+All numbers come from [`results.json`](results.json), which `scripts/run_analyses.py` writes; `scripts/check_readme.py` compares them with this text. The basis is 2,967 merger proxies (form DEFM14A) filed 2012 to 2025, that is 2,849 deals and 42,988 facts. All analyses describe what banks disclose; none of them is causal. Definitions: [methodology.md](methodology.md).
 
 ## Banks disagree about the same company
 
@@ -9,9 +9,9 @@ All numbers come from [`results.json`](results.json), which `scripts/run_analyse
   <img alt="Bar chart: distribution of the difference between two advisors' discount-rate midpoints for the same company" src="figures/disagreement-light.png">
 </picture>
 
-When two advisors value the same company in the same proxy, the midpoints of their discount rates differ by 0.65 percentage points at the median; 39% of the pairs differ by 1 point or more and 16% by 2 points or more (637 pairs in 439 deals). Terminal growth rates differ by 0.250 points at the median (183 pairs).
+When two advisors value the same company in the same proxy, the midpoints of their discount rates differ by 0.65 percentage points at the median; 39% of the pairs differ by 1 point or more and 16% by 2 points or more (633 pairs in 439 deals). Terminal growth rates differ by 0.250 points at the median (183 pairs).
 
-A proxy can state several ranges per advisor, for example for two forecast cases. If only advisors with a single stated range are compared, the median difference is 0.60 points (445 pairs).
+A proxy can state several ranges per advisor, for example for two forecast cases. If only advisors with a single stated range are compared, the median difference is 0.60 points (440 pairs).
 
 ## Cash offers sit high in the advisors' ranges
 
@@ -20,7 +20,7 @@ A proxy can state several ranges per advisor, for example for two forecast cases
   <img alt="Left: share of deals with the cash offer below, inside and above the advisors' range, by type of analysis. Right: offer relative to the midpoint of the range" src="figures/offer-vs-ranges-light.png">
 </picture>
 
-In 818 deals the proxy states a cash offer and a DCF range for the target. The offer lies inside this range in 70% of the deals, above it in 28% and below it in 2%. Relative to the offer, ranges from precedent transactions are lower (57% inside, 39% above, 665 deals) and ranges from trading multiples of peers lower still (38% inside, 61% above, 689 deals). At the median the offer is 7%, 11% and 22% above the midpoint of the three ranges. Trading multiples contain no control premium, so an offer above the range of comparable companies is expected. The order is the same in the 547 deals that state all three types.
+In 818 deals the proxy states a cash offer and a DCF range for the target. The offer lies inside this range in 70% of the deals, above it in 28% and below it in 2%. Relative to the offer, ranges from precedent transactions are lower (58% inside, 39% above, 665 deals) and ranges from trading multiples of peers lower still (38% inside, 61% above, 689 deals). At the median the offer is 7%, 11% and 22% above the midpoint of the three ranges. Trading multiples contain no control premium, so an offer above the range of comparable companies is expected. The order is the same in the 547 deals that state all three types.
 
 **Selection.** The sample contains only deals paid entirely in cash that reached a definitive proxy with a fairness opinion. An offer that a bank could not call fair does not appear. The shares do not describe offers in general, and a place inside the range does not show that a price was fair.
 
@@ -38,12 +38,12 @@ The cases below the other two types of range were not examined one by one.
   <img alt="Line chart: median discount rate, terminal growth rate and ten-year Treasury yield by filing year" src="figures/market-practice-light.png">
 </picture>
 
-A ten-year Treasury yield that is one percentage point higher goes with a discount rate that is 0.71 points higher (1,481 non-financial deals, 95% interval 0.41 to 0.93, resampling filing years), and 0.66 within industries. The median rose from 9.8% in 2021 to 12.5% in 2023. Terminal growth rates do not follow the yield (slope -0.09, 799 deals).
+A ten-year Treasury yield that is one percentage point higher goes with a discount rate that is 0.71 points higher (1,486 non-financial deals, 95% interval 0.40 to 0.92, resampling filing years), and 0.66 within industries. The median rose from 9.8% in 2021 to 12.5% in 2023. Terminal growth rates do not follow the yield (slope -0.09, 800 deals).
 
 The yield explains little of the difference between deals: R² is 0.03. The slope also differs by period: 0.45 for proxies filed up to 2021 and 0.90 for those filed from 2022.
 
 <!-- history -->
-Version 0.1.0 reported 0.60 for the same slope. The difference comes from the sample, not from the values: for the 1,150 deals in both versions the slope is 0.62 with the old data and 0.64 with the new. 331 deals entered, most of them because a discount rate is now assigned to the target and to a named advisor, and 40 left; 29 further deals of version 0.1.0 were second copies of joint proxies. The estimate therefore depends on which deals are included, and should be read together with its interval.
+Version 0.1.0 reported 0.60 for the same slope. The difference comes from the sample, not from the values: for the 1,153 deals in both versions the slope is 0.62 with the old data and 0.64 with the new. 333 deals entered, most of them because a discount rate is now assigned to the target and to a named advisor, and 37 left; 29 further deals of version 0.1.0 were second copies of joint proxies. The estimate therefore depends on which deals are included, and should be read together with its interval.
 <!-- /history -->
 
 Gormsen and Huber (2025) study a different object, the discount rates managers use inside firms. They also find that these rates move less than one for one with the cost of capital.

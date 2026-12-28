@@ -242,17 +242,19 @@ extractor and the change stay visible:
   attribute, the old value, the new value and the reason. An automated reader checked every
   entry against the filing; no person checked the list.
 - `fairness-ledger extract` applies the list after the extraction. The build stops if a listed fact
-  does not exist or if its old value differs. `--no-corrections` writes the facts as extracted.
+  does not exist, if its old value differs or if the new value is not one the attribute can take. If
+  the catalog holds only some of the filing years, the entries of other filings are skipped and
+  counted. `--no-corrections` writes the facts as extracted.
 - Values are never changed. A fact whose value is wrong is removed and listed with the reason in
   `data/release/removed_facts.csv`. Corrected facts name the extracted value in the column
   `corrected`, for example `subject=acquirer`. `fairness-ledger verify` checks them against the field
   that was extracted.
 
-The list has 1204 entries for 1198 facts in 394 filings: 644 change the valued company, 183 the type of
-analysis, 30 the field, 4 the advisor and 3 the metric, and 340 facts are removed. Most of the removed
-facts are amounts filed as values per share: equity values in millions, values per square foot or
-per barrel, share counts, closing prices, and 72 values of the merger consideration. Six corrected facts turned out to repeat another fact and
-are stored once.
+The list has 1204 entries for 1198 facts in 394 filings: 644 change the valued company, 183 the type
+of analysis, 30 the field, 4 the advisor and 3 the metric, and 340 facts are removed. Most of the
+removed facts are amounts filed as values per share: equity values in millions, values per square
+foot or per barrel, share counts, closing prices, and 72 values of the merger consideration. Six
+corrected facts turned out to repeat another fact and are stored once.
 
 The filings were not reread completely. The corrections come from checks of suspicious patterns and
 from samples, so similar errors remain. Known ones:
@@ -440,20 +442,18 @@ is small for some fields, and the facts of one filing are not independent of eac
 
 All four are descriptive.
 
-**Bank disagreement.** The unit is (deal, advisor). Each advisor's value is the median
-midpoint of its target-standalone DCF facts; the statistic is the absolute difference of
-two advisors' values within a deal, one row per advisor pair. Two advisors are compared only if
-one proxy, or the two copies of a joint proxy, states ranges of both. The interval for the median
-resamples deals.
+**Bank disagreement.** The unit is (deal, advisor). Each advisor's value is the median midpoint of
+its target-standalone DCF facts; the statistic is the absolute difference of two advisors' values
+within a deal, one row per advisor pair. Two advisors are compared only if one proxy, or the two
+copies of a joint proxy, states ranges of both. The interval for the median resamples deals.
 
-**Implied growth.** An analysis unit is a (deal, advisor, subject) with an exit-multiple
-DCF. It is covered if an implied-growth fact of the same filing, advisor and subject lies within
-6,000 characters of one of its exit multiples. The share above a bound is computed over
-covered units only and reported next to the coverage. The coverage says for how many of the
-extracted exit-multiple DCFs a rate was found, not how many banks state one: the extraction
-misses some rates. The reference bound of 4% is
-a nominal long-run growth ceiling (long-run real growth of about 2% plus 2% inflation);
-3, 5 and 6% are reported for sensitivity.
+**Implied growth.** An analysis unit is a (deal, advisor, subject) with an exit-multiple DCF. It is
+covered if an implied-growth fact of the same filing, advisor and subject lies within 6,000
+characters of one of its exit multiples. The share above a bound is computed over covered units only
+and reported next to the coverage. The coverage says for how many of the extracted exit-multiple
+DCFs a rate was found, not how many banks state one: the extraction misses some rates. The reference
+bound of 4% is a nominal long-run growth ceiling (long-run real growth of about 2% plus 2%
+inflation); 3, 5 and 6% are reported for sensitivity.
 
 **Market practice.** One observation per non-financial deal: the median midpoint of its
 target-standalone DCF discount rates, and of its terminal growth rates, matched to the

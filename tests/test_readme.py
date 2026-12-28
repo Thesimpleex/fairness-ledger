@@ -127,7 +127,7 @@ def test_changelog_states_the_present_results():
         "-0.11 to {growth_slope:.2f} (687 to {growth_deals:,} deals)",
         "10.0% to {rate_2021:.1f}% for 2021, 12.1% to {rate_2023:.1f}% for 2023",
         "92 of 1,578 (5.8%) to {implied_n:,} of {implied_total:,} ({implied_coverage:.1%})",
-        "46% to {implied_high:.0%}, midpoint in 26% to {implied_mid:.0%}",
+        "46% then and {implied_high:.0%} now, midpoint in 26% then and {implied_mid:.0%} now",
         "reaches {p:.1%} precision and {r:.1%} recall, against {old_p:.1%} and {old_r:.1%}",
         "{old_key_p:.1%} precision and {old_key_r:.1%} recall with version 0.1.0 and "
         "{key_p:.1%} and {key_r:.1%} with version 0.2.0",
