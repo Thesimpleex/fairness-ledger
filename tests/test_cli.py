@@ -437,6 +437,8 @@ def test_fetch_does_not_replace_a_catalog_that_covers_more(release, tmp_path, ca
 
     code, _, err = run(capsys, *argv, "2023-2024")  # refused before anything is downloaded
     assert code == 2 and "also covers 2022, which --years 2023-2024 would drop" in err
+    code, _, err = run(capsys, *argv, "2022", "--no-download")  # would lose the symbols
+    assert code == 2 and "trading symbols" in err and "--force" in err
     answers.append(found[:1])
     code, _, err = run(capsys, *argv, "2022")  # same years, but a filing is missing
     assert code == 2 and "1 filings of" in err and "nothing was written" in err

@@ -420,6 +420,11 @@ def _cmd_fetch(args: argparse.Namespace, console: Console) -> int:
             f"{target} also covers {_spans(others)}, which --years {args.years} would drop; "
             f"{_KEEP_OR_FORCE.format(option='--catalog FILE')}"
         )
+    if known and args.no_download:
+        raise CommandError(
+            f"--no-download finds no trading symbols and joint proxies, which {target} may hold; "
+            f"{_KEEP_OR_FORCE.format(option='--catalog FILE')}"
+        )
     client = SecClient(args.raw_dir)
     with _progress(console) as bar:
         tasks: dict[str, TaskID] = {}
