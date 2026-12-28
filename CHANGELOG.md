@@ -11,7 +11,7 @@ Data
 - Values per share of all valuation analyses (trading multiples, precedent transactions, premiums, leveraged buyout, sum of the parts), from sentences and tables; column `layout`. The dataset grows from 29,242 to 43,080 facts.
 - `symbol` in the filing catalog: the trading symbol at the time of the filing, with its sentence.
 - Soft flags `wide_range`, `far_from_offer` and `subject_doubtful`.
-- A list of corrections, `data/corrections.csv`: 978 entries for 974 facts. An automated reader checked each entry against the filing; no person checked the list. `extract` applies it after the extraction and stops if an old value does not fit; `--no-corrections` leaves it out. The column `corrected` names the extracted values, `data/release/removed_facts.csv` lists the 248 facts that are removed. The filings of the second holdout are not corrected.
+- A list of corrections, `data/corrections.csv`: 1204 entries for 1198 facts. An automated reader checked each entry against the filing; no person checked the list. `extract` applies it after the extraction and stops if an old value does not fit; `--no-corrections` leaves it out. The column `corrected` names the extracted values, `data/release/removed_facts.csv` lists the 340 facts that are removed. The filings of the second holdout are not corrected.
 - Column `current`: whether the current proxy of the deal contains the statement or only an earlier one.
 - Analysis of cash offers against the advisors' value ranges.
 - A second holdout of 40 filings that were not read during development (one partial overlap is described in `docs/methodology.md`). Two automated readers, independent of each other and of the extractor, labelled each filing from its text; a third automated reader decided the differences. No person annotated the filings. The readers' own labels, the rulings, the output of version 0.1.0 on the same filings and an audit of every error are in `gold/holdout2`.
@@ -62,14 +62,14 @@ Data
 - `fee_total` and `fee_contingent`: a transaction fee payable at closing is the total fee; parts paid at announcement are not contingent.
 - `fact_id` was not unique: 205 identifiers were shared by several members of one enumeration.
 
-Published results that moved with the data. The samples grew mainly because values are now assigned to the target and to a named advisor; joint proxies count once. Definitions are unchanged except that an exit-multiple DCF counts once per deal instead of once per filing.
+Published results that moved with the data. The samples grew mainly because values are now assigned to the target and to a named advisor; joint proxies count once. Three definitions changed: two advisors are compared only if one proxy states ranges of both; an exit-multiple DCF counts once per deal instead of once per filing; and its implied growth rate must belong to the same valued company.
 
 - Difference between two advisors' discount rates: median 0.70 to 0.65 points; 1 point or more in 39% of the pairs in both versions and 2 points or more in 17% to 16% (526 to 637 pairs, 356 to 439 deals).
 - Difference between two advisors' terminal growth rates: median 0.375 to 0.250 points (180 to 183 pairs). In the deals that both versions contain the median is 0.250 with either.
 - Discount rate per point of Treasury yield: 0.60 to 0.71 points (95% interval 0.31 to 0.77, now 0.41 to 0.93; 1,219 to 1,481 deals); within industries 0.60 to 0.66. New: R² and the slope by period. This comes from the sample: 29 of the 1,219 deals were second copies of joint proxies; for the 1,150 deals in both versions the slope is 0.62 with the old and 0.64 with the new data; 331 deals entered, 40 left.
 - Terminal growth rate per point of Treasury yield: -0.11 to -0.09 (687 to 799 deals).
 - Median discount rate: 10.0% to 9.8% for 2021, 12.1% to 12.5% for 2023.
-- Exit-multiple DCFs that disclose implied growth: 92 of 1,578 (5.8%) to 119 of 1,699 (7.0%); high end above 4% a year in 46% to 50%, midpoint in 26% to 31%.
+- Exit-multiple DCFs for which an implied growth rate was found: 92 of 1,578 (5.8%) to 114 of 1,704 (6.7%); high end above 4% a year in 46% to 46%, midpoint in 26% to 31%.
 
 ### Fixed
 

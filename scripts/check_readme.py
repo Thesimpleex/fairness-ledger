@@ -57,12 +57,12 @@ CLAIMS = (
     "from {rate_2021:.1f}% in 2021 to {rate_2023:.1f}% in 2023",
     "Terminal growth rates do not follow the yield (slope {growth_slope:.2f}, "
     "{growth_deals:,} deals)",
-    "{implied_n:,} of {implied_total:,} exit-multiple DCFs ({implied_coverage:.1%})",
-    "{implied_n:,} of {implied_total:,} DCFs that end with an exit multiple",
+    "for {implied_n:,} of {implied_total:,} extracted exit-multiple DCFs",
+    "For {implied_n:,} of {implied_total:,} extracted exit-multiple DCFs ({implied_coverage:.1%})",
     "The reference of {bound:g}% stands for long-run nominal growth",
     "above {bound:g}% a year in {implied_high:.0%} of them",
     "the midpoint in {implied_mid:.0%}",
-    "{implied_main:,} of the {implied_n:,} disclosures are by Goldman Sachs, and "
+    "{implied_main:,} of the {implied_n:,} rates are by Goldman Sachs, and "
     "{implied_other:,} are not about the target",
     "R² is {r2:.2f}",
     "explains little of the variation between deals (R² {r2:.2f})",

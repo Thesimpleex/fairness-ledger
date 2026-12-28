@@ -327,7 +327,7 @@ def fig_implied_growth(
         p,
         kicker=kicker,
         title=title,
-        subtitle=f"The {len(values)} exit-multiple DCFs that disclose the growth rate their multiple implies",
+        subtitle=f"The {len(values)} extracted exit-multiple DCFs with an implied growth rate",
         source=source,
         right_in=0.45,
     )

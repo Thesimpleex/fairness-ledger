@@ -385,10 +385,10 @@ def write_report(
         parts += [
             "<h2>What exit multiples imply about growth</h2>",
             _p(
-                f"{implied['n_with_disclosed_implied_growth']} of "
-                f"{implied['n_exit_multiple_dcfs']:,} exit-multiple DCFs disclose the perpetual "
-                f"growth rate that their multiple implies. {disclosure_note(implied)} The subset "
-                "is small and may not be representative."
+                f"For {implied['n_with_disclosed_implied_growth']} of "
+                f"{implied['n_exit_multiple_dcfs']:,} extracted exit-multiple DCFs an implied "
+                f"perpetual growth rate was found; the extraction misses some. "
+                f"{disclosure_note(implied)} The subset is small and may not be representative."
             ),
             _figure(
                 lambda p: fig_implied_growth(
@@ -397,8 +397,8 @@ def write_report(
                     p,
                     kicker="Exit multiples and perpetual growth",
                     title=(
-                        f"{100 * bound['high_end_share']:.0f}% of the disclosed implied growth "
-                        f"rates reach more than {NOMINAL_GROWTH_BOUND_PCT:g}% a year"
+                        f"{100 * bound['high_end_share']:.0f}% of the implied growth rates found "
+                        f"reach more than {NOMINAL_GROWTH_BOUND_PCT:g}% a year"
                     ),
                     source=source,
                 ),

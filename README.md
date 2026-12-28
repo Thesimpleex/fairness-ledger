@@ -45,7 +45,7 @@ The data cover 2,967 merger proxies (form DEFM14A) filed 2012 to 2025, with 43,0
 - **Banks disagree.** The discount rates of two banks valuing the same company in the same proxy differ by 0.65 percentage points at the median; 39% of the pairs differ by 1 point or more (637 pairs in 439 deals).
 - **Cash offers sit high in the banks' ranges.** The offer lies inside the range of the discounted cash flow analyses (DCF) in 70% of 818 deals and above it in 28%. It is above the range from trading multiples of peers in 61% of 689 deals.
 - **Discount rates follow interest rates, partly.** A ten-year Treasury yield that is one percentage point higher goes with a discount rate that is 0.71 points higher (95% interval 0.41 to 0.93; 1,481 non-financial deals). The yield explains little of the variation between deals (R² 0.03).
-- **Exit multiples can imply high growth.** Only 119 of 1,699 DCFs that end with an exit multiple disclose the perpetual growth it implies. The high end is above 4% a year in 50% of them. 72 of the 119 disclosures are by Goldman Sachs, and 42 are not about the target.
+- **Exit multiples can imply high growth.** An implied perpetual growth rate was found for 114 of 1,704 extracted exit-multiple DCFs; the extraction misses some. The high end is above 4% a year in 46% of them. 70 of the 114 rates are by Goldman Sachs, and 39 are not about the target.
 
 Exhibits, variants and literature: [docs/findings.md](docs/findings.md).
 

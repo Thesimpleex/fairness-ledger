@@ -26,6 +26,14 @@ one deal (a revised definitive proxy repeats the same analyses). The deal id is 
 accession number. CIK, SIC and tickers come from the SEC submissions API; the company
 name is the name at the time of the filing.
 
+The rule does not read which transaction a proxy proposes. A company that proposes two transactions
+within 270 days therefore appears as one deal. Seven such cases are known: Heritage Financial Group
+(Alarion, then Renasant), Remy International (Fidelity National Financial, then BorgWarner),
+TheStreet (sale of a division, then the merger with Maven), Harvest Natural Resources (sales of two
+holdings), Hennessy Capital II (USI, then Daseke), Cambridge Capital (Parakou, then Ability) and
+Falcon Minerals, later Sitio Royalties (Desert Peak, then Brigham). The filings were not searched
+for others. The column `accession` separates the two proxies.
+
 ### Joint proxies
 
 In many mergers of two listed companies both file the same document, the joint proxy, under their
@@ -162,7 +170,8 @@ and columns headed Low and High. Left out, with a reason in the rejection counts
 
 - market prices: trading ranges, volume-weighted prices, analyst price targets, also discounted;
 - amounts that are no equity value per share: enterprise values, totals in millions, synergies
-  or tax assets alone, accretion, the value of the consideration;
+  or tax assets alone, accretion, the value of the consideration where the sentence or the table
+  header names it (exceptions under [Corrections](#corrections));
 - amounts without cents that are far above every share price of the filing: columns in millions or
   dollars per acre whose unit is not stated next to the value. The scale is the 95th percentile of
   the filing's dollar amounts written with cents; three times that level excludes a value,
@@ -239,10 +248,10 @@ extractor and the change stay visible:
   `corrected`, for example `subject=acquirer`. `fairness-ledger verify` checks them against the field
   that was extracted.
 
-The list has 978 entries for 974 facts in 328 filings: 538 change the valued company, 173 the type of
-analysis, 12 the field, 4 the advisor and 3 the metric, and 248 facts are removed. Most of the removed
+The list has 1204 entries for 1198 facts in 394 filings: 644 change the valued company, 183 the type of
+analysis, 30 the field, 4 the advisor and 3 the metric, and 340 facts are removed. Most of the removed
 facts are amounts filed as values per share: equity values in millions, values per square foot or
-per barrel, share counts, closing prices. Six corrected facts turned out to repeat another fact and
+per barrel, share counts, closing prices, and 72 values of the merger consideration. Six corrected facts turned out to repeat another fact and
 are stored once.
 
 The filings were not reread completely. The corrections come from checks of suspicious patterns and
@@ -251,6 +260,8 @@ from samples, so similar errors remain. Known ones:
 - the valued company in proxies whose tables show both parties side by side;
 - values of parts of a company (segments, tax assets) stated per share, which are listed like values
   of the whole company;
+- values of the merger consideration: those that a search found under the label `target` were read and
+  removed, those under `pro_forma`, `acquirer` or `unspecified` remain in the data;
 - total fees in wordings that leave open whether an amount is the total or the opinion fee.
 
 The 40 filings of the second holdout are not corrected. Their errors are listed in
@@ -280,11 +291,13 @@ for example, state discount rates of 8% to 35% by reserve category.
 
 `subject_doubtful` marked 939 facts in 142 deals before the corrections. Outside the second holdout
 an automated reader compared all of them with the filing (924 facts in 137 deals), no person did:
-the valued company was wrong for 425 facts (46%), in 53 deals for all marked facts and in 36 for
-some. The first pattern was wrong for 43% of its facts, the second for 74%. These facts are
-corrected. The flag still marks 259 facts in 49 deals: 15 facts in 5 deals of the second holdout,
-which are not corrected, and 244 facts that were read and left as they are, mostly in proxies filed
-by the acquirer, whose bank values the acquirer.
+the valued company was wrong for 516 facts (56%), in 65 deals for all marked facts and in 47 for
+some; 28 further facts were no value of a company. The first pattern was wrong for 54% of its facts,
+the second for 74%. These facts are corrected or removed. 91 of the 516 wrong ones were found only
+in a second reading, after an independent check had contradicted the first, so single errors may
+remain. The flag still marks 152 facts in 33 deals: 15 facts in 5 deals of the second holdout, which
+are not corrected, and 137 facts that the second reading confirmed, mostly in proxies filed by the
+acquirer, whose bank values the acquirer.
 
 ### Implied perpetuity growth
 
@@ -429,13 +442,16 @@ All four are descriptive.
 
 **Bank disagreement.** The unit is (deal, advisor). Each advisor's value is the median
 midpoint of its target-standalone DCF facts; the statistic is the absolute difference of
-two advisors' values within a deal, one row per advisor pair. The interval for the median
+two advisors' values within a deal, one row per advisor pair. Two advisors are compared only if
+one proxy, or the two copies of a joint proxy, states ranges of both. The interval for the median
 resamples deals.
 
 **Implied growth.** An analysis unit is a (deal, advisor, subject) with an exit-multiple
-DCF. It is covered if an implied-growth fact of the same filing and advisor lies within
+DCF. It is covered if an implied-growth fact of the same filing, advisor and subject lies within
 6,000 characters of one of its exit multiples. The share above a bound is computed over
-covered units only and reported next to the coverage. The reference bound of 4% is
+covered units only and reported next to the coverage. The coverage says for how many of the
+extracted exit-multiple DCFs a rate was found, not how many banks state one: the extraction
+misses some rates. The reference bound of 4% is
 a nominal long-run growth ceiling (long-run real growth of about 2% plus 2% inflation);
 3, 5 and 6% are reported for sensitivity.
 

@@ -24,11 +24,10 @@ In 818 deals the proxy states a cash offer and a DCF range for the target. The o
 
 **Selection.** The sample contains only deals paid entirely in cash that reached a definitive proxy with a fairness opinion. An offer that a bank could not call fair does not appear. The shares do not describe offers in general, and a place inside the range does not show that a price was fair.
 
-**Offers below the DCF range.** All 14 cases were read in the filing by an automated reader; no person checked them:
+**Offers below the DCF range.** All 13 cases were read in the filing by an automated reader; no person checked them:
 
 - In five, the offer is below every DCF range for the whole company: NetSpend, Ramtron, Intricon, ISTA Pharmaceuticals and IntegraMed.
 - In eight, the proxy states several forecast cases or methods, and the offer is inside or above at least one of them: UTi, LMI Aerospace, Zipcar, Multiband, Telenav, CynergisTek, Clearwire and Fushi Copperweld.
-- In one, the comparison fails: for Verona Pharma, values per American depositary share stand next to a price per ordinary share.
 
 The cases below the other two types of range were not examined one by one.
 
@@ -56,7 +55,7 @@ Gormsen and Huber (2025) study a different object, the discount rates managers u
   <img alt="Cumulative distribution: perpetual growth rates implied by exit multiples, with the reference of long-run nominal growth" src="figures/implied-growth-light.png">
 </picture>
 
-A discounted cash flow analysis (DCF) can end with a multiple of the last year's earnings instead of a growth rate. Such a multiple implies a perpetual growth rate, but only 119 of 1,699 exit-multiple DCFs (7.0%) disclose it. The high end of the disclosed range is above 4% a year in 50% of them, the midpoint in 31%. 72 of the 119 disclosures are by Goldman Sachs, and 42 are not about the target, nearly all of them about the acquirer or the combined company. The result therefore describes the practice of one bank more than that of the market. The reference of 4% stands for long-run nominal growth. The subset is small and may not be representative.
+A discounted cash flow analysis (DCF) can end with a multiple of the last year's earnings instead of a growth rate. Such a multiple implies a perpetual growth rate, which some proxies state. For 114 of 1,704 extracted exit-multiple DCFs (6.7%) an implied growth rate of the same bank for the same company was found. The extraction misses some. The high end of the range is above 4% a year in 46% of them, the midpoint in 31%. 70 of the 114 rates are by Goldman Sachs, and 39 are not about the target but about the acquirer or the combined company. The result therefore describes the practice of one bank more than that of the market. The reference of 4% stands for long-run nominal growth. The subset is small and may not be representative.
 
 ## Extraction quality
 

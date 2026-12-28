@@ -87,14 +87,14 @@ def exhibits(results: dict[str, Any], computed: dict[str, Any]) -> dict[str, Bui
             p,
             kicker="Exit multiples and perpetual growth",
             title=(
-                f"{100 * share:.0f}% of the implied growth rates that banks disclose reach more "
-                f"than {bound}% a year, but only {100 * implied['coverage']:.0f}% of exit-multiple "
-                "DCFs disclose one"
+                f"{100 * share:.0f}% of the implied growth rates found reach more than {bound}% a "
+                f"year; one was found for {100 * implied['coverage']:.0f}% of the extracted "
+                "exit-multiple DCFs"
             ),
             source=(
                 f"{base}; {implied['n_with_disclosed_implied_growth']} of "
-                f"{implied['n_exit_multiple_dcfs']:,} exit-multiple DCFs disclose implied growth.\n"
-                f"{disclosure_note(implied)}"
+                f"{implied['n_exit_multiple_dcfs']:,} extracted exit-multiple DCFs.\n"
+                f"The extraction misses some rates. {disclosure_note(implied)}"
             ),
         ),
         "offer-vs-ranges": lambda p: figures.fig_offer_vs_ranges(
