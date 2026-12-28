@@ -383,7 +383,7 @@ For the facts in both, the readers agree on the advisor and the valued company t
 type of analysis in 96.4%. They agree least on contingent fees (12 of 24 facts in both sets).
 `scripts/agreement.py` prints the comparison.
 
-**Scores.** The extractor was frozen (commit `41a4a64`) and scored once. The scores belong to the
+**Scores.** The extractor was frozen (commit `67cfad6`) and scored once. The scores belong to the
 extraction before the [corrections](#corrections), and no filing of the holdout was corrected.
 
 - All fields: precision 94.5% (95% interval 92.0% to 96.3%), recall 86.9% (83.6% to 89.6%); 496
