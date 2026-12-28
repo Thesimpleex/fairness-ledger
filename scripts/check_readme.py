@@ -6,7 +6,9 @@ python scripts/check_readme.py --write    update numbers and outputs in place
 Three rules are enforced:
 
 * every number in a results section (:data:`SECTIONS`) belongs to one of the sentences in
-  :data:`CLAIMS`, whose numbers are filled in from ``docs/results.json``;
+  :data:`CLAIMS`, whose numbers are filled in from ``docs/results.json``, or to a phrase in
+  :data:`FIXED`. Text between ``<!-- history -->`` marks compares with version 0.1.0 and is
+  not checked;
 * a fenced block that starts with ``$ fairness-ledger ...`` contains what this command prints
   at 80 columns; a line ``[...]`` ends the comparison (output cut for length);
 * the column list in ``docs/data.md`` is the one in ``fairness_ledger.dataset.COLUMNS``.
@@ -27,11 +29,12 @@ from pathlib import Path
 from typing import Any
 
 ROOT = Path(__file__).resolve().parents[1]
-FILES = ("README.md", "docs/findings.md", "docs/usage.md", "docs/data.md")
+FILES = ("README.md", "docs/findings.md", "docs/methodology.md", "docs/usage.md", "docs/data.md")
 #: file -> headings whose section may only contain numbers from docs/results.json
 SECTIONS = {
-    "README.md": ("## Key results",),
+    "README.md": ("## Key results", "## Validation"),
     "docs/findings.md": ("# Findings",),
+    "docs/methodology.md": ("### Second holdout",),
 }
 CUT = "[...]"
 
@@ -54,10 +57,63 @@ CLAIMS = (
     "Terminal growth rates do not follow the yield (slope {growth_slope:.2f}, "
     "{growth_deals:,} deals)",
     "{implied_n:,} of {implied_total:,} exit-multiple DCFs ({implied_coverage:.1%})",
-    "{implied_n:,} of {implied_total:,} exit-multiple DCFs",
+    "{implied_n:,} of {implied_total:,} DCFs that end with an exit multiple",
     "The reference of {bound:g}% stands for long-run nominal growth",
     "above {bound:g}% a year in {implied_high:.0%} of them",
     "the midpoint in {implied_mid:.0%}",
+    # cash offers and ranges
+    "in {dcf_inside:.0%} of {dcf_n:,} deals and above it in {dcf_above:.0%}",
+    "It is above the range from trading multiples of peers in {comps_above:.0%} of {comps_n:,} "
+    "deals",
+    "In {dcf_n:,} deals the proxy states a cash offer and a DCF range",
+    "inside this range in {dcf_inside:.0%} of the deals, above it in {dcf_above:.0%} and below it "
+    "in {dcf_below:.0%}",
+    "ranges from precedent transactions are lower ({prec_inside:.0%} inside, {prec_above:.0%} above, {prec_n:,} deals)",
+    "ranges from trading multiples of peers lower still ({comps_inside:.0%} inside, {comps_above:.0%} above, {comps_n:,} deals)",
+    "At the median the offer is {dcf_mid:.0f}%, {prec_mid:.0f}% and {comps_mid:.0f}% above the "
+    "midpoint",
+    "in the {all_n:,} deals that state all three types",
+    "All {dcf_below_n:,} cases were read",
+    # second holdout
+    "on {h_filings:,} filings that were never read",
+    "The {h_filings:,} filings were never read",
+    "on {h_filings:,} held-out filings",
+    "**{p:.1%} of the extracted values are correct, and {r:.1%} of the stated values are found** "
+    "({h_labels:,} labelled values)",
+    "alone the figures are {key_p:.1%} and {key_r:.1%}",
+    "The bank is right for {advisor:.0%} of the matched values, the valued company for "
+    "{subject:.0%}",
+    "exit multiples ({exit_r:.0%} found)",
+    "{both:,} facts are in both sets, {only_a:,} only in the first and {only_b:,} only in the "
+    "second: {agree:.1%} of all facts",
+    "on the type of analysis in {agree_analysis:.1%}",
+    "contingent fees ({cont_both:,} of {cont_any:,} facts in both sets)",
+    "All fields: precision {p:.1%} (95% interval {p_lo:.1%} to {p_hi:.1%}), recall {r:.1%} "
+    "({r_lo:.1%} to {r_hi:.1%}); {h_labels:,} labels, {tp:,} found, {fp:,} extra, {fn:,} missed",
+    "gives {boot_p_lo:.1%} to {boot_p_hi:.1%} and {boot_r_lo:.1%} to {boot_r_hi:.1%}",
+    "together: precision {key_p:.1%} ({key_p_lo:.1%} to {key_p_hi:.1%}), recall {key_r:.1%} "
+    "({key_r_lo:.1%} to {key_r_hi:.1%})",
+    "Values per share: precision {vps_p:.1%}, recall {vps_r:.1%}",
+    "advisor {advisor:.1%}, valued company {subject:.1%}, type of analysis {analysis:.1%}",
+    "its precision is {old_p:.1%} and its recall {old_r:.1%}",
+    "Without them its recall is {old_scope:.1%}, against {new_scope:.1%} for version 0.2.0",
+    "The advisor is right in {old_advisor:.1%} instead of {advisor:.1%} of the matched facts and "
+    "the valued company in {old_subject:.1%} instead of {subject:.1%}",
+    "precision {old_key_p:.1%} then and {key_p:.1%} now, recall {old_key_r:.1%} then and "
+    "{key_r:.1%} now",
+    "Exit multiples: recall {exit_r:.1%}",
+    "none of the {impl_labels:,} labels found, and all {impl_fp:,} extracted values wrong",
+    "Contingent fees: {cont_tp:,} of {cont_labels:,} labels found, {cont_fp:,} extra values",
+    "of the {vps_fn:,} missed values per share",
+    "{pool:,} of the {n_filings:,} filings had been read",
+)
+#: numbers that are names, settings or quotations and not results
+FIXED = (
+    r"[Vv]ersion \d\.\d\.\d",
+    r"\(seed \d+\), \d+ filings from each",
+    r"first 40 drawn filings",
+    r"\"[^\"\n]*(?:\n[^\"\n]*)?\"",
+    r"for 104 of 111 values from sentences",  # scripts/check_links.py
 )
 
 
@@ -73,7 +129,20 @@ def values(results: dict[str, Any]) -> dict[str, Any]:
     limit = analyses["nominal_growth_bound_pct"]
     bound = implied["bounds"][f"{limit:g}"]
     rate, growth = pairs["discount_rate"], pairs["terminal_growth"]
+    offers = analyses["offer_vs_ranges"]
+    ranges: dict[str, Any] = {"all_n": offers["all_three"]["dcf"]["n_deals"]}
+    for name, code in (("dcf", "dcf"), ("prec", "precedents"), ("comps", "comps")):
+        block = offers["by_analysis"][code]
+        ranges[f"{name}_n"] = block["n_deals"]
+        ranges[f"{name}_mid"] = block["median_offer_to_midpoint_pct"]
+        ranges[f"{name}_below_n"] = block["below"]["n"]
+        for position in ("below", "inside", "above"):
+            ranges[f"{name}_{position}"] = block[position]["share"]
+    pool = (ROOT / "gold" / "dev_pool.txt").read_text(encoding="utf-8").split()
     return {
+        **ranges,
+        **holdout_values(results["gold"]),
+        "pool": len(pool),
         "n_filings": corpus["n_filings"],
         "first": corpus["filing_years"][0],
         "last": corpus["filing_years"][1],
@@ -106,15 +175,69 @@ def values(results: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+def holdout_values(gold: dict[str, Any]) -> dict[str, Any]:
+    """Scores of the second holdout, of version 0.1.0 on it, and agreement of its readers."""
+    new, old, readers = (gold[f"holdout2{s}"] for s in ("", "_version_0_1_0", "_agreement"))
+    out: dict[str, Any] = {"h_filings": new["n_filings"], "h_labels": new["n_gold"]}
+    for prefix, block in (("", new), ("old_", old)):
+        out[f"{prefix}p"], out[f"{prefix}r"] = (
+            block["overall"][m] for m in ("precision", "recall")
+        )
+        out[f"{prefix}key_p"], out[f"{prefix}key_r"] = (
+            block["key_fields"][m] for m in ("precision", "recall")
+        )
+        for name in ("advisor", "subject", "analysis"):
+            out[f"{prefix}{name}"] = block["attributes"][name]["accuracy"]
+    for prefix, block in (("", new["overall"]), ("key_", new["key_fields"])):
+        for short, metric in (("p", "precision"), ("r", "recall")):
+            for end in ("lo", "hi"):
+                out[f"{prefix}{short}_{end}"] = block[f"{metric}_{end}"]
+    out |= {k: new["overall"][k] for k in ("tp", "fp", "fn")}
+    for short, metric in (("p", "precision"), ("r", "recall")):
+        interval = new["overall_filing_bootstrap_95"][metric]
+        out[f"boot_{short}_lo"], out[f"boot_{short}_hi"] = interval
+    fields = new["by_field"]
+    share, implied, fee = (
+        fields[f] for f in ("value_per_share", "implied_multiple", "fee_contingent")
+    )
+    both = readers["by_field"]["fee_contingent"]
+    return out | {
+        "new_scope": new["scope_of_version_0_1_0"]["recall"],
+        "old_scope": old["scope_of_version_0_1_0"]["recall"],
+        "exit_r": fields["exit_multiple"]["recall"],
+        "vps_p": share["precision"],
+        "vps_r": share["recall"],
+        "vps_fn": share["fn"],
+        "impl_labels": implied["tp"] + implied["fn"],
+        "impl_fp": implied["fp"],
+        "cont_tp": fee["tp"],
+        "cont_labels": fee["tp"] + fee["fn"],
+        "cont_fp": fee["fp"],
+        "both": readers["overall"]["both"],
+        "agree": readers["overall"]["share"],
+        "agree_analysis": readers["attributes"]["analysis"]["share"],
+        "only_a": readers["n_only_first"],
+        "only_b": readers["n_only_second"],
+        "cont_both": both["both"],
+        "cont_any": both["n_first"] + both["n_second"] - both["both"],
+    }
+
+
 def claim_pattern(template: str) -> re.Pattern[str]:
-    """The sentence of a claim with any number in place of its values."""
+    """The sentence of a claim with any number, as a group, in place of its values."""
     out = []
     for literal, name, spec, _ in string.Formatter().parse(template):
         out.append(r"\s+".join(re.escape(part) for part in re.split(r"\s+", literal)))
         if name:
             percent = "%" if (spec or "").endswith("%") else ""
-            out.append(rf"-?(?<![\d.,])\d+(?:,\d{{3}})*(?:\.\d+)?{percent}")
+            out.append(rf"(-?(?<![\d.,])\d+(?:,\d{{3}})*(?:\.\d+)?{percent})")
     return re.compile("".join(out))
+
+
+def claim_values(template: str, numbers: dict[str, Any]) -> list[str]:
+    """The values of a claim in the order and format of its sentence."""
+    fields = string.Formatter().parse(template)
+    return [format(numbers[name], spec or "") for _, name, spec, _ in fields if name]
 
 
 def section(text: str, heading: str) -> tuple[int, int]:
@@ -147,8 +270,15 @@ def check_numbers(
                 found = " ".join(match.group().split())
                 if found != wanted:
                     problems.append(f"{heading}: {found!r} should read {wanted!r}")
-                    edits.append((match.start(), match.end(), wanted))
-        rest = re.sub(r"<!-- QUALITY -->.*?<!-- /QUALITY -->", " ", rest, flags=re.S)
+                    # only the numbers change, so that the line breaks of the text stay
+                    edits += [
+                        (*match.span(i), value)
+                        for i, value in enumerate(claim_values(template, numbers), 1)
+                    ]
+        rest = re.sub(r"<!-- history -->.*?<!-- /history -->", " ", rest, flags=re.S)
+        rest = re.sub(r'<img[^>]*?alt="([^"]*)"[^>]*>', r"\1", rest)  # texts of pictures count
+        for phrase in FIXED:
+            rest = re.sub(phrase, " ", rest)
         rest = re.sub(r"`[^`]*`|\]\([^)]*\)|<[^>]+>|\(\d{4}\)|^#+ .*$", " ", rest, flags=re.M)
         for line in rest.splitlines():
             if loose := re.findall(r"(?<![\w-])\d[\d,.]*%?", line):
@@ -156,8 +286,8 @@ def check_numbers(
                 problems.append(
                     f"{heading}: {', '.join(loose)} is not tied to docs/results.json: {shown!r}"
                 )
-        for first, last, wanted in sorted(edits, reverse=True):
-            body = body[:first] + wanted + body[last:]
+        for first, last, value in sorted(edits, reverse=True):
+            body = body[:first] + value + body[last:]
         text = text[:start] + body + text[end:]
     return text, problems
 

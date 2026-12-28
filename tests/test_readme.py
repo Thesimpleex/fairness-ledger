@@ -24,18 +24,29 @@ def test_readme_and_docs_agree_with_results_and_program(capsys):
     assert check_readme.main([]) == 0, capsys.readouterr().out
 
 
-def test_a_changed_number_is_found_and_only_that_number_is_corrected(numbers):
-    text = (ROOT / "README.md").read_text(encoding="utf-8")
-    headings = check_readme.SECTIONS["README.md"]
-    start, end = check_readme.section(text, headings[0])
-    found = 0
-    for match in re.finditer(r"(?<![\w,.-])\d+(?:,\d{3})*(?:\.\d+)?", text[start:end]):
-        at, stop = start + match.start(), start + match.end()
-        wrong = text[:at] + "7" + text[at:]
-        corrected, problems = check_readme.check_numbers(wrong, headings, numbers)
-        assert problems, f"a change of {text[at:stop]!r} is not noticed"
-        found += corrected == text
-    assert found >= 14
+@pytest.mark.parametrize("name", list(check_readme.SECTIONS))
+def test_a_changed_number_is_found_and_only_that_number_is_corrected(name, numbers):
+    text = (ROOT / name).read_text(encoding="utf-8")
+    not_checked = [
+        r"<!-- history -->.*?<!-- /history -->",
+        r"`[^`]*`|\]\([^)]*\)|\(\d{4}\)|<source[^>]*>",
+        *check_readme.FIXED,
+    ]
+    skipped = [m.span() for p in not_checked for m in re.finditer(p, text, re.S)]
+    corrected = checked = 0
+    for heading in check_readme.SECTIONS[name]:
+        start, end = check_readme.section(text, heading)
+        for match in re.finditer(r"(?<![\w,.-])\d+(?:,\d{3})*(?:\.\d+)?", text[start:end]):
+            at, stop = start + match.start(), start + match.end()
+            if any(a <= at < b for a, b in skipped):
+                continue
+            wrong = text[:at] + "7" + text[at:]
+            new, problems = check_readme.check_numbers(wrong, (heading,), numbers)
+            assert problems, f"a change of {text[at:stop]!r} is not noticed"
+            checked += 1
+            corrected += new == text
+    assert checked >= 25
+    assert corrected >= 0.8 * checked  # the rest are numbers inside the wording of a claim
 
 
 def test_a_number_without_a_claim_is_reported(numbers):

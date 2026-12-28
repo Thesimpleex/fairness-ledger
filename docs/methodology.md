@@ -2,7 +2,8 @@
 
 This note describes how a filing becomes rows of the dataset, what is checked on the way,
 and how the evaluation is set up. All numbers (counts, precision, recall, analysis
-results) are in `docs/results.json`; none are repeated here.
+results) are in `docs/results.json`; only the scores of the second holdout are repeated here
+(section 6).
 
 ## 1. Discovery
 
@@ -180,6 +181,13 @@ Every candidate becomes a fact only if `verify_span` passes:
 The same function validates a released dataset against the cached filings. Candidates that
 fail are listed in the rejection counts (`extraction_summary.json`), never in the data.
 
+Links to values from sentences carry a text fragment, with which a browser opens the filing at the
+sentence. `scripts/check_links.py` opens local copies of the cached filings in Chrome. Of 150
+randomly drawn values, 111 stand in sentences and 39 in tables. 104 of the 111 opened at the
+sentence: three have no fragment, and for four the browser did not find the text. Of the 39 from
+tables, 9 opened at the row; the others link to the top of the filing by design. The links were not
+tested on sec.gov.
+
 ## 5. Consistency algebra
 
 Hard checks (`low <= high`, units, bounds) are applied at extraction. Soft flags are added
@@ -217,37 +225,31 @@ because it is the form most disclosures state or imply. `growth_matches` compare
 disclosed and a recomputed rate up to a rounding tolerance of 0.15 percentage points.
 The recomputation needs terminal-year UFCF and metric, which proxies rarely disclose in
 a parseable table; it is therefore tested against closed-form inverses rather than run
-over the corpus (see Limitations in the README).
+over the corpus.
 
 ## 6. Gold set and evaluation
 
-Gold labels are written from the filing text only. Annotation uses a reading pack
-(`scripts/annotation_pack.py`) that lists heading-like lines and every sentence with a
-valuation cue and a number, using the text conversion and generic regular expressions but
-not the extractor. A label is `field|low|high|advisor|analysis|subject|metric|date|quote`,
-where `quote` is a verbatim phrase of the filing that contains the value (its location in
-the text is the label's span). `docs/annotation_guide.md` lists the rules.
+A label is `field|low|high|advisor|analysis|subject|metric|date|quote`, where `quote` is a
+verbatim phrase of the filing that contains the value (its location in the text is the label's
+span). `docs/annotation_guide.md` lists the rules. `scripts/annotation_pack.py` prints a reading
+pack: heading-like lines and every sentence with a valuation cue and a number, found with the
+text conversion and generic regular expressions but without the extractor.
 
 Three splits are scored separately:
 
+- `holdout2`, 40 filings that were never read during development. Only this split estimates the
+  accuracy of version 0.2.0. Its labels are hashed (`scripts/freeze_split.py`), and the evaluation
+  refuses to run if they differ from the hash;
 - `dev`, 25 filings that were read while the grammar was written;
-- `dev2`, 30 filings that were the holdout of version 0.1.0. They were drawn from filings never
-  opened before, stratified by five filing-year eras and by dominant advisor, and hashed before
-  their only evaluation with that version. The first-run scores and the unchanged labels are in
-  `gold/holdout_v1` and in `docs/results.json` (`gold.holdout_v1_published`). Their errors were
-  then used to improve the extractor, so they measure version 0.2.0 no longer independently;
-- `holdout2`, new filings outside the development pool (`gold/dev_pool.txt`), annotated without
-  the extractor. Their labels are hashed (`scripts/freeze_split.py`), and the evaluation refuses
-  to run if the labels differ from the hash.
+- `dev2`, 30 filings that were the holdout of version 0.1.0. Their labels were hashed before the
+  only evaluation with that version. The first-run scores and the unchanged labels are kept in
+  `gold/holdout_v1` and in `docs/results.json` (`gold.holdout_v1_published`). The errors were then
+  used to improve the extractor.
 
-The labels of `dev` and `dev2` were revised for version 0.2.0 because the definitions became
-wider (values per share of all analyses, in sentences and tables) and more exact (fees, offer
-price). The added values per share were taken over from the extractor's output after each had been
-read in the filing. Precision and recall of this field on `dev` and `dev2` are therefore a check
-against regressions, not an estimate of accuracy; only `holdout2` gives one.
-
-Filings read to check the finished release are listed in `gold/read_after_freeze.txt`. They did not
-influence the extractor and are left out when a further holdout is drawn.
+`dev` and `dev2` are a check against regressions only. Their labels were written once by the author
+of the extractor and revised for version 0.2.0, because the definitions became wider (values per
+share of all analyses) and more exact (fees, offer price). Many of the added values per share were
+taken over from the extractor's output after each had been read in the filing.
 
 ### Scoring rule
 
@@ -260,8 +262,76 @@ statement counts, is reported next to it (`strict`) so that both versions can be
 Precision is $TP/(TP+FP)$ and recall $TP/(TP+FN)$, both with Wilson intervals. Facts of one filing
 share its wording and are right or wrong together, so a bootstrap over filings gives a second,
 usually wider interval. Attribute accuracy (advisor, analysis, subject, metric, valuation date) is
-computed on matched facts. `scripts/agreement.py` compares two independent label sets of the same
-filings: the share of all facts that both contain, and the agreement of their attributes.
+computed on matched facts.
+
+### Second holdout
+
+**Filings.** A simple random draw within five periods (seed 20261227), 8 filings from each and at
+most one per deal, from the filings that had not been read. Seventeen of the first 40 drawn filings
+were replaced before the scoring by the next filings of the same period in the order of the draw:
+sixteen had been read during development in the meantime, and of one another filing of the same
+deal had been read. The holdout therefore represents filings that development never touched; 962 of
+the 2,967 filings had been read by then (`gold/dev_pool.txt`). Filings read later, to check the
+finished release, are listed in `gold/read_after_freeze.txt`; they did not influence the extractor
+and are left out when a further holdout is drawn.
+
+**Labels.** Two automated readers, independent of each other and of the extractor, labelled each
+filing from its text; a third automated reader decided the differences against the filing and the
+written rulings (`gold/holdout2/rulings.md`). No person annotated the filings. One of the two
+readers knew the rulings when it labelled the seventeen replacements. The readers' own labels are in
+`gold/holdout2/reader_a` and `reader_b`. 475 facts are in both sets, 21 only in the first and 29
+only in the second: 90.5% of all facts were found by both. For the facts in both, the readers agree
+on the advisor and the valued company throughout and on the type of analysis in 96.4%. They agree
+least on contingent fees (12 of 24 facts in both sets). `scripts/agreement.py` prints the comparison.
+
+**Scores.** The extractor was frozen (commit `41a4a64`) and scored once.
+
+- All fields: precision 94.5% (95% interval 92.0% to 96.3%), recall 86.9% (83.6% to 89.6%); 496
+  labels, 431 found, 25 extra, 65 missed. Resampling filings instead of facts gives 91.5% to 96.6%
+  and 79.1% to 91.9%.
+- Discount rates, terminal growth rates and exit multiples together: precision 93.1% (87.4% to
+  96.3%), recall 81.8% (74.8% to 87.1%).
+- Values per share: precision 97.0%, recall 90.7%.
+- Attributes of the matched facts: advisor 98.3%, valued company 90.2%, type of analysis 88.2%.
+
+**Comparison with version 0.1.0.** `gold/holdout2/predictions_0.1.0.json` holds what the extractor of
+version 0.1.0 (commit `eb924ea`) finds in the same cached filings. Under the present labels and
+scoring rule its precision is 90.4% and its recall 49.4%. About a third of the labels are values per share
+from analyses that version 0.1.0 did not read by definition (trading multiples, precedent
+transactions, premiums and others). Without them its recall is 72.5%, against 85.1% for version
+0.2.0. The advisor is right in 94.4% instead of 98.3% of the matched facts and the valued company in
+75.3% instead of 90.2%. For the three fields discount rate, terminal growth and exit multiple there
+is practically no change: precision 94.4% then and 93.1% now, recall 80.4% then and 81.8% now.
+
+<!-- history -->
+Version 0.1.0 had published a precision of 99.1%, 100% and 100% for these three fields on its own
+holdout, whose labels were written by the author of the extractor; the figures measured here, with
+labels independent of the extractor, are lower and are the ones to use.
+<!-- /history -->
+
+**Weak spots.** [`gold/holdout2/audit.md`](../gold/holdout2/audit.md) lists every error with its
+cause. An automated reader wrote it after the scoring; no person checked the classification.
+
+- Exit multiples: recall 62.2%. Missed are multiples applied to a future year without the word
+  "exit" or "terminal" next to them, multiples stated as a percentage of book value, and values far
+  from their term, as in "exit multiple range, based on its professional judgment, of 6.5x to 7.5x".
+  Such insertions cause nine of all misses.
+- Implied exit multiples: none of the 4 labels found, and all 3 extracted values wrong. The missed
+  ones stand in one proxy after a long insertion; the wrong ones are applied exit multiples.
+- Contingent fees: 5 of 8 labels found, 2 extra values. The wording often leaves open whether an
+  amount is a total or a contingent fee. Fee wording causes seven misses over all fee fields.
+- Tables: thirteen of the 23 missed values per share stand in one proxy, in cells without a dollar
+  sign under a header with "($)".
+- Another seven misses are values that were read but stored under another field or bank; each also
+  counts as an extra fact.
+
+**Limits.** The labelling rules were known while the extractor was developed, the labels were not.
+The last changes to the extractor were made after the first labels had been written and before the
+scoring; according to the audit, the labels were not consulted for them.
+One example in the rules, a multiple stated as a percentage of tangible book value, came from a
+filing of the holdout; all four labels of this kind were missed, so no matched fact depends on it.
+Values that both the labels and the extractor omit are invisible in the scores. The number of labels
+is small for some fields, and the facts of one filing are not independent of each other.
 
 ## 7. Analyses
 
