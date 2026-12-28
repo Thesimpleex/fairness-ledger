@@ -90,6 +90,17 @@ def test_implied_growth_coverage_and_bound_shares():
     assert lo < 2 / 3 < hi
 
 
+def test_exit_multiple_dcf_of_an_amended_proxy_counts_once():
+    first = exit_dcf("a1", "Lazard")
+    second = [{**r, "accession": "a2"} for r in exit_dcf("a1", "Lazard", 5.0)]
+    result = implied_growth_check(pd.DataFrame(first + second))
+    assert result["n_exit_multiple_dcfs"] == 1
+    assert result["n_with_disclosed_implied_growth"] == 1
+    apart = [{**r, "accession": "a3"} for r in second if r["field"] == "implied_growth"]
+    result = implied_growth_check(pd.DataFrame(first + apart))  # positions of two filings
+    assert result["n_with_disclosed_implied_growth"] == 0
+
+
 def test_implied_growth_counts_covered_units_by_advisor_and_company():
     rows = exit_dcf("a1", "Lazard", 3.0) + exit_dcf("a2", "Lazard", 5.0)
     rows += exit_dcf("a3", "UBS", 7.5) + exit_dcf("a4", "UBS")  # the last discloses nothing

@@ -136,9 +136,10 @@ def implied_growth_check(
 ) -> dict[str, Any]:
     """Share of exit-multiple DCFs whose disclosed implied perpetuity growth exceeds a bound.
 
-    An analysis unit is ``(filing, advisor, subject)`` with at least one exit-multiple fact in
-    a DCF. It is *covered* if an implied-growth fact of the same filing and advisor lies within
-    ``window`` characters of one of its exit-multiple facts. Shares are computed only over
+    An analysis unit is ``(deal, advisor, subject)`` with at least one exit-multiple fact in a
+    DCF; a deal with an amended proxy counts once. The unit is *covered* if an implied-growth
+    fact of the same filing and advisor lies within ``window`` characters of one of its
+    exit-multiple facts. Shares are computed only over
     covered units; coverage itself is reported, and how the covered units are distributed over
     advisors and valued companies.
     """
@@ -149,15 +150,17 @@ def implied_growth_check(
     ]
     implied = facts[facts["field"] == "implied_growth"]
     units: list[dict[str, Any]] = []
-    for (accession, advisor, subject), group in exits.groupby(["accession", "advisor", "subject"]):
-        near = implied[(implied["accession"] == accession) & (implied["advisor"] == advisor)]
-        positions = group["span_start"].to_numpy()
-        close = [bool(np.any(np.abs(positions - s) <= window)) for s in near["span_start"]]
+    for (deal_id, advisor, subject), group in exits.groupby(["deal_id", "advisor", "subject"]):
+        near = implied[(implied["deal_id"] == deal_id) & (implied["advisor"] == advisor)]
+        places = group.groupby("accession")["span_start"].agg(list).to_dict()
+        close = [
+            any(abs(position - start) <= window for position in places.get(accession, ()))
+            for accession, start in zip(near["accession"], near["span_start"], strict=True)
+        ]
         hit = near[close]
         units.append(
             {
-                "accession": accession,
-                "deal_id": group["deal_id"].iloc[0],
+                "deal_id": deal_id,
                 "advisor": advisor,
                 "subject": subject,
                 "covered": not hit.empty,
@@ -168,7 +171,6 @@ def implied_growth_check(
     frame = pd.DataFrame(
         units,
         columns=[
-            "accession",
             "deal_id",
             "advisor",
             "subject",
