@@ -12,7 +12,7 @@ Data
 - `symbol` in the filing catalog: the trading symbol at the time of the filing, with its sentence.
 - Soft flags `wide_range` and `far_from_offer`.
 - Analysis of cash offers against the advisors' value ranges.
-- A second holdout of 40 filings that were never read during development. Two automated readers, independent of each other and of the extractor, labelled each filing from its text; a third automated reader decided the differences. No person annotated the filings. The readers' own labels, the rulings, the output of version 0.1.0 on the same filings and an audit of every error are in `gold/holdout2`.
+- A second holdout of 40 filings that were not read during development (one partial overlap is described in `docs/methodology.md`). Two automated readers, independent of each other and of the extractor, labelled each filing from its text; a third automated reader decided the differences. No person annotated the filings. The readers' own labels, the rulings, the output of version 0.1.0 on the same filings and an audit of every error are in `gold/holdout2`.
 
 Program
 
@@ -60,7 +60,7 @@ Published results that moved with the data. Definitions are unchanged; the sampl
 
 - Difference between two advisors' discount rates: median 0.70 to 0.68 points; 1 point or more in 39% to 40% and 2 points or more in 17% to 16% of the pairs (526 to 698 pairs, 356 to 465 deals).
 - Difference between two advisors' terminal growth rates: median 0.375 to 0.250 points (180 to 202 pairs). In the deals that both versions contain the median is 0.250 with either.
-- Discount rate per point of Treasury yield: 0.60 to 0.74 points (95% interval 0.31 to 0.77, now 0.44 to 0.95; 1,219 to 1,486 deals); within industries 0.60 to 0.69. This comes from the sample: for the 1,161 deals in both versions the slope is 0.65 with the old and 0.66 with the new data; 325 deals entered, 58 left.
+- Discount rate per point of Treasury yield: 0.60 to 0.74 points (95% interval 0.31 to 0.77, now 0.44 to 0.95; 1,219 to 1,486 deals); within industries 0.60 to 0.69. New: R² and the slope by period. This comes from the sample: for the 1,161 deals in both versions the slope is 0.65 with the old and 0.66 with the new data; 325 deals entered, 58 left.
 - Terminal growth rate per point of Treasury yield: -0.11 to -0.08 (687 to 812 deals).
 - Median discount rate: 10.0% to 9.8% for 2021, 12.1% to 12.5% for 2023.
 - Exit-multiple DCFs that disclose implied growth: 92 of 1,578 (5.8%) to 118 of 1,801 (6.6%); high end above 4% a year in 46% to 47%, midpoint in 26% to 31%.

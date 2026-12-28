@@ -44,27 +44,28 @@ The data cover 2,967 merger proxies (form DEFM14A) filed 2012 to 2025: 2,925 dea
 
 - **Banks disagree.** The discount rates of two banks valuing the same company in the same proxy differ by 0.68 percentage points at the median; 40% of the pairs differ by 1 point or more (698 pairs in 465 deals).
 - **Cash offers sit high in the banks' ranges.** The offer lies inside the range of the discounted cash flow analyses (DCF) in 71% of 819 deals and above it in 28%. It is above the range from trading multiples of peers in 61% of 682 deals.
-- **Discount rates follow interest rates, partly.** A ten-year Treasury yield that is one percentage point higher goes with a discount rate that is 0.74 points higher (1,486 non-financial deals).
-- **Exit multiples can imply high growth.** Only 118 of 1,801 DCFs that end with an exit multiple disclose the perpetual growth it implies. The high end is above 4% a year in 47% of them.
+- **Discount rates follow interest rates, partly.** A ten-year Treasury yield that is one percentage point higher goes with a discount rate that is 0.74 points higher (95% interval 0.44 to 0.95; 1,486 non-financial deals).
+- **Exit multiples can imply high growth.** Only 118 of 1,801 DCFs that end with an exit multiple disclose the perpetual growth it implies. The high end is above 4% a year in 47% of them. 73 of the 118 disclosures are by Goldman Sachs, and 43 are not about the target.
 
 Exhibits, variants and literature: [docs/findings.md](docs/findings.md).
 
 ## Method
 
-EDGAR full-text search finds the proxies. A rule-based grammar reads ranges and single values and assigns bank, analysis and valued company. A value enters the dataset only if its wording is found at the recorded position; atypical values are flagged, not removed. Details: [docs/methodology.md](docs/methodology.md).
+EDGAR full-text search finds the proxies. A rule-based grammar reads ranges and single values and assigns bank, analysis and valued company. A value enters the dataset only if its wording is found at the recorded position; atypical values are flagged. Details: [docs/methodology.md](docs/methodology.md).
 
 ## Validation
 
-Version 0.2.0 was scored once, on 40 filings that were never read during development: **94.5% of the extracted values are correct, and 86.9% of the stated values are found** (496 labelled values). For discount rates, growth rates and exit multiples alone the figures are 93.1% and 81.8%. The bank is right for 98% of the matched values, the valued company for 90%. Weak spots are exit multiples (62% found), contingent fees and tables with an unusual layout.
+Version 0.2.0 was scored once, on 40 filings that were not read during development: **94.5% of the extracted values are correct, and 86.9% of the stated values are found** (496 labelled values). For discount rates, growth rates and exit multiples alone the figures are 93.1% and 81.8%. The bank is right for 98% of the matched values, the valued company for 90%. Weak spots are exit multiples (62% found), fees and tables with an unusual layout.
 
-Two automated readers, independent of each other and of the extractor, labelled each filing from its text; a third automated reader decided the differences against the filing and the written rulings. No person annotated the filings. Details and causes of the errors: [docs/methodology.md](docs/methodology.md#second-holdout).
+Two automated readers, independent of each other and of the extractor, labelled each filing from its text; a third automated reader decided the differences against the filing and the written rulings. No person annotated the filings. Details, causes of the errors and one partial overlap with development: [docs/methodology.md](docs/methodology.md#second-holdout).
 
 In a test with local copies in Chrome, the link opened at the sentence for 104 of 111 values from sentences. Most table values open at the top of the filing.
 
 ## Limitations
 
 - Only deals with a merger proxy are covered, not tender offers (SC 14D-9) or private targets.
-- Values are missed, and the bank or valued company can be wrong: check the source before relying on a value.
+- Values are missed, and the bank or valued company can be wrong: check the source before relying on a value. Errors in the valued company cluster by deal, because target and acquirer are then exchanged throughout.
+- Negative values per share are not read.
 - The offer price is given only for deals paid entirely in cash.
 - Comparisons over time mix changes in valuation and in disclosure. All results are descriptive and not investment advice.
 

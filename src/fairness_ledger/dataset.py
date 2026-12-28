@@ -62,7 +62,10 @@ COLUMNS: dict[str, str] = {
         "transactions), premiums (premiums paid), lbo, sotp (sum of the parts), other; empty for "
         "fees and the offer price."
     ),
-    "region": "Section of the proxy: opinion, background or context.",
+    "region": (
+        "Where the value stands: opinion (summary of an advisor's analyses), background (history "
+        "of the merger), context (a passage about a valuation outside both) or other."
+    ),
     "metric": "Metric of an exit multiple: EBITDA, P/E, book value, FCF, ... (if stated).",
     "valuation_date": "Discounting date stated in the same sentence (ISO), if any.",
     "layout": "sentence or table: where in the filing the value stands.",

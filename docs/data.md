@@ -34,7 +34,7 @@ One row per value or range that a filing states. A statement that recurs in an a
 - `advisor`: Financial advisor performing the analysis (lexicon) or 'unattributed'.
 - `subject`: target, acquirer, pro_forma or unspecified (relative to the transaction).
 - `analysis`: dcf, ddm, pv_future_price, nav, comps (selected public companies), precedents (selected transactions), premiums (premiums paid), lbo, sotp (sum of the parts), other; empty for fees and the offer price.
-- `region`: Section of the proxy: opinion, background or context.
+- `region`: Where the value stands: opinion (summary of an advisor's analyses), background (history of the merger), context (a passage about a valuation outside both) or other.
 - `metric`: Metric of an exit multiple: EBITDA, P/E, book value, FCF, ... (if stated).
 - `valuation_date`: Discounting date stated in the same sentence (ISO), if any.
 - `layout`: sentence or table: where in the filing the value stands.
@@ -75,5 +75,5 @@ Reading notes:
 
 ## Other files
 
-- `dgs10.csv`: Ten-year Treasury yield by day (FRED, series DGS10).
+- `dgs10.csv`: Ten-year Treasury yield by day in percent (Federal Reserve Bank of St. Louis, FRED, series [DGS10](https://fred.stlouisfed.org/series/DGS10)), retrieved on 4 October 2026.
 - `extraction_summary.json`: Number of facts by field and of rejected candidates by reason.

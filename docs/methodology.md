@@ -158,8 +158,10 @@ Each stated amount of an advisor's compensation gets one field. A transaction fe
 fee or a fee for the advisor's services is `fee_total`, also if it is payable only at closing. A
 part payable for the opinion is `fee_opinion`. A part "of which", or an additional amount, that
 depends on closing is `fee_contingent`. If the opinion fee is the only fee of the engagement it is
-`fee_total` and `fee_opinion`. Retainers, signing fees, expense reimbursements, financing roles,
-termination fees, earlier engagements and payments to companies that are not advisors are left out.
+`fee_total` and `fee_opinion`. Rules are meant to leave out retainers, signing fees, expense
+reimbursements, financing roles, termination fees, earlier engagements and payments to companies
+that are not advisors, but they do not catch every case. Fees are the weakest of the frequent
+fields: in a later check of 40 randomly drawn total fees, 6 were wrong.
 In a blank-check merger the sentence itself must name the advisor.
 
 The valuation date is a date tied to the discounting in the same sentence ("discounted to present
@@ -237,7 +239,7 @@ text conversion and generic regular expressions but without the extractor.
 
 Three splits are scored separately:
 
-- `holdout2`, 40 filings that were never read during development. Only this split estimates the
+- `holdout2`, 40 filings that were not read during development. Only this split estimates the
   accuracy of version 0.2.0. Its labels are hashed (`scripts/freeze_split.py`), and the evaluation
   refuses to run if they differ from the hash;
 - `dev`, 25 filings that were read while the grammar was written;
@@ -270,7 +272,7 @@ computed on matched facts.
 most one per deal, from the filings that had not been read. Seventeen of the first 40 drawn filings
 were replaced before the scoring by the next filings of the same period in the order of the draw:
 sixteen had been read during development in the meantime, and of one another filing of the same
-deal had been read. The holdout therefore represents filings that development never touched; 962 of
+deal had been read. The holdout therefore represents filings outside the development; 962 of
 the 2,967 filings had been read by then (`gold/dev_pool.txt`). Filings read later, to check the
 finished release, are listed in `gold/read_after_freeze.txt`; they did not influence the extractor
 and are left out when a further holdout is drawn.
@@ -325,7 +327,12 @@ cause. An automated reader wrote it after the scoring; no person checked the cla
 - Another seven misses are values that were read but stored under another field or bank; each also
   counts as an extra fact.
 
-**Limits.** The labelling rules were known while the extractor was developed, the labels were not.
+**Limits.** One overlap was found after the scoring. The filing `0001193125-22-304884` (Ouster) is a
+joint proxy, and one table row of the same text, filed by the other party, had been read during
+development. Without this filing precision is 94.4% and recall 87.0%; for the three key fields 92.4%
+and 82.1%.
+
+The labelling rules were known while the extractor was developed, the labels were not.
 The last changes to the extractor were made after the first labels had been written and before the
 scoring; according to the audit, the labels were not consulted for them.
 One example in the rules, a multiple stated as a percentage of tangible book value, came from a
@@ -354,7 +361,8 @@ target-standalone DCF discount rates, and of its terminal growth rates, matched 
 last DGS10 observation on or before the first filing date. The pass-through slope is
 the OLS slope of the discount rate on the yield, pooled and with SIC two-digit fixed
 effects. The confidence interval is a year-block bootstrap: filing years are resampled
-with replacement and the slope is recomputed on the resampled deals. The estimate is
+with replacement and the slope is recomputed on the resampled deals. The slope is also given for
+proxies filed up to 2021 and from 2022, when the yield left its earlier range. The estimate is
 descriptive: deal selection, composition and the timing of disclosure all vary with
 rates.
 

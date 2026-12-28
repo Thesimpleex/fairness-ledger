@@ -101,7 +101,7 @@ version 0.1.0 (one-to-one matching with overlapping spans) is reported next to i
 - `dev2`: 30 filings that were the holdout of version 0.1.0. They were annotated and hashed
   before their first evaluation; the first-run scores were published with 0.1.0. Their error
   audit was then used to improve the extractor, so they no longer measure it independently.
-- `holdout2`: 40 filings that were never read during development. Two automated readers,
+- `holdout2`: 40 filings that were not read during development. Two automated readers,
   independent of each other and of the extractor, labelled each filing from its text; a third
   automated reader decided the differences against the filing and the written rulings
   (`gold/holdout2/rulings.md`). No person annotated the filings. The labels were hashed
