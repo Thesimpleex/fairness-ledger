@@ -1,27 +1,34 @@
 {
   "facts_by_field": {
-    "discount_rate": 9122,
-    "exit_multiple": 3416,
-    "fee_contingent": 672,
-    "fee_opinion": 1858,
-    "fee_total": 3492,
-    "implied_growth": 126,
-    "implied_multiple": 137,
-    "offer_price": 1413,
-    "terminal_growth": 2329,
-    "value_per_share": 6677
+    "discount_rate": 9680,
+    "exit_multiple": 3510,
+    "fee_contingent": 840,
+    "fee_opinion": 2648,
+    "fee_total": 3830,
+    "implied_growth": 156,
+    "implied_multiple": 145,
+    "offer_price": 1047,
+    "terminal_growth": 2355,
+    "value_per_share": 21834
   },
   "n_deals": 2925,
-  "n_facts": 29242,
+  "n_facts": 46045,
   "n_filings": 2967,
   "rejections_by_reason": {
-    "no_analysis_marker": 333,
-    "not_dcf_analysis": 5354,
-    "outside_analysis_context": 1416,
-    "outside_hard_bounds": 367,
+    "bid": 26,
+    "executive_benefits": 15,
+    "market_price": 4296,
+    "no_analysis_marker": 128,
+    "no_value_cue": 221,
+    "not_equity_value": 614,
+    "not_per_share": 3428,
+    "outside_analysis_context": 1313,
+    "outside_hard_bounds": 287,
+    "part_of_wacc": 28,
     "provenance:snippet_too_long": 3,
-    "provenance:value_not_reproduced_from_span": 91,
-    "reversed_range": 81,
-    "table_row": 226
+    "provenance:value_not_reproduced_from_span": 25,
+    "reversed_range": 861,
+    "table_copy": 502,
+    "table_row": 235
   }
 }

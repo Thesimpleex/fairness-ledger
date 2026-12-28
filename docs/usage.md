@@ -18,9 +18,9 @@ By company name, former or present name, trading symbol or accession number (the
 
 ```text
 $ fairness-ledger search tiffany
-2020-11-27  Tiffany & Co                                     19 facts
+2020-11-27  Tiffany & Co (TIF)                               26 facts
             0001193125-20-304075  Centerview, Goldman Sachs
-2020-01-06  Tiffany & Co                                     18 facts
+2020-01-06  Tiffany & Co (TIF)                               23 facts
             0001193125-20-001590  Centerview, Goldman Sachs
 ```
 
@@ -32,11 +32,11 @@ $ fairness-ledger search tiffany
 
 ```text
 $ fairness-ledger show whole foods
-Whole Foods Market Inc
+Whole Foods Market Inc (WFM)
 Advisors: Evercore
 Cash offer: $42.00 per share
-Fee Evercore: total $3.0m, $45.0m
-DEFM14A filed 2017-07-21, 12 facts: https://www.sec.gov/Archives/edgar/data/865436/000157104917006849/t1702075-defm14a.htm
+Fee Evercore: opinion $3.0m; contingent $45.0m
+DEFM14A filed 2017-07-21, 19 facts: https://www.sec.gov/Archives/edgar/data/865436/000157104917006849/t1702075-defm14a.htm
 
 Target standalone · discounted cash flow
                           Evercore
@@ -44,7 +44,7 @@ Target standalone · discounted cash flow
 Discount rate                 7–9%
 Terminal growth        2.5–3.5% +1
 Exit multiple            7–9.5x +1
-Value per share   $32.51–$45.07 +1
+Value per share   $37.11–$51.22 +3
   Evercore: … and the estimated terminal value for each scenario, in each
   case, to a present value using discount rates ranging from 7.0% to 9.0%.
     0001571049-17-006849:discount_rate:186079
@@ -57,6 +57,15 @@ Discount rate         9%
   9.0% for a period of one year) to present values of $18.35 to …
     0001571049-17-006849:discount_rate:190234
 
+Target standalone · value per share, other analyses
+                                     Evercore
+─────────────────────────────────────────────
+Trading multiples of peers   $27.75–$36.89 +2
+Precedent transactions          $31.84–$39.93
+Leveraged buyout                $35.03–$42.18
+  Evercore: $27.75 to $36.89
+    0001571049-17-006849:value_per_share:178035
+
 +n: further ranges of the same analysis. All values with sources: --json
 ```
 
@@ -68,17 +77,22 @@ A football field puts all ranges of value per share on one dollar scale, with th
 $ fairness-ledger football kellanova
 Kellanova  DEFM14A filed 2024-09-26
 Implied value per share, US dollars
-                                          cash offer $83.50
-Goldman Sachs                                     │
-  Discounted cash flow                ▐███████████│               $68.42–$83.82
-  Discounted future share price ▐█████████████████│█████          $60.93–$90.01
-  Discounted future share price          ▐████████│               $71.80–$83.13
-Lazard                                            │
-  Discounted cash flow                 ▐███████▌  │               $69.60–$79.10
-                                ┴───────┴───────┴───────┴──────┴
-                                $60    $70     $80     $90   $100
+                                        cash offer $83.50
+Goldman Sachs                                   │
+  Precedent transactions               ▐████████│█████████████▌  $58.81–$118.63
+  Premiums paid                             ▐███│                 $71.80–$83.13
+  Discounted cash flow                     █████│                 $68.42–$83.82
+  Discounted future share price         ████████│██▌              $60.93–$90.01
+Lazard                                          │
+  Trading multiples of peers          ▐██████   │                 $57.20–$73.80
+  Trading multiples of peers          ████████  │                 $55.90–$75.70
+  Precedent transactions                       █│██▌              $78.10–$90.20
+  Premiums paid                               ██│▌                $75.60–$85.10
+  Discounted cash flow                     ▐███ │                 $69.60–$79.10
+                                ┴───────┴───────┴──────┴──────┴
+                                $40    $60     $80   $100   $120
 
-The cash offer of $83.50 lies inside 2 and above 2 of 4 ranges.
+The cash offer of $83.50 lies inside 5 and above 4 of 9 ranges.
 ```
 
 What is not drawn is listed under the chart: ranges far outside the scale, preliminary ranges from the background section (`--all` includes them), and ranges for the shares of the other company (`--subject acquirer`). In deals paid partly in shares the cash amount is not the whole price, so it is not drawn.
@@ -95,28 +109,25 @@ Discount rate
 target standalone, discounted cash flow, software (SIC 7370-7379), filed 2022 to
 2025
 
-Deals                     68
-Median                    12.31%
-Middle half (quartiles)   10.88% to 13.14%
-10th to 90th percentile   8.68% to 15.65%
+Deals                     79
+Median                    12.5%
+Middle half (quartiles)   10.88% to 13.5%
+10th to 90th percentile   8.95% to 17.92%
 
-9.5% lies at the 15th percentile: 15% of the deals use less, 1% use the same,
-84% use more.
+9.5% lies at the 15th percentile: 14% of the deals use less, 1% use the same,
+85% use more.
 
-   under 8%  ██████▌ 3
-    8 to 9%  ███████████ 5
-   9 to 10%  █████████████ 6  ◀ 9.5%
-  10 to 11%  █████████ 4
-  11 to 12%  █████████████████▌ 8
-  12 to 13%  ██████████████████████████████████████████████ 21
-  13 to 14%  ████████████████████ 9
-  14 to 15%  ████▌ 2
-  15 to 16%  ██████▌ 3
-  16 to 17%  ████▌ 2
-  17 to 18%  ██ 1
-18% or more  █████████ 4
-             ┴──────────┴──────────┴──────────┴──────────┴──────────┴
-             0          5         10         15         20         25 deals
+   under 8%  ████ 3
+   8 to 10%  ██████████████████ 13  ◀ 9.5%
+  10 to 12%  ████████████████████▌ 15
+  12 to 14%  ██████████████████████████████████████████▌ 31
+  14 to 16%  █████▌ 4
+  16 to 18%  ███████ 5
+  18 to 20%  ████ 3
+  20 to 22%  ███ 2
+22% or more  ████ 3
+             ┴─────────────┴─────────────┴────────────┴─────────────┴
+             0            10            20           30            40 deals
 
 Unit: one value per deal: the median midpoint of the ranges stated by its named
 advisors.

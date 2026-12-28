@@ -4,7 +4,8 @@
 
 Dev filings come from the development pool listed in ``gold/dev_pool.txt`` (the filings used
 while the extractor was written). Holdout filings are drawn from all other filings, without
-the deals that have a filing in the pool. The drawn filings are added to
+the deals that have a filing in the pool or in ``gold/read_after_freeze.txt`` (filings read to
+check the finished release). The drawn filings are added to
 ``gold/manifest.json``; a split that is there already is not drawn again. The splits ``dev``
 and ``dev2`` were drawn with version 0.1.0 of this script (5 and 6 filings per era, seed
 20261004).
@@ -70,7 +71,8 @@ def main() -> int:
     if args.split.startswith("dev"):
         filings = [f for d in deals for f in d.filings if f.accession in pool - labelled]
     else:
-        filings = [f for d in deals if not pool & set(d.accessions) for f in d.filings]
+        seen = pool | set((ROOT / "gold" / "read_after_freeze.txt").read_text().split())
+        filings = [f for d in deals if not seen & set(d.accessions) for f in d.filings]
     with ProcessPoolExecutor(args.workers) as ex:
         dom = dict(
             ex.map(dominant_advisor, [(f.accession, f.filename) for f in filings], chunksize=16)

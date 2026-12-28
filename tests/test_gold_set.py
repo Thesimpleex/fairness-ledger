@@ -90,6 +90,12 @@ def test_dev_pool_excludes_holdout():
     assert seen <= pool and not pool & frozen
 
 
+def test_filings_read_after_the_freeze_are_not_in_a_holdout():
+    read = (ROOT / "gold" / "read_after_freeze.txt").read_text().split()
+    frozen = {m["accession"] for m in MANIFEST if m["split"] in FROZEN}
+    assert read == sorted(set(read)) and not frozen & set(read)
+
+
 @pytest.mark.parametrize("name", ["manifest.json", "holdout_v1/audit.md"])
 def test_gold_files_exist(name):
     assert (ROOT / "gold" / name).exists()

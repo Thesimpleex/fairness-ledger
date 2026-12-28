@@ -139,6 +139,11 @@ and columns headed Low and High. Left out, with a reason in the rejection counts
 - everything outside the opinion sections, so bids and preliminary values in the background
   section are not part of the data.
 
+Values of the type `other` are much less reliable than those of the named analyses. In a sample
+read after the extractor was fixed, about four in ten were no result of a valuation: values of the
+consideration, assumed takeover prices, prices of past purchases. The analyses in section 7 do not
+use them, and aggregations should filter by `analysis`.
+
 ### Offer price and fees
 
 `deal_terms.py` reads the cash offer price: a consistent cash amount per share that is stated at
@@ -240,6 +245,9 @@ wider (values per share of all analyses, in sentences and tables) and more exact
 price). The added values per share were taken over from the extractor's output after each had been
 read in the filing. Precision and recall of this field on `dev` and `dev2` are therefore a check
 against regressions, not an estimate of accuracy; only `holdout2` gives one.
+
+Filings read to check the finished release are listed in `gold/read_after_freeze.txt`. They did not
+influence the extractor and are left out when a further holdout is drawn.
 
 ### Scoring rule
 

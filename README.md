@@ -40,11 +40,11 @@ Output of every command: [docs/usage.md](docs/usage.md). Columns: [docs/data.md]
 
 ## Key results
 
-The data cover 2,967 merger proxies (form DEFM14A) filed 2012 to 2025: 2,925 deals and 29,242 facts. Shareholders receive the proxy before they vote; it summarises how the banks valued the company.
+The data cover 2,967 merger proxies (form DEFM14A) filed 2012 to 2025: 2,925 deals and 46,045 facts. Shareholders receive the proxy before they vote; it summarises how the banks valued the company.
 
-- **Banks disagree.** The discount rates of two banks valuing the same company in the same proxy differ by 0.70 percentage points at the median; 39% of the pairs differ by 1 point or more (526 pairs in 356 deals).
-- **Discount rates follow interest rates, partly.** A ten-year Treasury yield that is one percentage point higher goes with a discount rate that is 0.60 points higher (1,219 non-financial deals).
-- **Exit multiples can imply high growth.** Only 92 of 1,578 exit-multiple DCFs (discounted cash flow analyses that end with a multiple) disclose the perpetual growth it implies. The high end is above 4% a year in 46% of them.
+- **Banks disagree.** The discount rates of two banks valuing the same company in the same proxy differ by 0.68 percentage points at the median; 40% of the pairs differ by 1 point or more (698 pairs in 465 deals).
+- **Discount rates follow interest rates, partly.** A ten-year Treasury yield that is one percentage point higher goes with a discount rate that is 0.74 points higher (1,486 non-financial deals).
+- **Exit multiples can imply high growth.** Only 118 of 1,801 exit-multiple DCFs (discounted cash flow analyses that end with a multiple) disclose the perpetual growth it implies. The high end is above 4% a year in 47% of them.
 
 Exhibits and variants: [docs/findings.md](docs/findings.md).
 
