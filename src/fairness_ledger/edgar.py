@@ -3,13 +3,14 @@
 All network access of the package lives here and in :mod:`fairness_ledger.market`.
 Responses are cached gzip-compressed below ``data/raw`` so every later step runs
 offline. The SEC requires a descriptive ``User-Agent``; it is read from the
-environment variable ``SEC_USER_AGENT`` (``"Name email"``).
+environment variable ``SEC_USER_AGENT`` (``"Name email"``) and must contain an address.
 """
 
 from __future__ import annotations
 
 import gzip
 import hashlib
+import http.client
 import json
 import os
 import threading
@@ -29,6 +30,7 @@ ARCHIVE_URL = "https://www.sec.gov/Archives/edgar/data/{cik}/{acc_nodash}/{filen
 MAX_REQUESTS_PER_SECOND = 8.0
 PAGE_SIZE = 100
 WINDOW_HIT_CAP = 1000
+RETRY_STATUS = (403, 429, 500, 502, 503, 504)
 DEFAULT_QUERIES = (
     '"discounted cash flow"',
     '"discounted cash flows"',
@@ -38,6 +40,10 @@ DEFAULT_QUERIES = (
     '"weighted average cost of capital"',
     '"perpetuity growth"',
 )
+
+
+class FetchError(RuntimeError):
+    """A document could not be downloaded (HTTP status or network)."""
 
 
 class RateLimiter:
@@ -67,7 +73,20 @@ def user_agent_from_env() -> str:
             "Set SEC_USER_AGENT to 'Name email' (the SEC requires a declared User-Agent), "
             "for example: export SEC_USER_AGENT='Jane Doe jane@example.org'"
         )
+    if "@" not in ua:
+        raise RuntimeError(
+            f"SEC_USER_AGENT is {ua!r} and contains no e-mail address. The SEC asks automated "
+            "clients for a contact, for example: export SEC_USER_AGENT='Jane Doe jane@example.org'"
+        )
     return ua
+
+
+def _is_json(body: bytes) -> bool:
+    try:
+        json.loads(body, strict=False)
+    except ValueError:
+        return False
+    return True
 
 
 @dataclass(frozen=True)
@@ -132,6 +151,7 @@ class SecClient:
         return self._ua
 
     def _download(self, url: str, attempts: int = 6) -> bytes:
+        """Body of ``url``; statuses that can pass (:data:`RETRY_STATUS`) are tried again."""
         headers = {"User-Agent": self.user_agent, "Accept-Encoding": "gzip"}
         last: Exception | None = None
         for attempt in range(attempts):
@@ -145,12 +165,12 @@ class SecClient:
                     return body
             except urllib.error.HTTPError as exc:
                 last = exc
-                if exc.code not in (403, 429, 500, 502, 503, 504):
-                    raise
-            except (urllib.error.URLError, TimeoutError, ConnectionError, OSError) as exc:
+                if exc.code not in RETRY_STATUS:
+                    raise FetchError(f"HTTP {exc.code} {exc.reason} for {url}") from exc
+            except (OSError, http.client.HTTPException) as exc:  # URLError is an OSError
                 last = exc
             time.sleep(1.5 * (attempt + 1))
-        raise RuntimeError(f"giving up on {url}: {last}")
+        raise FetchError(f"giving up on {url} after {attempts} attempts: {last}") from last
 
     def cached_get(
         self, url: str, path: Path, validate: Callable[[bytes], bool] | None = None
@@ -164,7 +184,7 @@ class SecClient:
                 break
             time.sleep(2.0)
         else:
-            raise RuntimeError(f"response for {url} failed validation")
+            raise FetchError(f"response for {url} failed validation")
         path.parent.mkdir(parents=True, exist_ok=True)
         tmp = path.with_suffix(path.suffix + ".part")
         tmp.write_bytes(gzip.compress(body, compresslevel=6))
@@ -263,7 +283,7 @@ class SecClient:
         """Company record from the submissions API (name, SIC, tickers, exchanges)."""
         number = int(cik)
         path = self.cache_dir / "submissions" / f"CIK{number:010d}.json.gz"
-        body = self.cached_get(SUBMISSIONS_URL.format(cik=number), path)
+        body = self.cached_get(SUBMISSIONS_URL.format(cik=number), path, _is_json)
         record = json.loads(body, strict=False)
         record.pop("filings", None)
         return record

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import csv
+import sys
 from collections.abc import Callable, Iterable, Sequence
 from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
 from dataclasses import replace
@@ -11,7 +12,7 @@ from typing import Any
 
 from .deals import Deal, Filing, filing_from_hit, group_deals
 from .document import html_to_document
-from .edgar import DEFAULT_QUERIES, Hit, SecClient, read_cached_filing
+from .edgar import DEFAULT_QUERIES, FetchError, SecClient, read_cached_filing
 from .symbols import Symbol, find_symbol
 
 CATALOG_FIELDS = [
@@ -63,11 +64,13 @@ def build_catalog(
     hits = client.discover(years, queries=queries, progress=lambda y, n: say(f"search {y}", n, n))
     ciks = sorted({h.ciks[0] for h in hits if h.ciks})
     companies: dict[str, dict[str, Any]] = {}
+    failed: dict[str, str] = {}
 
     def company(cik: str) -> tuple[str, dict[str, Any]]:
         try:
             return cik, client.submissions(cik)
-        except Exception:
+        except FetchError as exc:
+            failed[cik] = str(exc)
             return cik, {}
 
     with ThreadPoolExecutor(workers) as pool:
@@ -88,6 +91,14 @@ def build_catalog(
             for i, _ in enumerate(pool.map(fetch, todo), 1):
                 say("download", i, len(todo))
         deals = add_symbols(deals, client.cache_dir, workers)
+    if failed:
+        first = min(failed)
+        print(
+            f"warning: no company record for {len(failed)} of {len(ciks)} companies, so their SIC "
+            f"code, ticker and present name are missing; run fetch again. First: CIK {first}, "
+            f"{failed[first]}",
+            file=sys.stderr,
+        )
     return deals
 
 
@@ -158,12 +169,3 @@ def add_symbols(
         for f, s in zip(filings, found, strict=True)
     }
     return [Deal(d.deal_id, [filled[f.accession] for f in d.filings]) for d in deals]
-
-
-def catalog_hits(deals: Iterable[Deal]) -> list[Hit]:
-    """Rebuild minimal :class:`Hit` objects (for downloads) from catalog deals."""
-    return [
-        Hit(f.accession, f.filename, f.form, f.form, f.file_date, (f.cik,), (f.company,), (f.sic,))
-        for d in deals
-        for f in d.filings
-    ]
