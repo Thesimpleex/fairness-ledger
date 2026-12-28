@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import gzip
 import json
+import shutil
 from pathlib import Path
 
 import pandas as pd
@@ -11,6 +12,8 @@ import pytest
 
 from conftest import excerpt_html
 from fairness_ledger import load
+from fairness_ledger.catalog import write_catalog
+from fairness_ledger.cli import main
 from fairness_ledger.corrections import (
     FIELDS,
     REMOVED_FILE,
@@ -96,6 +99,28 @@ def test_an_unknown_fact_stops_the_build_unless_its_filing_was_not_processed(bui
     assert len(fixed) == len(frame)
 
 
+@pytest.mark.parametrize(("years", "code"), [(range(2012, 2026), 2), (range(2020, 2026), 0)])
+def test_extract_stops_on_an_unknown_filing_in_a_build_of_all_years(
+    built, tmp_path, capsys, years, code
+):
+    raw, _ = built
+    deals = [
+        Deal(f"0-{y}", [Filing(f"0-{y}", "p.htm", "DEFM14A", f"{y}-03-01", str(y), "Altra")])
+        for y in years
+    ]
+    for deal in deals:
+        shutil.copytree(raw / "filings" / ACCESSION, tmp_path / "filings" / deal.deal_id)
+    write_catalog(deals, tmp_path / "filings.csv")
+    listed = entries(("0009999999-99-000001:discount_rate:1", "subject", "target", "acquirer"))
+    listed.to_csv(tmp_path / "list.csv", index=False)
+    argv = ["extract", "--catalog", str(tmp_path / "filings.csv"), "--raw-dir", str(tmp_path)]
+    argv += ["--out", str(tmp_path / "out"), "--corrections", str(tmp_path / "list.csv")]
+    assert main([*argv, "--workers", "1"]) == code
+    out, err = capsys.readouterr()
+    assert ("0009999999-99-000001:discount_rate:1: no such fact" in err) == (code == 2)
+    assert ("1 corrections of filings outside the catalog skipped" in out) == (code == 0)
+
+
 def test_a_corrected_field_still_passes_the_check_of_the_span(built):
     raw, frame = built
     rate = frame[frame["field"] == "discount_rate"].iloc[0]
@@ -118,6 +143,9 @@ def test_a_corrected_field_still_passes_the_check_of_the_span(built):
         (("a:f:1", "subject", "target", "acquirer", " "), "no reason"),
         (("a:f:1", "subject", "target", "target", "why"), "without effect"),
         (("a:f:1", "remove", "1", "2", "why"), "new value for a removed fact"),
+        (("a:f:1", "subject", "acquirer", "targget", "why"), "a:f:1: unknown subject 'targget'"),
+        (("a:f:1", "advisor", "Lazard", "Goldmann Sachs", "why"), "unknown advisor"),
+        (("a:f:1", "analysis", "dcf", "", "why"), "unknown analysis"),
     ],
 )
 def test_faulty_lists_are_rejected(tmp_path, row, message):

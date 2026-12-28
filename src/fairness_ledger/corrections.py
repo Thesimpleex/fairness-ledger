@@ -3,8 +3,9 @@
 ``data/corrections.csv`` lists every change made to the output of the extractor, one row per
 change: the fact, the attribute (or ``remove``), the extracted value, the correct value and the
 reason. The list is applied when the release is built (``fairness-ledger extract``) and nowhere
-else. The build stops if a listed fact does not exist or no longer has the listed value, so a
-correction cannot outlive the extraction it refers to.
+else. The build stops if a listed fact does not exist, no longer has the listed value or would
+get a value that the attribute does not know, so a correction cannot outlive the extraction it
+refers to.
 
 Stated numbers are never changed: a value that is not what its field says is removed.
 """
@@ -17,9 +18,21 @@ from typing import Any
 
 import pandas as pd
 
+from .advisors import _HOUSES
+from .extract import _METRICS
+from .labels import ADVISOR_LABELS, ANALYSIS_LABELS, FIELD_LABELS, SUBJECT_LABELS
+
 FIELDS = ["fact_id", "attribute", "old", "new", "reason"]
 REMOVE = "remove"
 ATTRIBUTES = ("field", "advisor", "analysis", "subject", "metric")
+#: values that a correction may set
+ALLOWED = {
+    "field": frozenset(FIELD_LABELS),
+    "advisor": frozenset({*_HOUSES, *ADVISOR_LABELS, "M. Klein"}),  # the last: not in the list
+    "analysis": frozenset(ANALYSIS_LABELS),
+    "subject": frozenset(SUBJECT_LABELS),
+    "metric": frozenset({*(name for name, _ in _METRICS), ""}),
+}
 REMOVED_FILE = "removed_facts.csv"
 REMOVED_COLUMNS = [
     "fact_id",
@@ -55,6 +68,11 @@ def read_corrections(path: str | Path) -> pd.DataFrame:
     unknown = sorted(set(table["attribute"]) - {REMOVE, *ATTRIBUTES})
     if unknown:
         raise CorrectionError(f"{path}: unknown attribute {', '.join(unknown)}")
+    for entry in table[table["attribute"] != REMOVE].itertuples():
+        if entry.new not in ALLOWED[str(entry.attribute)]:
+            raise CorrectionError(
+                f"{path}: {entry.fact_id}: unknown {entry.attribute} {entry.new!r}"
+            )
     removed = table["attribute"] == REMOVE
     problems = {
         "no reason": table["reason"].str.strip() == "",
@@ -81,8 +99,8 @@ def apply_corrections(
     corrections
         Output of :func:`read_corrections`.
     filings
-        Accession numbers that were processed. Entries of other filings are skipped, so that a
-        part of the corpus can be built; without it every entry has to fit.
+        Accession numbers that were processed, if only a part of the corpus is built: entries of
+        other filings are skipped. Without it every entry has to fit.
 
     Returns
     -------

@@ -24,6 +24,8 @@ DEFAULT_RAW = "data/raw"
 DEFAULT_RELEASE = "data/release"
 DEFAULT_CATALOG = f"{DEFAULT_RELEASE}/filings.csv"
 DEFAULT_CORRECTIONS = "data/corrections.csv"
+#: filing years of the published data
+CORPUS_YEARS = frozenset(range(2012, 2026))
 REPOSITORY = "https://github.com/Thesimpleex/fairness-ledger"
 STDOUT = "-"
 
@@ -411,7 +413,7 @@ def _cmd_fetch(args: argparse.Namespace, console: Console) -> int:
     from .catalog import build_catalog, write_catalog
     from .edgar import DEFAULT_QUERIES, SecClient
 
-    years = _years(args.years) or range(2012, 2026)
+    years = _years(args.years) or sorted(CORPUS_YEARS)
     target = Path(args.catalog)
     known = {} if args.force or not target.exists() else _filings_by_year(target)
     others = sorted(set(known) - set(years))
@@ -481,7 +483,13 @@ def _cmd_extract(args: argparse.Namespace, console: Console) -> int:
         )
     counts = {}
     if not args.no_corrections:
-        frame, removed = correct(frame, corrections, {a for d in deals for a in d.accessions})
+        part = None  # in a build of all years every entry of the list has to fit
+        if not {f.year for d in deals for f in d.filings} >= CORPUS_YEARS:
+            part = {a for d in deals for a in d.accessions}
+            others = corrections[~corrections["fact_id"].str.split(":").str[0].isin(part)]
+            if len(others):
+                console.print(f"{len(others)} corrections of filings outside the catalog skipped")
+        frame, removed = correct(frame, corrections, part)
         counts = {"n_corrected": int((frame["corrected"] != "").sum()), "n_removed": len(removed)}
     before = 0 if args.force else _released_facts(Path(args.out))
     if len(frame) < before:
