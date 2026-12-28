@@ -25,7 +25,15 @@ from .labels import (
     fmt_value,
 )
 from .links import add_links, filing_url
-from .lookup import UNNAMED, DealMatch, display_name, find_deals, fold
+from .lookup import (
+    UNNAMED,
+    DealMatch,
+    company_names,
+    deal_name,
+    display_name,
+    find_deals,
+    fold,
+)
 
 ROWS = (*CORE_FIELDS, "value_per_share")
 FEES = (("fee_total", "total"), ("fee_opinion", "opinion"), ("fee_contingent", "contingent"))
@@ -219,15 +227,20 @@ def _print_source(console: Console, name: str, rows: pd.DataFrame, width: int) -
 
 
 def _render_head(console: Console, sub: pd.DataFrame, deal_filings: pd.DataFrame) -> None:
-    head = deal_filings.iloc[-1]
-    title = Text(display_name(str(head["company"])), "bold")
-    symbol = str(head.get("symbol") or "")
-    if symbol and symbol != "nan":
-        title.append(f" ({symbol})", "not bold")
+    heads = [group.iloc[-1] for _, group in deal_filings.groupby("cik", sort=False)]
+    title = Text()
+    for i, head in enumerate(heads):
+        title.append(" / " if i else "", "bold").append(display_name(str(head["company"])), "bold")
+        symbol = str(head.get("symbol") or "")
+        if symbol and symbol != "nan":
+            title.append(f" ({symbol})", "not bold")
     console.print(title)
-    present = str(head["current_name"])
-    if present and present != "nan" and fold(present) != fold(str(head["company"])):
-        console.print(Text(f"Present name in the SEC record: {display_name(present)}", "dim"))
+    if len(heads) > 1:
+        console.print(Text("Joint proxy filed by both companies, counted as one deal", "dim"))
+    for head in heads:
+        present = str(head["current_name"])
+        if present and present != "nan" and fold(present) != fold(str(head["company"])):
+            console.print(Text(f"Present name in the SEC record: {display_name(present)}", "dim"))
     advisors = sorted(set(sub["advisor"]) - UNNAMED)
     console.print(Text(f"Advisors: {', '.join(advisors) or 'none identified'}"))
     offer = cash_offer(sub)
@@ -274,7 +287,8 @@ def deal_to_dict(facts: pd.DataFrame, filings: pd.DataFrame, deal_id: str) -> di
         record["url"] = filing_url(record["cik"], record["accession"], record["filename"])
     return {
         "deal_id": deal_id,
-        "company": display_name(str(deal_filings["company"].iloc[-1])),
+        "company": deal_name(deal_filings),
+        "companies": company_names(deal_filings),
         "advisors": sorted(set(sub["advisor"]) - UNNAMED),
         "offer": cash_offer(sub),
         "filings": records,
@@ -296,6 +310,8 @@ def render_matches(console: Console, matches: Sequence[DealMatch], limit: int = 
             name.append(f" ({ticker})", "not bold")
         if fold(m.present_name) != fold(m.company) and m.present_name:
             name.append(f", now {display_name(m.present_name)}", "not bold dim")
+        for other in m.joint_with:
+            name.append(" / ", "not bold").append(other, "bold")
         advisors = ", ".join(m.advisors) or "no advisor identified"
         name.append(f"\n{m.deal_id}  {advisors}", "not bold dim")
         grid.add_row(m.filing_date, name, f"{m.n_facts} fact{'' if m.n_facts == 1 else 's'}")

@@ -10,7 +10,15 @@ from datetime import date
 import pytest
 
 from fairness_ledger import edgar
-from fairness_ledger.deals import Filing, clean_company_name, group_deals
+from fairness_ledger.deals import (
+    PARAGRAPH_LENGTH,
+    Filing,
+    clean_company_name,
+    group_deals,
+    join_deals,
+    paragraph_prints,
+    similarity,
+)
 from fairness_ledger.edgar import Hit, RateLimiter, SecClient, user_agent_from_env
 
 
@@ -139,3 +147,43 @@ def test_hit_main_document_detection():
     main = Hit("a", "x.htm", "DEFM14A", "DEFM14A", "d", (), (), ())
     exhibit = Hit("a", "ex.htm", "DEFM14A", "EX-99", "d", (), (), ())
     assert main.is_main_document and not exhibit.is_main_document
+
+
+def _paragraphs(*numbers):
+    return "\n".join(f"{n} " + "word " * 60 for n in numbers)
+
+
+def test_paragraph_prints_ignore_short_lines_and_repeats():
+    text = _paragraphs(1, 2, 2) + "\n" + "x" * PARAGRAPH_LENGTH
+    assert len(paragraph_prints(text)) == 2
+    assert similarity(paragraph_prints(text), paragraph_prints(_paragraphs(1, 3))) == 1 / 3
+    assert similarity(frozenset(), frozenset()) == 0.0
+
+
+def test_a_proxy_filed_by_both_parties_is_one_deal():
+    joint, sibling = range(10), range(7, 17)
+    filings = [
+        _filing("1", "100", "2020-01-10"),
+        _filing("2", "200", "2020-01-13"),  # the same proxy, filed by the other party
+        _filing("3", "200", "2020-02-20"),  # its supplement
+        _filing("4", "300", "2020-01-13"),  # another partnership of the sponsor
+        _filing("5", "400", "2020-01-25"),  # the same text two weeks later
+    ]
+    prints = {
+        "1": paragraph_prints(_paragraphs(*joint)),
+        "2": paragraph_prints(_paragraphs(*joint, 99)),
+        "3": paragraph_prints(_paragraphs(200)),
+        "4": paragraph_prints(_paragraphs(*sibling)),
+        "5": paragraph_prints(_paragraphs(*joint)),
+    }
+    deals = join_deals(group_deals(filings), prints)
+    assert [(d.deal_id, d.accessions) for d in deals] == [
+        ("1", ["1", "2", "3"]),
+        ("4", ["4"]),
+        ("5", ["5"]),
+    ]
+
+
+def test_companies_of_a_deal_are_listed_once():
+    deals = group_deals([_filing("1", "100", "2020-01-10"), _filing("2", "100", "2020-02-20")])
+    assert deals[0].companies == ["Co"]

@@ -31,9 +31,10 @@ import pandas as pd
 from rich.console import Console
 from rich.text import Text
 
+from .deals import JOINT_DAYS
 from .labels import OTHER_NOTE, SUBJECT_LABELS, advisor_label, analysis_label, fmt_range, fmt_value
 from .links import add_links
-from .lookup import display_name
+from .lookup import deal_name
 
 OUTLIER_FACTOR = 3.0
 _CASE = re.compile(
@@ -51,11 +52,17 @@ def case_name(snippet: str) -> str:
 
 
 def _current(facts: pd.DataFrame, filings: pd.DataFrame) -> tuple[pd.DataFrame, str]:
-    """Facts of the latest proxy of a deal (an amended proxy repeats or replaces statements)."""
-    latest = filings.sort_values(["file_date", "accession"]).iloc[-1]
-    keep = (facts["accession"] == latest["accession"]) | (facts["n_filings"] > 1)
-    if len(filings) > 1 and (keep & (facts["field"] == "value_per_share")).any():
-        return facts[keep], str(latest["file_date"])
+    """Facts of the latest proxy of a deal (an amended proxy repeats or replaces statements).
+
+    The copies of a joint proxy that the companies file within a few days are the same proxy.
+    """
+    ordered = filings.sort_values(["file_date", "accession"])
+    date = pd.to_datetime(ordered["file_date"])
+    recent = ordered[date >= date.iloc[-1] - pd.Timedelta(days=JOINT_DAYS)]
+    latest = recent.drop_duplicates("cik", keep="last")
+    keep = facts["accession"].isin(latest["accession"]) | (facts["n_filings"] > 1)
+    if len(filings) > len(latest) and (keep & (facts["field"] == "value_per_share")).any():
+        return facts[keep], str(ordered["file_date"].iloc[-1])
     return facts, ""
 
 
@@ -120,7 +127,7 @@ def football_field(
             offer["below"] = sum(offer["value"] < r["low"] for r in drawn)
     return {
         "deal_id": deal_id,
-        "company": display_name(str(head["company"])),
+        "company": deal_name(deal_filings),
         "form": str(head["form"]),
         "filing_date": str(head["file_date"]),
         "accession": str(head["accession"]),

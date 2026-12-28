@@ -3,7 +3,14 @@ from __future__ import annotations
 import pandas as pd
 import pytest
 
-from fairness_ledger.lookup import display_name, find_deals, fold, suggest
+from fairness_ledger.lookup import (
+    company_names,
+    deal_name,
+    display_name,
+    find_deals,
+    fold,
+    suggest,
+)
 
 FILINGS = pd.DataFrame(
     [
@@ -108,3 +115,31 @@ def test_names_are_folded_and_displayed():
     assert display_name("EL PASO CORP/DE") == "El Paso Corp"
     assert display_name("DemandTec, Inc.") == "DemandTec, Inc."
     assert display_name("MCDONALD'S LLC") == "Mcdonald's LLC"
+
+
+JOINT = pd.DataFrame(
+    [
+        ("0000000007-18-000001", "0000000007-18-000001", "7", "2018-07-24", "SCRIPTS CO", "SCRP"),
+        ("0000000007-18-000001", "0000000008-18-000001", "8", "2018-07-24", "MEDCARE CORP", "MCI"),
+        ("0000000009-19-000001", "0000000009-19-000001", "9", "2019-07-24", "MEDCARE LLC", ""),
+    ],
+    columns=["deal_id", "accession", "cik", "file_date", "company", "symbol"],
+).assign(current_name="", tickers="")
+
+
+@pytest.mark.parametrize(
+    "query", ["scripts", "SCRP", "medcare corp", "MCI", "0000000008-18-000001"]
+)
+def test_a_joint_proxy_is_found_under_both_companies(query):
+    match = find_deals(query, FACTS, JOINT)[-1]
+    assert match.deal_id == "0000000007-18-000001"
+    assert match.company == "SCRIPTS CO" and match.joint_with == ("Medcare Corp",)
+    assert match.to_dict()["joint_with"] == ["Medcare Corp"]
+
+
+def test_a_joint_proxy_is_listed_once_and_named_after_both_companies():
+    assert len(find_deals("medcare", FACTS, JOINT, widen=True)) == 2
+    joint = JOINT[JOINT["deal_id"] == "0000000007-18-000001"]
+    assert company_names(joint) == ["Scripts Co", "Medcare Corp"]
+    assert deal_name(joint) == "Scripts Co / Medcare Corp"
+    assert deal_name(FILINGS[FILINGS["symbol"] == "TIF"].iloc[:1]) == "Tiffany & Co"
