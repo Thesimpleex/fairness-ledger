@@ -216,10 +216,10 @@ fail are listed in the rejection counts (`extraction_summary.json`), never in th
 
 Links to values from sentences carry a text fragment, with which a browser opens the filing at the
 sentence. `scripts/check_links.py` opens local copies of the cached filings in Chrome. Of 150
-randomly drawn values, 111 stand in sentences and 39 in tables. 104 of the 111 opened at the
-sentence: three have no fragment, and for four the browser did not find the text. Of the 39 from
-tables, 9 opened at the row; the others link to the top of the filing by design. The links were not
-tested on sec.gov.
+randomly drawn values, 128 stand in sentences and 22 in tables. 125 of the 128 opened at the
+sentence: one has no fragment, and for two the browser did not find the text. Of the 22 from
+tables, 5 opened at the row; nearly all others link to the top of the filing by design. The links
+were not tested on sec.gov.
 
 ### Corrections
 

@@ -40,18 +40,18 @@ Output of every command: [docs/usage.md](docs/usage.md). Columns: [docs/data.md]
 
 ## Key results
 
-The data cover 2,967 merger proxies (form DEFM14A) filed 2012 to 2025, with 46,045 facts from 2,620 of 2,925 deals. Shareholders receive the proxy before they vote; it summarises how the banks valued the company.
+The data cover 2,967 merger proxies (form DEFM14A) filed 2012 to 2025, with 43,080 facts from 2,544 of 2,849 deals. Shareholders receive the proxy before they vote; it summarises how the banks valued the company.
 
-- **Banks disagree.** The discount rates of two banks valuing the same company in the same proxy differ by 0.68 percentage points at the median; 40% of the pairs differ by 1 point or more (698 pairs in 465 deals).
-- **Cash offers sit high in the banks' ranges.** The offer lies inside the range of the discounted cash flow analyses (DCF) in 71% of 819 deals and above it in 28%. It is above the range from trading multiples of peers in 61% of 682 deals.
-- **Discount rates follow interest rates, partly.** A ten-year Treasury yield that is one percentage point higher goes with a discount rate that is 0.74 points higher (95% interval 0.44 to 0.95; 1,486 non-financial deals). The yield explains little of the variation between deals (R² 0.04).
-- **Exit multiples can imply high growth.** Only 118 of 1,801 DCFs that end with an exit multiple disclose the perpetual growth it implies. The high end is above 4% a year in 47% of them. 73 of the 118 disclosures are by Goldman Sachs, and 43 are not about the target.
+- **Banks disagree.** The discount rates of two banks valuing the same company in the same proxy differ by 0.65 percentage points at the median; 39% of the pairs differ by 1 point or more (637 pairs in 439 deals).
+- **Cash offers sit high in the banks' ranges.** The offer lies inside the range of the discounted cash flow analyses (DCF) in 70% of 818 deals and above it in 28%. It is above the range from trading multiples of peers in 61% of 689 deals.
+- **Discount rates follow interest rates, partly.** A ten-year Treasury yield that is one percentage point higher goes with a discount rate that is 0.71 points higher (95% interval 0.41 to 0.93; 1,481 non-financial deals). The yield explains little of the variation between deals (R² 0.03).
+- **Exit multiples can imply high growth.** Only 119 of 1,699 DCFs that end with an exit multiple disclose the perpetual growth it implies. The high end is above 4% a year in 50% of them. 72 of the 119 disclosures are by Goldman Sachs, and 42 are not about the target.
 
 Exhibits, variants and literature: [docs/findings.md](docs/findings.md).
 
 ## Method
 
-EDGAR full-text search finds the proxies. A rule-based grammar reads ranges and single values and assigns bank, analysis and valued company. A value enters the dataset only if its wording is found at the recorded position; atypical values are flagged. Details: [docs/methodology.md](docs/methodology.md).
+EDGAR full-text search finds the proxies. A rule-based grammar reads ranges and single values and assigns bank, analysis and valued company. A value enters the dataset only if its wording is found at the recorded position; atypical values are flagged. Errors found while reading filings are corrected in a [visible list](data/corrections.csv), which leaves out the 40 filings of the validation. Details: [docs/methodology.md](docs/methodology.md).
 
 ## Validation
 
@@ -59,7 +59,7 @@ Version 0.2.0 was scored once, on 40 filings that were not read during developme
 
 Two automated readers, independent of each other and of the extractor, labelled each filing from its text; a third automated reader decided the differences against the filing and the written rulings. No person annotated the filings. Details, causes of the errors and one partial overlap with development: [docs/methodology.md](docs/methodology.md#second-holdout).
 
-In a test with local copies in Chrome, the link opened at the sentence for 104 of 111 values from sentences. Most table values open at the top of the filing.
+In a test with local copies in Chrome, the link opened at the sentence for 125 of 128 values from sentences. Most table values open at the top of the filing.
 
 ## Limitations
 

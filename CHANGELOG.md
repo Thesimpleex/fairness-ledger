@@ -65,7 +65,7 @@ Published results that moved with the data. The samples grew mainly because valu
 
 - Difference between two advisors' discount rates: median 0.70 to 0.65 points; 1 point or more in 39% of the pairs in both versions and 2 points or more in 17% to 16% (526 to 637 pairs, 356 to 439 deals).
 - Difference between two advisors' terminal growth rates: median 0.375 to 0.250 points (180 to 183 pairs). In the deals that both versions contain the median is 0.250 with either.
-- Discount rate per point of Treasury yield: 0.60 to 0.71 points (95% interval 0.31 to 0.77, now 0.44 to 0.95; 1,219 to 1,481 deals); within industries 0.60 to 0.67. New: R² and the slope by period. This comes from the sample: 29 of the 1,219 deals were second copies of joint proxies; for the 1,150 deals in both versions the slope is 0.62 with the old and 0.64 with the new data; 331 deals entered, 40 left.
+- Discount rate per point of Treasury yield: 0.60 to 0.71 points (95% interval 0.31 to 0.77, now 0.41 to 0.93; 1,219 to 1,481 deals); within industries 0.60 to 0.66. New: R² and the slope by period. This comes from the sample: 29 of the 1,219 deals were second copies of joint proxies; for the 1,150 deals in both versions the slope is 0.62 with the old and 0.64 with the new data; 331 deals entered, 40 left.
 - Terminal growth rate per point of Treasury yield: -0.11 to -0.09 (687 to 799 deals).
 - Median discount rate: 10.0% to 9.8% for 2021, 12.1% to 12.5% for 2023.
 - Exit-multiple DCFs that disclose implied growth: 92 of 1,578 (5.8%) to 119 of 1,699 (7.0%); high end above 4% a year in 46% to 50%, midpoint in 26% to 31%.

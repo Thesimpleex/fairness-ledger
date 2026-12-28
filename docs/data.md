@@ -17,8 +17,8 @@ filings = fairness_ledger.load(kind="filings")  # one row per merger proxy
 One row per value or range that a filing states. A statement that recurs in an amended proxy, or in the copy of a joint proxy that the other company files, is stored once.
 
 <!-- columns -->
-- `fact_id`: Unique identifier: accession number, field and span start; '-2', '-3' follow if several values share one span (members of an enumeration).
-- `deal_id`: Accession number of the first filing of the transaction (amendments share it).
+- `fact_id`: Unique identifier: accession number, field as extracted and span start; '-2', '-3' follow if several values share one span (members of an enumeration).
+- `deal_id`: Accession number of the first filing of the transaction (amended proxies and the filings of both companies of a joint proxy share it).
 - `accession`: SEC accession number of the filing the value was read from.
 - `cik`: CIK of the filing company (the target in most proxies).
 - `company`: Company name at the time of the filing.
@@ -39,7 +39,9 @@ One row per value or range that a filing states. A statement that recurs in an a
 - `valuation_date`: Discounting date stated in the same sentence (ISO), if any.
 - `layout`: sentence or table: where in the filing the value stands.
 - `flags`: Semicolon-separated soft consistency flags (see docs/methodology.md).
+- `corrected`: Attributes corrected after reading the filing, with the extracted value ('analysis=dcf'); empty for facts as extracted (see data/corrections.csv).
 - `n_filings`: Number of filings of the deal that contain the same statement.
+- `current`: True if the current proxy of the deal contains the statement, False if only an earlier proxy does (the copies of a joint proxy are one version).
 - `span_start`: Start of the value phrase in the normalised filing text.
 - `span_end`: End (exclusive) of the value phrase.
 - `snippet_start`: Start of the verbatim snippet in the normalised text.

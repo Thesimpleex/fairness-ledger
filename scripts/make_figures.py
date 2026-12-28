@@ -58,7 +58,7 @@ def exhibits(results: dict[str, Any], computed: dict[str, Any]) -> dict[str, Bui
             p,
             kicker="Advisors in the same proxy",
             title=(
-                f"Two banks valuing the same company differ by a median {pairs['median_pp']:.1f} "
+                f"Two banks valuing the same company differ by a median {pairs['median_pp']:.2f} "
                 "percentage points in discount rate, and by 1 point or more in "
                 f"{100 * pairs['share_ge_1pp']:.0f}% of pairs"
             ),

@@ -382,7 +382,7 @@ def write_report(
             "<h2>How far two banks disagree about one company</h2>",
             _p(
                 f"At least two advisors state a discount rate for the target in "
-                f"{disagreement['n_deals']} of the deals. Their midpoints differ by {disagreement['median_pp']:.1f} "
+                f"{disagreement['n_deals']} of the deals. Their midpoints differ by {disagreement['median_pp']:.2f} "
                 "percentage points at the median."
             ),
             _figure(
@@ -392,7 +392,7 @@ def write_report(
                     kicker="Advisors in the same proxy",
                     title=(
                         "Two banks valuing the same company differ by a median "
-                        f"{disagreement['median_pp']:.1f} percentage points in discount rate"
+                        f"{disagreement['median_pp']:.2f} percentage points in discount rate"
                     ),
                     source=source,
                 ),

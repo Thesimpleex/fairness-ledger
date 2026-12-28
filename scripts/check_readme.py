@@ -121,7 +121,7 @@ FIXED = (
     r"\(seed \d+\), \d+ filings from each",
     r"first 40 drawn filings",
     r"\"[^\"\n]*(?:\n[^\"\n]*)?\"",
-    r"for 104 of 111 values from sentences",  # scripts/check_links.py
+    r"for 125 of 128 values from sentences",  # scripts/check_links.py
 )
 
 

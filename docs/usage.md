@@ -181,14 +181,14 @@ fairness-ledger export --field fee_total --advisor lazard --out fees.parquet
 
 `search`, `show`, `football`, `benchmark` and `cite` print JSON with `--json` (or write it with `--json file.json`). A missing value is `null` or an empty string.
 
-- `search`, a list with one object per deal: `deal_id`, `filing_date`, `company`, `present_name`, `symbol`, `tickers`, `advisors`, `n_facts`, `matched_by`
-- `football`, one object: `deal_id`, `company`, `form`, `filing_date`, `accession`, `subject`, `unit`, `offer`, `rows`, `ticks`, `left_out`, `amended`
-- `offer` in `football` (`null` without a cash offer): `value`, `fact_ids`, `other_values`, `drawn`, `inside`, `above`, `below`
+- `search`, a list with one object per deal: `deal_id`, `filing_date`, `company`, `present_name`, `symbol`, `tickers`, `advisors`, `n_facts`, `matched_by`, `joint_with` (the other companies of a joint proxy)
+- `football`, one object: `deal_id`, `company`, `form`, `filing_date`, `accession`, `subject`, `unit`, `offer`, `earlier_offer`, `rows`, `ticks`, `left_out`, `amended`
+- `offer` in `football` (`null` if the current proxy states no cash offer): `value`, `filing_date`, `fact_ids`, `other_values`, `earlier_proxy`, `earlier_values`, `drawn`, `inside`, `above`, `below`
 - each of `rows` in `football`: `advisor`, `analysis`, `case`, `low`, `high`, `fact_ids`, `source_url`, `sentence`, `in_scale`
 - `benchmark`, one object: `field`, `unit`, `unit_of_observation`, `filters`, `n_deals`, `n_facts`, `p10`, `q25`, `median`, `q75`, `p90`, `histogram`
 - `benchmark` with `--value` adds: `value`, `percentile`, `share_below`, `share_equal`, `share_above`
 
-`show` returns the deal with its filings and all facts, `cite` one fact; their fields are the columns in [data.md](data.md).
+In `football`, `offer` is the price of the current proxy; `earlier_offer` is filled only if the current proxy states none and an earlier one does. `show` returns the deal with its filings and all facts, `cite` one fact; their fields are the columns in [data.md](data.md).
 
 The names above stay the same within a minor version (0.2.x), but further names can be added. From one minor version to the next they can change; the [changelog](../CHANGELOG.md) then says so.
 
